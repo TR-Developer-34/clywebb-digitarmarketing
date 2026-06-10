@@ -126,7 +126,7 @@ function CRM() {
             <div className="p-3 rounded-xl bg-white/[0.03] border border-border">
               <p className="text-muted-foreground">Value</p>
               <p className="mt-1 font-semibold tabular-nums">
-                €{selected.revenuePotential.toLocaleString()}
+                {fmtMoney(selected.revenuePotential)}
               </p>
             </div>
           </div>
