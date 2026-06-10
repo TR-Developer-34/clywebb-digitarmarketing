@@ -38,6 +38,7 @@ const COLORS = [
 ];
 
 function Analytics() {
+  const { t } = useI18n();
   return (
     <DashboardLayout title={t("analytics.title")} subtitle={t("analytics.subtitle")}>
       <div className="space-y-6">
