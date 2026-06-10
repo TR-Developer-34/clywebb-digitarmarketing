@@ -112,7 +112,7 @@ function CRM() {
 
         {/* Detail panel */}
         <aside className="rounded-2xl glass p-5 h-fit xl:sticky xl:top-20">
-          <p className="text-xs text-muted-foreground uppercase tracking-wider">Active lead</p>
+          <p className="text-xs text-muted-foreground uppercase tracking-wider">{t("crm.activeLead")}</p>
           <h3 className="mt-1 text-lg font-bold">{selected.name}</h3>
           <p className="text-sm text-muted-foreground">
             {selected.industry} · {selected.district}, {selected.city}
@@ -120,11 +120,11 @@ function CRM() {
 
           <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
             <div className="p-3 rounded-xl bg-white/[0.03] border border-border">
-              <p className="text-muted-foreground">Stage</p>
-              <p className="mt-1 font-semibold capitalize">{selected.status}</p>
+              <p className="text-muted-foreground">{t("crm.stage")}</p>
+              <p className="mt-1 font-semibold capitalize">{t(`stage.${selected.status}`)}</p>
             </div>
             <div className="p-3 rounded-xl bg-white/[0.03] border border-border">
-              <p className="text-muted-foreground">Value</p>
+              <p className="text-muted-foreground">{t("crm.value")}</p>
               <p className="mt-1 font-semibold tabular-nums">
                 {fmtMoney(selected.revenuePotential)}
               </p>
@@ -133,19 +133,19 @@ function CRM() {
 
           <div className="mt-4 space-y-2 text-sm">
             <button className="w-full inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-border">
-              <Mail className="h-4 w-4 text-primary" /> Send outreach email
+              <Mail className="h-4 w-4 text-primary" /> {t("crm.sendEmail")}
             </button>
             <button className="w-full inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-border">
-              <Phone className="h-4 w-4 text-primary" /> Log call
+              <Phone className="h-4 w-4 text-primary" /> {t("crm.logCall")}
             </button>
             <button className="w-full inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-border">
-              <Calendar className="h-4 w-4 text-primary" /> Schedule follow-up
+              <Calendar className="h-4 w-4 text-primary" /> {t("crm.schedule")}
             </button>
           </div>
 
           <div className="mt-5">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
-              Notes
+              {t("crm.notes")}
             </p>
             <div className="space-y-2">
               {[
