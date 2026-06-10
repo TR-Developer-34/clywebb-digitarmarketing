@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { StatCard, Badge } from "@/components/ui-bits";
 import { businesses, aiInsights, growthSeries } from "@/lib/mock-data";
+import { useI18n, fmtMoney, fmtNum } from "@/lib/i18n";
 import {
   Building2,
   Sparkles,
