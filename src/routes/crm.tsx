@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Badge } from "@/components/ui-bits";
 import { businesses, type Business } from "@/lib/mock-data";
+import { useI18n, fmtMoney } from "@/lib/i18n";
 import { Plus, Calendar, MessageSquare, Mail, Phone } from "lucide-react";
 import { useState } from "react";
 
