@@ -67,27 +67,27 @@ function Overview() {
         {/* Hero stat row */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
           <StatCard
-            label="Businesses Analyzed"
-            value="12,840"
+            label={t("stat.analyzed")}
+            value={fmtNum(12840)}
             delta="+18.4%"
             icon={<Building2 className="h-5 w-5" />}
             accent
           />
           <StatCard
-            label="New Opportunities"
-            value={String(newOpps * 31)}
+            label={t("stat.opportunities")}
+            value={fmtNum(newOpps * 31)}
             delta="+24.1%"
             icon={<Sparkles className="h-5 w-5" />}
           />
           <StatCard
-            label="Conversion Rate"
+            label={t("stat.conversion")}
             value={`${conversion}%`}
             delta="+3.2%"
             icon={<TrendingUp className="h-5 w-5" />}
           />
           <StatCard
-            label="Revenue Potential"
-            value={`€${(totalRevenue * 14).toLocaleString()}`}
+            label={t("stat.revenue")}
+            value={fmtMoney(totalRevenue * 14)}
             delta="+11.7%"
             icon={<Wallet className="h-5 w-5" />}
           />
