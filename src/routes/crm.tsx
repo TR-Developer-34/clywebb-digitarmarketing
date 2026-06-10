@@ -73,7 +73,7 @@ function CRM() {
                 <div className="flex items-center justify-between mb-3 px-1">
                   <div className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-primary" />
-                    <h4 className="text-sm font-semibold">{g.label}</h4>
+                    <h4 className="text-sm font-semibold">{t(`stage.${g.key}`)}</h4>
                   </div>
                   <span className="text-xs text-muted-foreground tabular-nums">
                     {g.items.length}
