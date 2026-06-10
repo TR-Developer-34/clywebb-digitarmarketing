@@ -227,11 +227,11 @@ function BusinessDetail() {
             <div className="relative flex items-center gap-3">
               <StatusIcon className="h-5 w-5 text-primary shrink-0" />
               <div className="text-sm">
-                Estimated deal value{" "}
+                {t("detail.deal")}{" "}
                 <span className="font-semibold tabular-nums">
-                  €{b.revenuePotential.toLocaleString()}
+                  {fmtMoney(b.revenuePotential)}
                 </span>{" "}
-                · 14-day pitch window open.
+                {t("detail.window")}
               </div>
             </div>
           </div>
