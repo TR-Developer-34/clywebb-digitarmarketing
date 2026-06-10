@@ -120,24 +120,24 @@ function BusinessDetail() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 lg:gap-4">
             <ChannelCard
               icon={<Globe className="h-4 w-4" />}
-              title="Website"
-              metric={websiteStatus.label}
+              title={t("ch.website")}
+              metric={websiteLabel}
               tone={websiteStatus.tone}
-              detail="Mobile score 38 • Largest Contentful Paint 4.8s • No structured data"
+              detail={lang === "tr" ? "Mobil skor 38 • LCP 4.8s • Yapısal veri yok" : "Mobile score 38 • Largest Contentful Paint 4.8s • No structured data"}
             />
             <ChannelCard
               icon={<Instagram className="h-4 w-4" />}
-              title="Social Media"
-              metric={`${b.social}/100 activity`}
+              title={t("ch.social")}
+              metric={lang === "tr" ? `${b.social}/100 aktivite` : `${b.social}/100 activity`}
               tone={b.social >= 60 ? "success" : b.social >= 35 ? "warning" : "destructive"}
-              detail="Last post 11 days ago • 1.2k followers • 2.3% engagement"
+              detail={lang === "tr" ? "Son gönderi 11 gün önce • 1.2k takipçi • %2.3 etkileşim" : "Last post 11 days ago • 1.2k followers • 2.3% engagement"}
             />
             <ChannelCard
               icon={<Star className="h-4 w-4" />}
-              title="Reviews"
-              metric={`${b.reviews} ★ avg`}
+              title={t("ch.reviews")}
+              metric={lang === "tr" ? `${b.reviews} ★ ortalama` : `${b.reviews} ★ avg`}
               tone={b.reviews >= 4.3 ? "success" : "warning"}
-              detail={`${b.reviewCount} reviews • 3 unanswered in last 30d • Sentiment +0.62`}
+              detail={lang === "tr" ? `${b.reviewCount} yorum • Son 30 günde 3 yanıtsız • Duygu +0.62` : `${b.reviewCount} reviews • 3 unanswered in last 30d • Sentiment +0.62`}
             />
           </div>
 
