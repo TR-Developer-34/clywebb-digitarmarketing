@@ -227,7 +227,7 @@ function Overview() {
                         </span>
                       </td>
                       <td className="px-5 lg:px-6 py-3 text-right tabular-nums">
-                        €{b.revenuePotential.toLocaleString()}
+                        {fmtMoney(b.revenuePotential)}
                       </td>
                     </tr>
                   ))}
