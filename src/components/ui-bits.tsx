@@ -16,6 +16,7 @@ export function StatCard({
   accent?: boolean;
 }) {
   const positive = delta?.trim().startsWith("+");
+  const { t } = useI18n();
   return (
     <div
       className={cn(
