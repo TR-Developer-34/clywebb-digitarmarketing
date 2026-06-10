@@ -117,16 +117,16 @@ function SearchPage() {
                 </div>
 
                 <div className="mt-4 pt-4 border-t border-border flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">Revenue potential</span>
+                  <span className="text-muted-foreground">{t("search.revenuePotential")}</span>
                   <span className="font-semibold tabular-nums">
-                    €{b.revenuePotential.toLocaleString()}
+                    {fmtMoney(b.revenuePotential)}
                   </span>
                 </div>
               </Link>
             ))}
             {results.length === 0 && (
               <div className="md:col-span-2 text-center py-16 text-muted-foreground rounded-2xl glass">
-                No businesses match these filters. Try lowering the opportunity score.
+                {t("search.empty")}
               </div>
             )}
           </div>
