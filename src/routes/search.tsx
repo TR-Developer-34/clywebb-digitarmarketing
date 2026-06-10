@@ -62,7 +62,7 @@ function SearchPage() {
           <div className="mt-4 flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <SlidersHorizontal className="h-3.5 w-3.5" />
-              Opportunity score ≥
+              {t("search.scoreAtLeast")}
             </div>
             <input
               type="range"
