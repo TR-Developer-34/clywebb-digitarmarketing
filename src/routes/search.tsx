@@ -170,13 +170,13 @@ function Mini({ icon, label }: { icon?: React.ReactNode; label: string }) {
 }
 
 function MapPanel() {
-  // Stylized SVG map of Türkiye with business pins
+  const { t, lang } = useI18n();
   return (
     <div className="xl:col-span-2 rounded-2xl glass p-4 lg:p-5 relative overflow-hidden min-h-[320px]">
       <div className="flex items-center justify-between mb-3">
         <div>
-          <h3 className="font-semibold text-sm">Live opportunity map</h3>
-          <p className="text-xs text-muted-foreground">Türkiye — real-time signals</p>
+          <h3 className="font-semibold text-sm">{t("search.mapTitle")}</h3>
+          <p className="text-xs text-muted-foreground">{t("search.mapSub")}</p>
         </div>
         <Badge variant="primary">Beta</Badge>
       </div>
