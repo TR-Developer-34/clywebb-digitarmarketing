@@ -245,16 +245,14 @@ function Overview() {
           <div className="absolute inset-0 bg-background/30" />
           <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h3 className="text-lg lg:text-xl font-bold">Discover new businesses now</h3>
-              <p className="text-sm text-foreground/80 mt-1">
-                Run an AI scan across cities, industries, and opportunity scores.
-              </p>
+              <h3 className="text-lg lg:text-xl font-bold">{t("cta.discover")}</h3>
+              <p className="text-sm text-foreground/80 mt-1">{t("cta.discoverSub")}</p>
             </div>
             <Link
               to="/search"
               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-background text-foreground font-semibold hover:bg-background/90 transition"
             >
-              <SearchIcon className="h-4 w-4" /> Open Business Search
+              <SearchIcon className="h-4 w-4" /> {t("cta.openSearch")}
             </Link>
           </div>
         </div>
