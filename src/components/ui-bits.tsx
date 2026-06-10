@@ -1,0 +1,110 @@
+import { cn } from "@/lib/utils";
+import type { ReactNode } from "react";
+
+export function StatCard({
+  label,
+  value,
+  delta,
+  icon,
+  accent = false,
+}: {
+  label: string;
+  value: string;
+  delta?: string;
+  icon?: ReactNode;
+  accent?: boolean;
+}) {
+  const positive = delta?.trim().startsWith("+");
+  return (
+    <div
+      className={cn(
+        "relative overflow-hidden rounded-2xl p-5 glass transition-all hover:border-primary/40",
+        accent && "border-primary/30"
+      )}
+    >
+      {accent && (
+        <div
+          className="absolute inset-0 opacity-50 pointer-events-none"
+          style={{ background: "var(--gradient-glow)" }}
+        />
+      )}
+      <div className="relative flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider truncate">
+            {label}
+          </p>
+          <p className="mt-2 text-2xl lg:text-3xl font-bold tracking-tight">{value}</p>
+          {delta && (
+            <p
+              className={cn(
+                "mt-1.5 text-xs font-medium",
+                positive ? "text-[color:var(--success)]" : "text-destructive"
+              )}
+            >
+              {delta} vs last month
+            </p>
+          )}
+        </div>
+        {icon && (
+          <div className="shrink-0 h-10 w-10 rounded-xl bg-primary/15 text-primary grid place-items-center">
+            {icon}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function ScoreRing({ score, size = 64 }: { score: number; size?: number }) {
+  const r = (size - 8) / 2;
+  const c = 2 * Math.PI * r;
+  const offset = c - (score / 100) * c;
+  const color =
+    score >= 80 ? "var(--color-primary)" : score >= 60 ? "var(--color-warning)" : "var(--color-destructive)";
+  return (
+    <div className="relative" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90">
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="oklch(1 0 0 / 0.08)" strokeWidth={6} fill="none" />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          stroke={color}
+          strokeWidth={6}
+          fill="none"
+          strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={offset}
+          style={{ transition: "stroke-dashoffset 600ms ease" }}
+        />
+      </svg>
+      <div className="absolute inset-0 grid place-items-center text-sm font-bold">{score}</div>
+    </div>
+  );
+}
+
+export function Badge({
+  children,
+  variant = "default",
+}: {
+  children: ReactNode;
+  variant?: "default" | "primary" | "success" | "warning" | "muted";
+}) {
+  const map: Record<string, string> = {
+    default: "bg-white/5 text-foreground border border-border",
+    primary: "bg-primary/15 text-primary border border-primary/30",
+    success: "bg-[color:var(--success)]/15 text-[color:var(--success)] border border-[color:var(--success)]/30",
+    warning: "bg-[color:var(--warning)]/15 text-[color:var(--warning)] border border-[color:var(--warning)]/30",
+    muted: "bg-muted text-muted-foreground border border-border",
+  };
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium",
+        map[variant]
+      )}
+    >
+      {children}
+    </span>
+  );
+}
