@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Badge, ScoreRing } from "@/components/ui-bits";
-import { businesses } from "@/lib/mock-data";
+import { businesses, type Business } from "@/lib/mock-data";
 import {
   ArrowLeft,
   Globe,
