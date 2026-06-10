@@ -149,11 +149,9 @@ function Overview() {
             <div className="relative">
               <div className="flex items-center gap-2 mb-1">
                 <Sparkles className="h-4 w-4 text-primary" />
-                <h3 className="text-base font-semibold">AI Insights</h3>
+                <h3 className="text-base font-semibold">{t("ai.insights")}</h3>
               </div>
-              <p className="text-xs text-muted-foreground mb-4">
-                Live recommendations from your data
-              </p>
+              <p className="text-xs text-muted-foreground mb-4">{t("ai.insightsSub")}</p>
               <div className="space-y-3">
                 {aiInsights.map((i) => (
                   <div
