@@ -184,7 +184,7 @@ function BusinessDetail() {
         {/* RIGHT: side column */}
         <div className="space-y-4 lg:space-y-6">
           <div className="rounded-2xl glass p-5">
-            <h3 className="font-semibold mb-3">Score breakdown</h3>
+            <h3 className="font-semibold mb-3">{t("detail.scoreBreakdown")}</h3>
             <div className="space-y-3">
               {[
                 { label: "Website quality", value: b.website === "modern" ? 80 : b.website === "outdated" ? 45 : 20 },
