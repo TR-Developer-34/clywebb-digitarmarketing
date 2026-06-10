@@ -67,7 +67,7 @@ function BusinessDetail() {
           to="/search"
           className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/5"
         >
-          <ArrowLeft className="h-4 w-4" /> Back
+          <ArrowLeft className="h-4 w-4" /> {t("detail.back")}
         </Link>
       }
     >
