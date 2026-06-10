@@ -1,0 +1,227 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { DashboardLayout } from "@/components/dashboard-layout";
+import { Badge, ScoreRing } from "@/components/ui-bits";
+import { businesses, cities, industries } from "@/lib/mock-data";
+import { Search, MapPin, SlidersHorizontal, Star, Globe } from "lucide-react";
+import { useMemo, useState } from "react";
+
+export const Route = createFileRoute("/search")({
+  head: () => ({
+    meta: [
+      { title: "Business Search — ClyApp" },
+      { name: "description", content: "Find high-intent businesses across Türkiye with AI scoring, filters, and a live map." },
+    ],
+  }),
+  component: SearchPage,
+});
+
+function SearchPage() {
+  const [query, setQuery] = useState("");
+  const [city, setCity] = useState("All cities");
+  const [industry, setIndustry] = useState("All industries");
+  const [minScore, setMinScore] = useState(0);
+
+  const results = useMemo(
+    () =>
+      businesses.filter(
+        (b) =>
+          (!query || b.name.toLowerCase().includes(query.toLowerCase())) &&
+          (city === "All cities" || b.city === city) &&
+          (industry === "All industries" || b.industry === industry) &&
+          b.score >= minScore
+      ),
+    [query, city, industry, minScore]
+  );
+
+  return (
+    <DashboardLayout
+      title="Business Search"
+      subtitle={`${results.length} businesses match your filters`}
+    >
+      <div className="space-y-6">
+        {/* Filter bar */}
+        <div className="rounded-2xl glass p-4 lg:p-5">
+          <div className="flex flex-col lg:flex-row gap-3">
+            <div className="relative flex-1 min-w-0">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search by business name, keyword, or domain…"
+                className="w-full h-11 pl-10 pr-3 rounded-xl bg-white/[0.04] border border-border focus:border-primary/50 focus:outline-none text-sm placeholder:text-muted-foreground"
+              />
+            </div>
+            <div className="grid grid-cols-2 lg:flex gap-3">
+              <FilterSelect value={city} onChange={setCity} options={cities} />
+              <FilterSelect value={industry} onChange={setIndustry} options={industries} />
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-4">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              Opportunity score ≥
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={minScore}
+              onChange={(e) => setMinScore(Number(e.target.value))}
+              className="flex-1 max-w-xs accent-[color:var(--color-primary)]"
+            />
+            <span className="text-sm font-semibold tabular-nums w-10">{minScore}</span>
+          </div>
+        </div>
+
+        {/* Map + results */}
+        <div className="grid grid-cols-1 xl:grid-cols-5 gap-4 lg:gap-6">
+          <MapPanel />
+
+          <div className="xl:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-3 lg:gap-4">
+            {results.map((b) => (
+              <Link
+                key={b.id}
+                to="/business/$id"
+                params={{ id: b.id }}
+                className="group rounded-2xl glass p-4 lg:p-5 hover:border-primary/40 transition-all"
+              >
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs text-muted-foreground">{b.industry}</p>
+                    <h3 className="mt-0.5 font-semibold truncate group-hover:text-primary transition">
+                      {b.name}
+                    </h3>
+                    <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+                      <MapPin className="h-3 w-3" />
+                      {b.district}, {b.city}
+                    </p>
+                  </div>
+                  <ScoreRing score={b.score} size={56} />
+                </div>
+
+                <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+                  <Mini icon={<Globe className="h-3.5 w-3.5" />} label={b.website} />
+                  <Mini icon={<Star className="h-3.5 w-3.5" />} label={`${b.reviews} ★`} />
+                  <Mini label={`${b.social}% social`} />
+                </div>
+
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {b.needs.slice(0, 3).map((n) => (
+                    <Badge key={n} variant="primary">
+                      {n}
+                    </Badge>
+                  ))}
+                </div>
+
+                <div className="mt-4 pt-4 border-t border-border flex items-center justify-between text-xs">
+                  <span className="text-muted-foreground">Revenue potential</span>
+                  <span className="font-semibold tabular-nums">
+                    €{b.revenuePotential.toLocaleString()}
+                  </span>
+                </div>
+              </Link>
+            ))}
+            {results.length === 0 && (
+              <div className="md:col-span-2 text-center py-16 text-muted-foreground rounded-2xl glass">
+                No businesses match these filters. Try lowering the opportunity score.
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </DashboardLayout>
+  );
+}
+
+function FilterSelect({
+  value,
+  onChange,
+  options,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  options: string[];
+}) {
+  return (
+    <select
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="h-11 px-3 rounded-xl bg-white/[0.04] border border-border focus:border-primary/50 focus:outline-none text-sm appearance-none cursor-pointer min-w-[140px]"
+    >
+      {options.map((o) => (
+        <option key={o} value={o} className="bg-background">
+          {o}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+function Mini({ icon, label }: { icon?: React.ReactNode; label: string }) {
+  return (
+    <div className="flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-white/[0.03] text-[11px] text-muted-foreground capitalize">
+      {icon}
+      {label}
+    </div>
+  );
+}
+
+function MapPanel() {
+  // Stylized SVG map of Türkiye with business pins
+  return (
+    <div className="xl:col-span-2 rounded-2xl glass p-4 lg:p-5 relative overflow-hidden min-h-[320px]">
+      <div className="flex items-center justify-between mb-3">
+        <div>
+          <h3 className="font-semibold text-sm">Live opportunity map</h3>
+          <p className="text-xs text-muted-foreground">Türkiye — real-time signals</p>
+        </div>
+        <Badge variant="primary">Beta</Badge>
+      </div>
+
+      <div className="relative rounded-xl overflow-hidden h-[280px] lg:h-[420px] bg-[radial-gradient(ellipse_at_center,oklch(0.24_0.04_262)_0%,oklch(0.16_0.02_260)_70%)]">
+        {/* Grid */}
+        <svg className="absolute inset-0 w-full h-full opacity-30" aria-hidden>
+          <defs>
+            <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+              <path d="M 32 0 L 0 0 0 32" fill="none" stroke="oklch(1 0 0 / 0.06)" strokeWidth="1" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#grid)" />
+        </svg>
+
+        {/* Stylized Turkey outline */}
+        <svg viewBox="0 0 800 400" className="absolute inset-0 w-full h-full p-6" preserveAspectRatio="xMidYMid meet">
+          <path
+            d="M60,200 Q120,140 220,150 Q320,120 420,150 Q520,135 620,160 Q720,180 740,230 Q700,300 600,310 Q500,330 400,310 Q300,330 200,310 Q100,290 60,230 Z"
+            fill="oklch(0.22 0.04 262 / 0.6)"
+            stroke="oklch(0.70 0.20 255 / 0.5)"
+            strokeWidth="1.5"
+          />
+          {/* Pins */}
+          {businesses.map((b, i) => {
+            const x = 100 + ((b.lng - 26) / 18) * 600;
+            const y = 280 - ((b.lat - 36) / 6) * 140;
+            const r = 4 + (b.score / 100) * 8;
+            return (
+              <g key={b.id}>
+                <circle cx={x} cy={y} r={r + 6} fill="oklch(0.70 0.20 255 / 0.15)">
+                  <animate attributeName="r" values={`${r + 4};${r + 12};${r + 4}`} dur="2.4s" begin={`${i * 0.2}s`} repeatCount="indefinite" />
+                  <animate attributeName="opacity" values="0.6;0;0.6" dur="2.4s" begin={`${i * 0.2}s`} repeatCount="indefinite" />
+                </circle>
+                <circle cx={x} cy={y} r={r} fill="oklch(0.70 0.22 255)" stroke="oklch(0.95 0.02 255)" strokeWidth="1.5" />
+              </g>
+            );
+          })}
+        </svg>
+
+        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] text-muted-foreground">
+          <span className="px-2 py-1 rounded-md bg-background/60 backdrop-blur">
+            {businesses.length} businesses pinned
+          </span>
+          <span className="px-2 py-1 rounded-md bg-background/60 backdrop-blur">© ClyApp</span>
+        </div>
+      </div>
+    </div>
+  );
+}
