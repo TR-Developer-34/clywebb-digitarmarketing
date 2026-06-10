@@ -43,7 +43,7 @@ export function StatCard({
                 positive ? "text-[color:var(--success)]" : "text-destructive"
               )}
             >
-              {delta} vs last month
+              {delta} {t("vsLastMonth")}
             </p>
           )}
         </div>
