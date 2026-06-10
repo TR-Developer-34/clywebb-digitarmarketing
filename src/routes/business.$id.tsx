@@ -50,7 +50,7 @@ const websiteStatusMap = {
 };
 
 function BusinessDetail() {
-  const { business: b } = Route.useLoaderData();
+  const { business: b } = Route.useLoaderData() as { business: Business };
   const websiteStatus = websiteStatusMap[b.website];
 
   const StatusIcon = websiteStatus.icon;
