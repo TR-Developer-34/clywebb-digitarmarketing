@@ -17,6 +17,7 @@ export const Route = createFileRoute("/search")({
 });
 
 function SearchPage() {
+  const { t } = useI18n();
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("All cities");
   const [industry, setIndustry] = useState("All industries");
