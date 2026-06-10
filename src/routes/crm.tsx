@@ -56,11 +56,11 @@ function CRM() {
 
   return (
     <DashboardLayout
-      title="Leads CRM"
-      subtitle="Pipeline value €74,200 across 8 active deals"
+      title={t("crm.title")}
+      subtitle={t("crm.subtitle")}
       actions={
         <button className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-chart-3 text-primary-foreground hover:opacity-90">
-          <Plus className="h-4 w-4" /> Add lead
+          <Plus className="h-4 w-4" /> {t("crm.addLead")}
         </button>
       }
     >
