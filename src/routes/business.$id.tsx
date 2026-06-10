@@ -145,11 +145,9 @@ function BusinessDetail() {
           <div className="rounded-2xl glass p-5 lg:p-6">
             <div className="flex items-center gap-2 mb-1">
               <Sparkles className="h-4 w-4 text-primary" />
-              <h3 className="font-semibold">AI Recommendations</h3>
+              <h3 className="font-semibold">{t("detail.aiTitle")}</h3>
             </div>
-            <p className="text-xs text-muted-foreground mb-4">
-              Pitch angles ranked by likelihood to convert
-            </p>
+            <p className="text-xs text-muted-foreground mb-4">{t("detail.aiSub")}</p>
             <div className="space-y-3">
               {[
                 {
