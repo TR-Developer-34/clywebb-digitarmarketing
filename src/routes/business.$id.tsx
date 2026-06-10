@@ -100,17 +100,17 @@ function BusinessDetail() {
                 </div>
                 <div className="mt-5 flex flex-wrap gap-2">
                   <button className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-primary to-chart-3 text-primary-foreground hover:opacity-90">
-                    <Mail className="h-4 w-4" /> Start outreach
+                    <Mail className="h-4 w-4" /> {t("detail.startOutreach")}
                   </button>
                   <button className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-white/5 border border-border hover:bg-white/10">
-                    <Phone className="h-4 w-4" /> Add to CRM
+                    <Phone className="h-4 w-4" /> {t("detail.addToCrm")}
                   </button>
                 </div>
               </div>
               <div className="shrink-0 text-center">
                 <ScoreRing score={b.score} size={96} />
                 <p className="mt-2 text-[11px] uppercase tracking-wider text-muted-foreground">
-                  Opportunity
+                  {t("detail.opportunity")}
                 </p>
               </div>
             </div>
