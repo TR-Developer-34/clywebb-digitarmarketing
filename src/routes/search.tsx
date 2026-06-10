@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Badge, ScoreRing } from "@/components/ui-bits";
 import { businesses, cities, industries } from "@/lib/mock-data";
+import { useI18n, fmtMoney } from "@/lib/i18n";
 import { Search, MapPin, SlidersHorizontal, Star, Globe } from "lucide-react";
 import { useMemo, useState } from "react";
 
