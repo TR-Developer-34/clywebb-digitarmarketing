@@ -163,7 +163,7 @@ function CRM() {
             </div>
             <div className="mt-2 flex gap-2">
               <input
-                placeholder="Add a note…"
+                placeholder={t("crm.addNote")}
                 className="flex-1 min-w-0 h-9 px-3 rounded-lg bg-white/[0.04] border border-border focus:border-primary/50 focus:outline-none text-xs"
               />
               <button className="px-3 rounded-lg bg-primary text-primary-foreground text-xs font-semibold">
