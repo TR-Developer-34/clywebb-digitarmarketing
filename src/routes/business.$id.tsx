@@ -210,7 +210,7 @@ function BusinessDetail() {
           </div>
 
           <div className="rounded-2xl glass p-5">
-            <h3 className="font-semibold mb-3">Contact</h3>
+            <h3 className="font-semibold mb-3">{t("detail.contact")}</h3>
             <div className="space-y-2.5 text-sm">
               <Row icon={<Mail className="h-4 w-4" />} text={`info@${b.name.toLowerCase().replace(/\s+/g, "")}.com.tr`} />
               <Row icon={<Phone className="h-4 w-4" />} text="+90 555 014 22 87" />
