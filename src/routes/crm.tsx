@@ -36,6 +36,7 @@ const statusVariant: Record<Business["status"], "default" | "primary" | "success
 export default CRM;
 
 function CRM() {
+  const { t } = useI18n();
   const [selected, setSelected] = useState<Business>(businesses[1]);
 
   // distribute over stages
