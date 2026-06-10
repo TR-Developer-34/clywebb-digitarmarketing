@@ -1,0 +1,178 @@
+import { Link, useRouterState } from "@tanstack/react-router";
+import {
+  LayoutDashboard,
+  Search,
+  Users,
+  BarChart3,
+  Sparkles,
+  Bell,
+  Settings,
+  Menu,
+  X,
+} from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+const nav = [
+  { to: "/", label: "Overview", icon: LayoutDashboard, exact: true },
+  { to: "/search", label: "Business Search", icon: Search },
+  { to: "/crm", label: "Leads CRM", icon: Users },
+  { to: "/analytics", label: "Analytics", icon: BarChart3 },
+];
+
+export function DashboardLayout({
+  children,
+  title,
+  subtitle,
+  actions,
+}: {
+  children: ReactNode;
+  title: string;
+  subtitle?: string;
+  actions?: ReactNode;
+}) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const isActive = (to: string, exact?: boolean) =>
+    exact ? pathname === to : pathname === to || pathname.startsWith(to + "/");
+
+  return (
+    <div className="min-h-screen flex w-full">
+      {/* Sidebar — desktop */}
+      <aside className="hidden lg:flex w-64 shrink-0 flex-col glass-strong border-r border-border/60 sticky top-0 h-screen">
+        <SidebarInner isActive={isActive} />
+      </aside>
+
+      {/* Sidebar — mobile drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div
+            className="absolute inset-0 bg-background/70 backdrop-blur-sm"
+            onClick={() => setMobileOpen(false)}
+          />
+          <aside className="absolute left-0 top-0 h-full w-72 glass-strong border-r border-border flex flex-col animate-in slide-in-from-left">
+            <div className="flex items-center justify-end p-3">
+              <button
+                onClick={() => setMobileOpen(false)}
+                className="p-2 rounded-lg hover:bg-white/5"
+                aria-label="Close menu"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <SidebarInner isActive={isActive} onNavigate={() => setMobileOpen(false)} />
+          </aside>
+        </div>
+      )}
+
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Topbar */}
+        <header className="sticky top-0 z-30 glass border-b border-border/60">
+          <div className="flex items-center gap-3 px-4 sm:px-6 lg:px-8 h-16">
+            <button
+              onClick={() => setMobileOpen(true)}
+              className="lg:hidden p-2 -ml-2 rounded-lg hover:bg-white/5"
+              aria-label="Open menu"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="min-w-0 flex-1">
+              <h1 className="text-base sm:text-lg font-semibold truncate">{title}</h1>
+              {subtitle && (
+                <p className="text-xs text-muted-foreground truncate hidden sm:block">
+                  {subtitle}
+                </p>
+              )}
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {actions}
+              <button className="p-2 rounded-lg hover:bg-white/5 relative" aria-label="Notifications">
+                <Bell className="h-5 w-5" />
+                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-primary glow-primary" />
+              </button>
+              <button className="p-2 rounded-lg hover:bg-white/5 hidden sm:inline-flex" aria-label="Settings">
+                <Settings className="h-5 w-5" />
+              </button>
+              <div className="h-9 w-9 rounded-full bg-gradient-to-br from-primary to-chart-3 grid place-items-center text-sm font-semibold text-primary-foreground">
+                MA
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 lg:py-8">{children}</main>
+      </div>
+    </div>
+  );
+}
+
+function SidebarInner({
+  isActive,
+  onNavigate,
+}: {
+  isActive: (to: string, exact?: boolean) => boolean;
+  onNavigate?: () => void;
+}) {
+  return (
+    <>
+      <div className="px-5 pt-6 pb-8">
+        <Link to="/" onClick={onNavigate} className="flex items-center gap-2.5 group">
+          <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-primary to-chart-3 grid place-items-center shadow-[var(--shadow-glow)]">
+            <Sparkles className="h-5 w-5 text-primary-foreground" />
+          </div>
+          <div className="leading-tight">
+            <div className="text-lg font-bold tracking-tight">
+              Cly<span className="gradient-text">App</span>
+            </div>
+            <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
+              AI Intelligence
+            </div>
+          </div>
+        </Link>
+      </div>
+
+      <nav className="px-3 flex-1 space-y-1">
+        {nav.map((item) => {
+          const active = isActive(item.to, item.exact);
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              onClick={onNavigate}
+              className={cn(
+                "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all",
+                active
+                  ? "bg-gradient-to-r from-primary/20 to-chart-3/10 text-foreground border border-primary/30"
+                  : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+              )}
+            >
+              <item.icon className={cn("h-4.5 w-4.5 h-5 w-5", active && "text-primary")} />
+              <span>{item.label}</span>
+              {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary glow-primary" />}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="m-3 p-4 rounded-2xl glass relative overflow-hidden">
+        <div
+          className="absolute inset-0 opacity-60"
+          style={{ background: "var(--gradient-glow)" }}
+        />
+        <div className="relative">
+          <div className="flex items-center gap-2 text-xs font-semibold text-primary uppercase tracking-wider">
+            <Sparkles className="h-3.5 w-3.5" /> Pro Plan
+          </div>
+          <p className="mt-2 text-sm font-medium">Unlock unlimited AI scans</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Scale outreach across all of Türkiye.
+          </p>
+          <button className="mt-3 w-full py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-chart-3 text-primary-foreground hover:opacity-90 transition">
+            Upgrade
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}
