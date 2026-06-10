@@ -53,8 +53,10 @@ const websiteStatusMap = {
 function BusinessDetail() {
   const { business: b } = Route.useLoaderData() as { business: Business };
   const websiteStatus = websiteStatusMap[b.website];
-
   const StatusIcon = websiteStatus.icon;
+  const { t, lang } = useI18n();
+  const websiteLabelTR = { missing: "Web sitesi yok", outdated: "Eski tasarımlı site", modern: "Modern site" }[b.website];
+  const websiteLabel = lang === "tr" ? websiteLabelTR : websiteStatus.label;
 
   return (
     <DashboardLayout
