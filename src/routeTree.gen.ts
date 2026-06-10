@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SearchRouteImport } from './routes/search'
+import { Route as KvkkRouteImport } from './routes/kvkk'
 import { Route as CrmRouteImport } from './routes/crm'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as IndexRouteImport } from './routes/index'
@@ -18,6 +19,11 @@ import { Route as BusinessIdRouteImport } from './routes/business.$id'
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
   path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KvkkRoute = KvkkRouteImport.update({
+  id: '/kvkk',
+  path: '/kvkk',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CrmRoute = CrmRouteImport.update({
@@ -45,6 +51,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
   '/crm': typeof CrmRoute
+  '/kvkk': typeof KvkkRoute
   '/search': typeof SearchRoute
   '/business/$id': typeof BusinessIdRoute
 }
@@ -52,6 +59,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
   '/crm': typeof CrmRoute
+  '/kvkk': typeof KvkkRoute
   '/search': typeof SearchRoute
   '/business/$id': typeof BusinessIdRoute
 }
@@ -60,21 +68,30 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
   '/crm': typeof CrmRoute
+  '/kvkk': typeof KvkkRoute
   '/search': typeof SearchRoute
   '/business/$id': typeof BusinessIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/analytics' | '/crm' | '/search' | '/business/$id'
+  fullPaths: '/' | '/analytics' | '/crm' | '/kvkk' | '/search' | '/business/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/analytics' | '/crm' | '/search' | '/business/$id'
-  id: '__root__' | '/' | '/analytics' | '/crm' | '/search' | '/business/$id'
+  to: '/' | '/analytics' | '/crm' | '/kvkk' | '/search' | '/business/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/analytics'
+    | '/crm'
+    | '/kvkk'
+    | '/search'
+    | '/business/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AnalyticsRoute: typeof AnalyticsRoute
   CrmRoute: typeof CrmRoute
+  KvkkRoute: typeof KvkkRoute
   SearchRoute: typeof SearchRoute
   BusinessIdRoute: typeof BusinessIdRoute
 }
@@ -86,6 +103,13 @@ declare module '@tanstack/react-router' {
       path: '/search'
       fullPath: '/search'
       preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kvkk': {
+      id: '/kvkk'
+      path: '/kvkk'
+      fullPath: '/kvkk'
+      preLoaderRoute: typeof KvkkRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/crm': {
@@ -123,9 +147,20 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AnalyticsRoute: AnalyticsRoute,
   CrmRoute: CrmRoute,
+  KvkkRoute: KvkkRoute,
   SearchRoute: SearchRoute,
   BusinessIdRoute: BusinessIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
