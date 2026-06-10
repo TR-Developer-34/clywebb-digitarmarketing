@@ -43,14 +43,15 @@ export const Route = createFileRoute("/business/$id")({
   component: BusinessDetail,
 });
 
+const websiteStatusMap = {
+  missing: { label: "No website detected", tone: "destructive" as const, icon: AlertTriangle },
+  outdated: { label: "Outdated website", tone: "warning" as const, icon: AlertTriangle },
+  modern: { label: "Modern website", tone: "success" as const, icon: CheckCircle2 },
+};
+
 function BusinessDetail() {
   const { business: b } = Route.useLoaderData();
-
-  const websiteStatus = {
-    missing: { label: "No website detected", tone: "destructive" as const, icon: AlertTriangle },
-    outdated: { label: "Outdated website", tone: "warning" as const, icon: AlertTriangle },
-    modern: { label: "Modern website", tone: "success" as const, icon: CheckCircle2 },
-  }[b.website];
+  const websiteStatus = websiteStatusMap[b.website];
 
   const StatusIcon = websiteStatus.icon;
 
