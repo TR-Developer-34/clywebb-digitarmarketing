@@ -174,16 +174,14 @@ function Overview() {
         <div className="rounded-2xl glass p-5 lg:p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-base font-semibold">Top opportunities</h3>
-              <p className="text-xs text-muted-foreground">
-                Highest-scoring businesses this week
-              </p>
+              <h3 className="text-base font-semibold">{t("top.title")}</h3>
+              <p className="text-xs text-muted-foreground">{t("top.sub")}</p>
             </div>
             <Link
               to="/search"
               className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:opacity-80"
             >
-              View all <ArrowUpRight className="h-3.5 w-3.5" />
+              {t("top.viewAll")} <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
@@ -191,11 +189,11 @@ function Overview() {
             <table className="w-full text-sm min-w-[640px]">
               <thead>
                 <tr className="text-xs text-muted-foreground uppercase tracking-wider">
-                  <th className="text-left font-medium px-5 lg:px-6 py-2">Business</th>
-                  <th className="text-left font-medium py-2">Industry</th>
-                  <th className="text-left font-medium py-2">City</th>
-                  <th className="text-right font-medium py-2">Score</th>
-                  <th className="text-right font-medium px-5 lg:px-6 py-2">Revenue</th>
+                  <th className="text-left font-medium px-5 lg:px-6 py-2">{t("th.business")}</th>
+                  <th className="text-left font-medium py-2">{t("th.industry")}</th>
+                  <th className="text-left font-medium py-2">{t("th.city")}</th>
+                  <th className="text-right font-medium py-2">{t("th.score")}</th>
+                  <th className="text-right font-medium px-5 lg:px-6 py-2">{t("th.revenue")}</th>
                 </tr>
               </thead>
               <tbody>
