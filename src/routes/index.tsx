@@ -43,6 +43,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Overview() {
+  const { t } = useI18n();
   const newOpps = businesses.filter((b) => b.score >= 80).length;
   const totalRevenue = businesses.reduce((a, b) => a + b.revenuePotential, 0);
   const conversion = ((businesses.filter((b) => ["won", "proposal"].includes(b.status)).length /
@@ -51,14 +52,14 @@ function Overview() {
 
   return (
     <DashboardLayout
-      title="Overview"
-      subtitle="Real-time AI signals across your market"
+      title={t("overview.title")}
+      subtitle={t("overview.subtitle")}
       actions={
         <Link
           to="/search"
           className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-chart-3 text-primary-foreground hover:opacity-90 transition"
         >
-          <Plus className="h-4 w-4" /> New scan
+          <Plus className="h-4 w-4" /> {t("overview.newScan")}
         </Link>
       }
     >
