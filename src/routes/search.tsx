@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Badge, ScoreRing } from "@/components/ui-bits";
 import { businesses, cities, industries } from "@/lib/mock-data";
+import { useI18n, fmtMoney } from "@/lib/i18n";
 import { Search, MapPin, SlidersHorizontal, Star, Globe } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/search")({
 });
 
 function SearchPage() {
+  const { t } = useI18n();
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("All cities");
   const [industry, setIndustry] = useState("All industries");
@@ -35,8 +37,8 @@ function SearchPage() {
 
   return (
     <DashboardLayout
-      title="Business Search"
-      subtitle={`${results.length} businesses match your filters`}
+      title={t("search.title")}
+      subtitle={`${results.length} ${t("search.matchSuffix")}`}
     >
       <div className="space-y-6">
         {/* Filter bar */}
@@ -47,7 +49,7 @@ function SearchPage() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search by business name, keyword, or domain…"
+                placeholder={t("search.placeholder")}
                 className="w-full h-11 pl-10 pr-3 rounded-xl bg-white/[0.04] border border-border focus:border-primary/50 focus:outline-none text-sm placeholder:text-muted-foreground"
               />
             </div>
@@ -60,7 +62,7 @@ function SearchPage() {
           <div className="mt-4 flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <SlidersHorizontal className="h-3.5 w-3.5" />
-              Opportunity score ≥
+              {t("search.scoreAtLeast")}
             </div>
             <input
               type="range"
@@ -115,16 +117,16 @@ function SearchPage() {
                 </div>
 
                 <div className="mt-4 pt-4 border-t border-border flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">Revenue potential</span>
+                  <span className="text-muted-foreground">{t("search.revenuePotential")}</span>
                   <span className="font-semibold tabular-nums">
-                    €{b.revenuePotential.toLocaleString()}
+                    {fmtMoney(b.revenuePotential)}
                   </span>
                 </div>
               </Link>
             ))}
             {results.length === 0 && (
               <div className="md:col-span-2 text-center py-16 text-muted-foreground rounded-2xl glass">
-                No businesses match these filters. Try lowering the opportunity score.
+                {t("search.empty")}
               </div>
             )}
           </div>
@@ -168,13 +170,13 @@ function Mini({ icon, label }: { icon?: React.ReactNode; label: string }) {
 }
 
 function MapPanel() {
-  // Stylized SVG map of Türkiye with business pins
+  const { t, lang } = useI18n();
   return (
     <div className="xl:col-span-2 rounded-2xl glass p-4 lg:p-5 relative overflow-hidden min-h-[320px]">
       <div className="flex items-center justify-between mb-3">
         <div>
-          <h3 className="font-semibold text-sm">Live opportunity map</h3>
-          <p className="text-xs text-muted-foreground">Türkiye — real-time signals</p>
+          <h3 className="font-semibold text-sm">{t("search.mapTitle")}</h3>
+          <p className="text-xs text-muted-foreground">{t("search.mapSub")}</p>
         </div>
         <Badge variant="primary">Beta</Badge>
       </div>
@@ -217,7 +219,7 @@ function MapPanel() {
 
         <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] text-muted-foreground">
           <span className="px-2 py-1 rounded-md bg-background/60 backdrop-blur">
-            {businesses.length} businesses pinned
+            {businesses.length} {lang === "tr" ? "işletme haritada" : "businesses pinned"}
           </span>
           <span className="px-2 py-1 rounded-md bg-background/60 backdrop-blur">© ClyApp</span>
         </div>

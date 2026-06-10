@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n";
 import type { ReactNode } from "react";
 
 export function StatCard({
@@ -15,6 +16,7 @@ export function StatCard({
   accent?: boolean;
 }) {
   const positive = delta?.trim().startsWith("+");
+  const { t } = useI18n();
   return (
     <div
       className={cn(
@@ -41,7 +43,7 @@ export function StatCard({
                 positive ? "text-[color:var(--success)]" : "text-destructive"
               )}
             >
-              {delta} vs last month
+              {delta} {t("vsLastMonth")}
             </p>
           )}
         </div>

@@ -38,8 +38,9 @@ const COLORS = [
 ];
 
 function Analytics() {
+  const { t } = useI18n();
   return (
-    <DashboardLayout title="Analytics" subtitle="Growth, conversion, and AI predictions">
+    <DashboardLayout title={t("analytics.title")} subtitle={t("analytics.subtitle")}>
       <div className="space-y-6">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
           <StatCard label="Pipeline velocity" value="14d" delta="-2.1d" icon={<TrendingUp className="h-5 w-5" />} accent />

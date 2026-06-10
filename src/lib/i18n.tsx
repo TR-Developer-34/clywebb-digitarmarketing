@@ -1,0 +1,256 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+
+export type Lang = "tr" | "en";
+
+type Dict = Record<string, string>;
+
+const tr: Dict = {
+  "nav.overview": "Genel Bakış",
+  "nav.search": "İşletme Arama",
+  "nav.crm": "Müşteri CRM",
+  "nav.analytics": "Analitik",
+  "nav.kvkk": "KVKK",
+  "brand.tagline": "Yapay Zekâ İstihbaratı",
+  "pro.title": "Pro Plan",
+  "pro.headline": "Sınırsız yapay zekâ taraması",
+  "pro.body": "Türkiye genelinde tüm sektörlere ulaşın.",
+  "pro.cta": "Yükselt",
+
+  "overview.title": "Genel Bakış",
+  "overview.subtitle": "Pazarınızdan gerçek zamanlı yapay zekâ sinyalleri",
+  "overview.newScan": "Yeni tarama",
+  "stat.analyzed": "Analiz Edilen İşletme",
+  "stat.opportunities": "Yeni Fırsatlar",
+  "stat.conversion": "Dönüşüm Oranı",
+  "stat.revenue": "Gelir Potansiyeli",
+  "vsLastMonth": "geçen aya göre",
+  "chart.pipeline": "Pipeline büyümesi",
+  "chart.pipelineSub": "Taranan vs nitelikli müşteri adayı — son 7 ay",
+  "chart.scanned": "Taranan",
+  "chart.leads": "Adaylar",
+  "ai.insights": "Yapay Zekâ İçgörüleri",
+  "ai.insightsSub": "Verinizden gelen canlı öneriler",
+  "top.title": "En iyi fırsatlar",
+  "top.sub": "Bu haftanın en yüksek puanlı işletmeleri",
+  "top.viewAll": "Tümünü gör",
+  "th.business": "İşletme",
+  "th.industry": "Sektör",
+  "th.city": "Şehir",
+  "th.score": "Skor",
+  "th.revenue": "Gelir",
+  "cta.discover": "Yeni işletmeler keşfedin",
+  "cta.discoverSub": "Şehir, sektör ve fırsat skoruna göre yapay zekâ taraması başlatın.",
+  "cta.openSearch": "İşletme Aramayı Aç",
+
+  "search.title": "İşletme Arama",
+  "search.matchSuffix": "işletme filtrelerle eşleşiyor",
+  "search.placeholder": "İşletme adı, anahtar kelime veya alan adı ile ara…",
+  "search.scoreAtLeast": "Fırsat skoru ≥",
+  "search.mapTitle": "Canlı fırsat haritası",
+  "search.mapSub": "Türkiye — gerçek zamanlı sinyaller",
+  "search.empty": "Bu filtrelerle eşleşen işletme yok. Fırsat skorunu düşürmeyi deneyin.",
+  "search.revenuePotential": "Gelir potansiyeli",
+
+  "detail.back": "Geri",
+  "detail.startOutreach": "İletişimi başlat",
+  "detail.addToCrm": "CRM'e ekle",
+  "detail.opportunity": "Fırsat",
+  "detail.aiTitle": "Yapay Zekâ Önerileri",
+  "detail.aiSub": "Dönüşüme göre sıralanmış pazarlama açıları",
+  "detail.scoreBreakdown": "Skor dağılımı",
+  "detail.contact": "İletişim",
+  "detail.deal": "Tahmini anlaşma değeri",
+  "detail.window": "· 14 günlük pitch penceresi açık.",
+  "ch.website": "Web Sitesi",
+  "ch.social": "Sosyal Medya",
+  "ch.reviews": "Yorumlar",
+
+  "crm.title": "Müşteri CRM",
+  "crm.subtitle": "Pipeline değeri €74.200 — 8 aktif anlaşma",
+  "crm.addLead": "Müşteri ekle",
+  "crm.activeLead": "Aktif müşteri",
+  "crm.stage": "Aşama",
+  "crm.value": "Değer",
+  "crm.sendEmail": "İletişim e-postası gönder",
+  "crm.logCall": "Arama kaydet",
+  "crm.schedule": "Takip planla",
+  "crm.notes": "Notlar",
+  "crm.addNote": "Not ekle…",
+  "crm.openProfile": "Tam işletme profilini aç →",
+
+  "stage.new": "Yeni",
+  "stage.contacted": "İletişim kuruldu",
+  "stage.qualified": "Nitelikli",
+  "stage.proposal": "Teklif",
+  "stage.won": "Kazanıldı",
+
+  "analytics.title": "Analitik",
+  "analytics.subtitle": "Büyüme, dönüşüm ve yapay zekâ tahminleri",
+  "an.velocity": "Pipeline hızı",
+  "an.mqlSql": "MQL→SQL oranı",
+  "an.activeLeads": "Aktif adaylar",
+  "an.accuracy": "Yapay zekâ doğruluğu",
+  "an.scannedWon": "Taranan vs kazanılan",
+  "an.scannedWonSub": "Aylık performans",
+  "an.industryMix": "Sektör dağılımı",
+  "an.industryMixSub": "Fırsatların bulunduğu yer",
+  "an.forecast": "90 günlük yapay zekâ tahmini",
+  "an.forecastSub": "Mevcut iletişim hızına göre öngörülen pipeline",
+
+  "kvkk.nav": "KVKK & Gizlilik",
+  "kvkk.title": "KVKK Aydınlatma Metni",
+  "kvkk.subtitle": "Kişisel Verilerin Korunması Kanunu kapsamında haklarınız",
+};
+
+const en: Dict = {
+  "nav.overview": "Overview",
+  "nav.search": "Business Search",
+  "nav.crm": "Leads CRM",
+  "nav.analytics": "Analytics",
+  "nav.kvkk": "KVKK",
+  "brand.tagline": "AI Intelligence",
+  "pro.title": "Pro Plan",
+  "pro.headline": "Unlock unlimited AI scans",
+  "pro.body": "Scale outreach across all of Türkiye.",
+  "pro.cta": "Upgrade",
+
+  "overview.title": "Overview",
+  "overview.subtitle": "Real-time AI signals across your market",
+  "overview.newScan": "New scan",
+  "stat.analyzed": "Businesses Analyzed",
+  "stat.opportunities": "New Opportunities",
+  "stat.conversion": "Conversion Rate",
+  "stat.revenue": "Revenue Potential",
+  "vsLastMonth": "vs last month",
+  "chart.pipeline": "Pipeline growth",
+  "chart.pipelineSub": "Scanned vs qualified leads — last 7 months",
+  "chart.scanned": "Scanned",
+  "chart.leads": "Leads",
+  "ai.insights": "AI Insights",
+  "ai.insightsSub": "Live recommendations from your data",
+  "top.title": "Top opportunities",
+  "top.sub": "Highest-scoring businesses this week",
+  "top.viewAll": "View all",
+  "th.business": "Business",
+  "th.industry": "Industry",
+  "th.city": "City",
+  "th.score": "Score",
+  "th.revenue": "Revenue",
+  "cta.discover": "Discover new businesses now",
+  "cta.discoverSub": "Run an AI scan across cities, industries, and opportunity scores.",
+  "cta.openSearch": "Open Business Search",
+
+  "search.title": "Business Search",
+  "search.matchSuffix": "businesses match your filters",
+  "search.placeholder": "Search by business name, keyword, or domain…",
+  "search.scoreAtLeast": "Opportunity score ≥",
+  "search.mapTitle": "Live opportunity map",
+  "search.mapSub": "Türkiye — real-time signals",
+  "search.empty": "No businesses match these filters. Try lowering the opportunity score.",
+  "search.revenuePotential": "Revenue potential",
+
+  "detail.back": "Back",
+  "detail.startOutreach": "Start outreach",
+  "detail.addToCrm": "Add to CRM",
+  "detail.opportunity": "Opportunity",
+  "detail.aiTitle": "AI Recommendations",
+  "detail.aiSub": "Pitch angles ranked by likelihood to convert",
+  "detail.scoreBreakdown": "Score breakdown",
+  "detail.contact": "Contact",
+  "detail.deal": "Estimated deal value",
+  "detail.window": "· 14-day pitch window open.",
+  "ch.website": "Website",
+  "ch.social": "Social Media",
+  "ch.reviews": "Reviews",
+
+  "crm.title": "Leads CRM",
+  "crm.subtitle": "Pipeline value €74,200 across 8 active deals",
+  "crm.addLead": "Add lead",
+  "crm.activeLead": "Active lead",
+  "crm.stage": "Stage",
+  "crm.value": "Value",
+  "crm.sendEmail": "Send outreach email",
+  "crm.logCall": "Log call",
+  "crm.schedule": "Schedule follow-up",
+  "crm.notes": "Notes",
+  "crm.addNote": "Add a note…",
+  "crm.openProfile": "Open full business profile →",
+
+  "stage.new": "New",
+  "stage.contacted": "Contacted",
+  "stage.qualified": "Qualified",
+  "stage.proposal": "Proposal",
+  "stage.won": "Won",
+
+  "analytics.title": "Analytics",
+  "analytics.subtitle": "Growth, conversion, and AI predictions",
+  "an.velocity": "Pipeline velocity",
+  "an.mqlSql": "MQL→SQL rate",
+  "an.activeLeads": "Active leads",
+  "an.accuracy": "AI accuracy",
+  "an.scannedWon": "Scanned vs. won",
+  "an.scannedWonSub": "Monthly performance",
+  "an.industryMix": "Industry mix",
+  "an.industryMixSub": "Where opportunities are",
+  "an.forecast": "AI 90-day forecast",
+  "an.forecastSub": "Predicted pipeline given current outreach velocity",
+
+  "kvkk.nav": "KVKK & Privacy",
+  "kvkk.title": "KVKK Disclosure Statement",
+  "kvkk.subtitle": "Your rights under Türkiye's Personal Data Protection Law",
+};
+
+const dicts: Record<Lang, Dict> = { tr, en };
+
+type Ctx = {
+  lang: Lang;
+  setLang: (l: Lang) => void;
+  t: (k: string) => string;
+};
+
+const I18nContext = createContext<Ctx | null>(null);
+
+const DEFAULT_LANG: Lang = "tr";
+
+export function I18nProvider({ children }: { children: ReactNode }) {
+  // SSR-safe: always start with DEFAULT_LANG so server/client first render match.
+  const [lang, setLangState] = useState<Lang>(DEFAULT_LANG);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("clyapp.lang") as Lang | null;
+      if (saved === "tr" || saved === "en") setLangState(saved);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const setLang = (l: Lang) => {
+    setLangState(l);
+    try {
+      localStorage.setItem("clyapp.lang", l);
+    } catch {
+      // ignore
+    }
+  };
+
+  const t = (k: string) => dicts[lang][k] ?? dicts.en[k] ?? k;
+
+  return <I18nContext.Provider value={{ lang, setLang, t }}>{children}</I18nContext.Provider>;
+}
+
+export function useI18n() {
+  const ctx = useContext(I18nContext);
+  if (!ctx) throw new Error("useI18n must be used within I18nProvider");
+  return ctx;
+}
+
+// Pin locale so SSR/client output match regardless of host locale.
+const moneyFmt = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
+export function fmtMoney(n: number) {
+  return `€${moneyFmt.format(n)}`;
+}
+const numFmt = new Intl.NumberFormat("tr-TR");
+export function fmtNum(n: number) {
+  return numFmt.format(n);
+}

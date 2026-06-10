@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Badge, ScoreRing } from "@/components/ui-bits";
 import { businesses, type Business } from "@/lib/mock-data";
+import { useI18n, fmtMoney } from "@/lib/i18n";
 import {
   ArrowLeft,
   Globe,
@@ -52,8 +53,10 @@ const websiteStatusMap = {
 function BusinessDetail() {
   const { business: b } = Route.useLoaderData() as { business: Business };
   const websiteStatus = websiteStatusMap[b.website];
-
   const StatusIcon = websiteStatus.icon;
+  const { t, lang } = useI18n();
+  const websiteLabelTR = { missing: "Web sitesi yok", outdated: "Eski tasarımlı site", modern: "Modern site" }[b.website];
+  const websiteLabel = lang === "tr" ? websiteLabelTR : websiteStatus.label;
 
   return (
     <DashboardLayout
@@ -64,7 +67,7 @@ function BusinessDetail() {
           to="/search"
           className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/5"
         >
-          <ArrowLeft className="h-4 w-4" /> Back
+          <ArrowLeft className="h-4 w-4" /> {t("detail.back")}
         </Link>
       }
     >
@@ -97,17 +100,17 @@ function BusinessDetail() {
                 </div>
                 <div className="mt-5 flex flex-wrap gap-2">
                   <button className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-primary to-chart-3 text-primary-foreground hover:opacity-90">
-                    <Mail className="h-4 w-4" /> Start outreach
+                    <Mail className="h-4 w-4" /> {t("detail.startOutreach")}
                   </button>
                   <button className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-white/5 border border-border hover:bg-white/10">
-                    <Phone className="h-4 w-4" /> Add to CRM
+                    <Phone className="h-4 w-4" /> {t("detail.addToCrm")}
                   </button>
                 </div>
               </div>
               <div className="shrink-0 text-center">
                 <ScoreRing score={b.score} size={96} />
                 <p className="mt-2 text-[11px] uppercase tracking-wider text-muted-foreground">
-                  Opportunity
+                  {t("detail.opportunity")}
                 </p>
               </div>
             </div>
@@ -117,24 +120,24 @@ function BusinessDetail() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 lg:gap-4">
             <ChannelCard
               icon={<Globe className="h-4 w-4" />}
-              title="Website"
-              metric={websiteStatus.label}
+              title={t("ch.website")}
+              metric={websiteLabel}
               tone={websiteStatus.tone}
-              detail="Mobile score 38 • Largest Contentful Paint 4.8s • No structured data"
+              detail={lang === "tr" ? "Mobil skor 38 • LCP 4.8s • Yapısal veri yok" : "Mobile score 38 • Largest Contentful Paint 4.8s • No structured data"}
             />
             <ChannelCard
               icon={<Instagram className="h-4 w-4" />}
-              title="Social Media"
-              metric={`${b.social}/100 activity`}
+              title={t("ch.social")}
+              metric={lang === "tr" ? `${b.social}/100 aktivite` : `${b.social}/100 activity`}
               tone={b.social >= 60 ? "success" : b.social >= 35 ? "warning" : "destructive"}
-              detail="Last post 11 days ago • 1.2k followers • 2.3% engagement"
+              detail={lang === "tr" ? "Son gönderi 11 gün önce • 1.2k takipçi • %2.3 etkileşim" : "Last post 11 days ago • 1.2k followers • 2.3% engagement"}
             />
             <ChannelCard
               icon={<Star className="h-4 w-4" />}
-              title="Reviews"
-              metric={`${b.reviews} ★ avg`}
+              title={t("ch.reviews")}
+              metric={lang === "tr" ? `${b.reviews} ★ ortalama` : `${b.reviews} ★ avg`}
               tone={b.reviews >= 4.3 ? "success" : "warning"}
-              detail={`${b.reviewCount} reviews • 3 unanswered in last 30d • Sentiment +0.62`}
+              detail={lang === "tr" ? `${b.reviewCount} yorum • Son 30 günde 3 yanıtsız • Duygu +0.62` : `${b.reviewCount} reviews • 3 unanswered in last 30d • Sentiment +0.62`}
             />
           </div>
 
@@ -142,11 +145,9 @@ function BusinessDetail() {
           <div className="rounded-2xl glass p-5 lg:p-6">
             <div className="flex items-center gap-2 mb-1">
               <Sparkles className="h-4 w-4 text-primary" />
-              <h3 className="font-semibold">AI Recommendations</h3>
+              <h3 className="font-semibold">{t("detail.aiTitle")}</h3>
             </div>
-            <p className="text-xs text-muted-foreground mb-4">
-              Pitch angles ranked by likelihood to convert
-            </p>
+            <p className="text-xs text-muted-foreground mb-4">{t("detail.aiSub")}</p>
             <div className="space-y-3">
               {[
                 {
@@ -183,7 +184,7 @@ function BusinessDetail() {
         {/* RIGHT: side column */}
         <div className="space-y-4 lg:space-y-6">
           <div className="rounded-2xl glass p-5">
-            <h3 className="font-semibold mb-3">Score breakdown</h3>
+            <h3 className="font-semibold mb-3">{t("detail.scoreBreakdown")}</h3>
             <div className="space-y-3">
               {[
                 { label: "Website quality", value: b.website === "modern" ? 80 : b.website === "outdated" ? 45 : 20 },
@@ -209,7 +210,7 @@ function BusinessDetail() {
           </div>
 
           <div className="rounded-2xl glass p-5">
-            <h3 className="font-semibold mb-3">Contact</h3>
+            <h3 className="font-semibold mb-3">{t("detail.contact")}</h3>
             <div className="space-y-2.5 text-sm">
               <Row icon={<Mail className="h-4 w-4" />} text={`info@${b.name.toLowerCase().replace(/\s+/g, "")}.com.tr`} />
               <Row icon={<Phone className="h-4 w-4" />} text="+90 555 014 22 87" />
@@ -226,11 +227,11 @@ function BusinessDetail() {
             <div className="relative flex items-center gap-3">
               <StatusIcon className="h-5 w-5 text-primary shrink-0" />
               <div className="text-sm">
-                Estimated deal value{" "}
+                {t("detail.deal")}{" "}
                 <span className="font-semibold tabular-nums">
-                  €{b.revenuePotential.toLocaleString()}
+                  {fmtMoney(b.revenuePotential)}
                 </span>{" "}
-                · 14-day pitch window open.
+                {t("detail.window")}
               </div>
             </div>
           </div>

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { StatCard, Badge } from "@/components/ui-bits";
 import { businesses, aiInsights, growthSeries } from "@/lib/mock-data";
+import { useI18n, fmtMoney, fmtNum } from "@/lib/i18n";
 import {
   Building2,
   Sparkles,
@@ -42,6 +43,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Overview() {
+  const { t } = useI18n();
   const newOpps = businesses.filter((b) => b.score >= 80).length;
   const totalRevenue = businesses.reduce((a, b) => a + b.revenuePotential, 0);
   const conversion = ((businesses.filter((b) => ["won", "proposal"].includes(b.status)).length /
@@ -50,14 +52,14 @@ function Overview() {
 
   return (
     <DashboardLayout
-      title="Overview"
-      subtitle="Real-time AI signals across your market"
+      title={t("overview.title")}
+      subtitle={t("overview.subtitle")}
       actions={
         <Link
           to="/search"
           className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-chart-3 text-primary-foreground hover:opacity-90 transition"
         >
-          <Plus className="h-4 w-4" /> New scan
+          <Plus className="h-4 w-4" /> {t("overview.newScan")}
         </Link>
       }
     >
@@ -65,27 +67,27 @@ function Overview() {
         {/* Hero stat row */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
           <StatCard
-            label="Businesses Analyzed"
-            value="12,840"
+            label={t("stat.analyzed")}
+            value={fmtNum(12840)}
             delta="+18.4%"
             icon={<Building2 className="h-5 w-5" />}
             accent
           />
           <StatCard
-            label="New Opportunities"
-            value={String(newOpps * 31)}
+            label={t("stat.opportunities")}
+            value={fmtNum(newOpps * 31)}
             delta="+24.1%"
             icon={<Sparkles className="h-5 w-5" />}
           />
           <StatCard
-            label="Conversion Rate"
+            label={t("stat.conversion")}
             value={`${conversion}%`}
             delta="+3.2%"
             icon={<TrendingUp className="h-5 w-5" />}
           />
           <StatCard
-            label="Revenue Potential"
-            value={`€${(totalRevenue * 14).toLocaleString()}`}
+            label={t("stat.revenue")}
+            value={fmtMoney(totalRevenue * 14)}
             delta="+11.7%"
             icon={<Wallet className="h-5 w-5" />}
           />
@@ -96,17 +98,15 @@ function Overview() {
           <div className="xl:col-span-2 rounded-2xl glass p-5 lg:p-6">
             <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
               <div>
-                <h3 className="text-base font-semibold">Pipeline growth</h3>
-                <p className="text-xs text-muted-foreground">
-                  Scanned vs qualified leads — last 7 months
-                </p>
+                <h3 className="text-base font-semibold">{t("chart.pipeline")}</h3>
+                <p className="text-xs text-muted-foreground">{t("chart.pipelineSub")}</p>
               </div>
               <div className="flex items-center gap-2 text-xs">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-primary" /> Scanned
+                  <span className="h-2 w-2 rounded-full bg-primary" /> {t("chart.scanned")}
                 </span>
                 <span className="flex items-center gap-1.5 text-muted-foreground">
-                  <span className="h-2 w-2 rounded-full bg-chart-3" /> Leads
+                  <span className="h-2 w-2 rounded-full bg-chart-3" /> {t("chart.leads")}
                 </span>
               </div>
             </div>
@@ -149,11 +149,9 @@ function Overview() {
             <div className="relative">
               <div className="flex items-center gap-2 mb-1">
                 <Sparkles className="h-4 w-4 text-primary" />
-                <h3 className="text-base font-semibold">AI Insights</h3>
+                <h3 className="text-base font-semibold">{t("ai.insights")}</h3>
               </div>
-              <p className="text-xs text-muted-foreground mb-4">
-                Live recommendations from your data
-              </p>
+              <p className="text-xs text-muted-foreground mb-4">{t("ai.insightsSub")}</p>
               <div className="space-y-3">
                 {aiInsights.map((i) => (
                   <div
@@ -176,16 +174,14 @@ function Overview() {
         <div className="rounded-2xl glass p-5 lg:p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-base font-semibold">Top opportunities</h3>
-              <p className="text-xs text-muted-foreground">
-                Highest-scoring businesses this week
-              </p>
+              <h3 className="text-base font-semibold">{t("top.title")}</h3>
+              <p className="text-xs text-muted-foreground">{t("top.sub")}</p>
             </div>
             <Link
               to="/search"
               className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:opacity-80"
             >
-              View all <ArrowUpRight className="h-3.5 w-3.5" />
+              {t("top.viewAll")} <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
@@ -193,11 +189,11 @@ function Overview() {
             <table className="w-full text-sm min-w-[640px]">
               <thead>
                 <tr className="text-xs text-muted-foreground uppercase tracking-wider">
-                  <th className="text-left font-medium px-5 lg:px-6 py-2">Business</th>
-                  <th className="text-left font-medium py-2">Industry</th>
-                  <th className="text-left font-medium py-2">City</th>
-                  <th className="text-right font-medium py-2">Score</th>
-                  <th className="text-right font-medium px-5 lg:px-6 py-2">Revenue</th>
+                  <th className="text-left font-medium px-5 lg:px-6 py-2">{t("th.business")}</th>
+                  <th className="text-left font-medium py-2">{t("th.industry")}</th>
+                  <th className="text-left font-medium py-2">{t("th.city")}</th>
+                  <th className="text-right font-medium py-2">{t("th.score")}</th>
+                  <th className="text-right font-medium px-5 lg:px-6 py-2">{t("th.revenue")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -231,7 +227,7 @@ function Overview() {
                         </span>
                       </td>
                       <td className="px-5 lg:px-6 py-3 text-right tabular-nums">
-                        €{b.revenuePotential.toLocaleString()}
+                        {fmtMoney(b.revenuePotential)}
                       </td>
                     </tr>
                   ))}
@@ -249,16 +245,14 @@ function Overview() {
           <div className="absolute inset-0 bg-background/30" />
           <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h3 className="text-lg lg:text-xl font-bold">Discover new businesses now</h3>
-              <p className="text-sm text-foreground/80 mt-1">
-                Run an AI scan across cities, industries, and opportunity scores.
-              </p>
+              <h3 className="text-lg lg:text-xl font-bold">{t("cta.discover")}</h3>
+              <p className="text-sm text-foreground/80 mt-1">{t("cta.discoverSub")}</p>
             </div>
             <Link
               to="/search"
               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-background text-foreground font-semibold hover:bg-background/90 transition"
             >
-              <SearchIcon className="h-4 w-4" /> Open Business Search
+              <SearchIcon className="h-4 w-4" /> {t("cta.openSearch")}
             </Link>
           </div>
         </div>

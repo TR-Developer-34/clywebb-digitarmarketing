@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Badge } from "@/components/ui-bits";
 import { businesses, type Business } from "@/lib/mock-data";
+import { useI18n, fmtMoney } from "@/lib/i18n";
 import { Plus, Calendar, MessageSquare, Mail, Phone } from "lucide-react";
 import { useState } from "react";
 
@@ -35,6 +36,7 @@ const statusVariant: Record<Business["status"], "default" | "primary" | "success
 export default CRM;
 
 function CRM() {
+  const { t } = useI18n();
   const [selected, setSelected] = useState<Business>(businesses[1]);
 
   // distribute over stages
@@ -54,11 +56,11 @@ function CRM() {
 
   return (
     <DashboardLayout
-      title="Leads CRM"
-      subtitle="Pipeline value €74,200 across 8 active deals"
+      title={t("crm.title")}
+      subtitle={t("crm.subtitle")}
       actions={
         <button className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-chart-3 text-primary-foreground hover:opacity-90">
-          <Plus className="h-4 w-4" /> Add lead
+          <Plus className="h-4 w-4" /> {t("crm.addLead")}
         </button>
       }
     >
@@ -71,7 +73,7 @@ function CRM() {
                 <div className="flex items-center justify-between mb-3 px-1">
                   <div className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-primary" />
-                    <h4 className="text-sm font-semibold">{g.label}</h4>
+                    <h4 className="text-sm font-semibold">{t(`stage.${g.key}`)}</h4>
                   </div>
                   <span className="text-xs text-muted-foreground tabular-nums">
                     {g.items.length}
@@ -110,7 +112,7 @@ function CRM() {
 
         {/* Detail panel */}
         <aside className="rounded-2xl glass p-5 h-fit xl:sticky xl:top-20">
-          <p className="text-xs text-muted-foreground uppercase tracking-wider">Active lead</p>
+          <p className="text-xs text-muted-foreground uppercase tracking-wider">{t("crm.activeLead")}</p>
           <h3 className="mt-1 text-lg font-bold">{selected.name}</h3>
           <p className="text-sm text-muted-foreground">
             {selected.industry} · {selected.district}, {selected.city}
@@ -118,32 +120,32 @@ function CRM() {
 
           <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
             <div className="p-3 rounded-xl bg-white/[0.03] border border-border">
-              <p className="text-muted-foreground">Stage</p>
-              <p className="mt-1 font-semibold capitalize">{selected.status}</p>
+              <p className="text-muted-foreground">{t("crm.stage")}</p>
+              <p className="mt-1 font-semibold capitalize">{t(`stage.${selected.status}`)}</p>
             </div>
             <div className="p-3 rounded-xl bg-white/[0.03] border border-border">
-              <p className="text-muted-foreground">Value</p>
+              <p className="text-muted-foreground">{t("crm.value")}</p>
               <p className="mt-1 font-semibold tabular-nums">
-                €{selected.revenuePotential.toLocaleString()}
+                {fmtMoney(selected.revenuePotential)}
               </p>
             </div>
           </div>
 
           <div className="mt-4 space-y-2 text-sm">
             <button className="w-full inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-border">
-              <Mail className="h-4 w-4 text-primary" /> Send outreach email
+              <Mail className="h-4 w-4 text-primary" /> {t("crm.sendEmail")}
             </button>
             <button className="w-full inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-border">
-              <Phone className="h-4 w-4 text-primary" /> Log call
+              <Phone className="h-4 w-4 text-primary" /> {t("crm.logCall")}
             </button>
             <button className="w-full inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-border">
-              <Calendar className="h-4 w-4 text-primary" /> Schedule follow-up
+              <Calendar className="h-4 w-4 text-primary" /> {t("crm.schedule")}
             </button>
           </div>
 
           <div className="mt-5">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
-              Notes
+              {t("crm.notes")}
             </p>
             <div className="space-y-2">
               {[
@@ -161,7 +163,7 @@ function CRM() {
             </div>
             <div className="mt-2 flex gap-2">
               <input
-                placeholder="Add a note…"
+                placeholder={t("crm.addNote")}
                 className="flex-1 min-w-0 h-9 px-3 rounded-lg bg-white/[0.04] border border-border focus:border-primary/50 focus:outline-none text-xs"
               />
               <button className="px-3 rounded-lg bg-primary text-primary-foreground text-xs font-semibold">

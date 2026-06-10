@@ -9,16 +9,11 @@ import {
   Settings,
   Menu,
   X,
+  ShieldCheck,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-
-const nav = [
-  { to: "/", label: "Overview", icon: LayoutDashboard, exact: true },
-  { to: "/search", label: "Business Search", icon: Search },
-  { to: "/crm", label: "Leads CRM", icon: Users },
-  { to: "/analytics", label: "Analytics", icon: BarChart3 },
-];
+import { useI18n, type Lang } from "@/lib/i18n";
 
 export function DashboardLayout({
   children,
@@ -33,6 +28,7 @@ export function DashboardLayout({
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { lang, setLang } = useI18n();
 
   const isActive = (to: string, exact?: boolean) =>
     exact ? pathname === to : pathname === to || pathname.startsWith(to + "/");
@@ -87,6 +83,7 @@ export function DashboardLayout({
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {actions}
+              <LangSwitch lang={lang} setLang={setLang} />
               <button className="p-2 rounded-lg hover:bg-white/5 relative" aria-label="Notifications">
                 <Bell className="h-5 w-5" />
                 <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-primary glow-primary" />
@@ -107,6 +104,25 @@ export function DashboardLayout({
   );
 }
 
+function LangSwitch({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
+  return (
+    <div className="hidden sm:inline-flex items-center rounded-lg border border-border bg-white/[0.03] p-0.5 text-xs font-semibold">
+      {(["tr", "en"] as Lang[]).map((l) => (
+        <button
+          key={l}
+          onClick={() => setLang(l)}
+          className={cn(
+            "px-2 py-1 rounded-md transition",
+            lang === l ? "bg-primary/20 text-primary" : "text-muted-foreground hover:text-foreground"
+          )}
+        >
+          {l.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function SidebarInner({
   isActive,
   onNavigate,
@@ -114,6 +130,16 @@ function SidebarInner({
   isActive: (to: string, exact?: boolean) => boolean;
   onNavigate?: () => void;
 }) {
+  const { t, lang, setLang } = useI18n();
+
+  const nav = [
+    { to: "/", label: t("nav.overview"), icon: LayoutDashboard, exact: true },
+    { to: "/search", label: t("nav.search"), icon: Search },
+    { to: "/crm", label: t("nav.crm"), icon: Users },
+    { to: "/analytics", label: t("nav.analytics"), icon: BarChart3 },
+    { to: "/kvkk", label: t("kvkk.nav"), icon: ShieldCheck },
+  ];
+
   return (
     <>
       <div className="px-5 pt-6 pb-8">
@@ -126,7 +152,7 @@ function SidebarInner({
               Cly<span className="gradient-text">App</span>
             </div>
             <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
-              AI Intelligence
+              {t("brand.tagline")}
             </div>
           </div>
         </Link>
@@ -147,13 +173,31 @@ function SidebarInner({
                   : "text-muted-foreground hover:text-foreground hover:bg-white/5"
               )}
             >
-              <item.icon className={cn("h-4.5 w-4.5 h-5 w-5", active && "text-primary")} />
+              <item.icon className={cn("h-5 w-5", active && "text-primary")} />
               <span>{item.label}</span>
               {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary glow-primary" />}
             </Link>
           );
         })}
       </nav>
+
+      {/* Mobile language switch inside sidebar */}
+      <div className="sm:hidden px-3 py-2 flex justify-center">
+        <div className="inline-flex items-center rounded-lg border border-border bg-white/[0.03] p-0.5 text-xs font-semibold">
+          {(["tr", "en"] as Lang[]).map((l) => (
+            <button
+              key={l}
+              onClick={() => setLang(l)}
+              className={cn(
+                "px-3 py-1 rounded-md transition",
+                lang === l ? "bg-primary/20 text-primary" : "text-muted-foreground"
+              )}
+            >
+              {l.toUpperCase()}
+            </button>
+          ))}
+        </div>
+      </div>
 
       <div className="m-3 p-4 rounded-2xl glass relative overflow-hidden">
         <div
@@ -162,14 +206,12 @@ function SidebarInner({
         />
         <div className="relative">
           <div className="flex items-center gap-2 text-xs font-semibold text-primary uppercase tracking-wider">
-            <Sparkles className="h-3.5 w-3.5" /> Pro Plan
+            <Sparkles className="h-3.5 w-3.5" /> {t("pro.title")}
           </div>
-          <p className="mt-2 text-sm font-medium">Unlock unlimited AI scans</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Scale outreach across all of Türkiye.
-          </p>
+          <p className="mt-2 text-sm font-medium">{t("pro.headline")}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{t("pro.body")}</p>
           <button className="mt-3 w-full py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-chart-3 text-primary-foreground hover:opacity-90 transition">
-            Upgrade
+            {t("pro.cta")}
           </button>
         </div>
       </div>
