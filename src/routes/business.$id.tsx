@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Badge, ScoreRing } from "@/components/ui-bits";
 import { businesses, type Business } from "@/lib/mock-data";
+import { useI18n, fmtMoney } from "@/lib/i18n";
 import {
   ArrowLeft,
   Globe,
