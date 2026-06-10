@@ -37,8 +37,8 @@ function SearchPage() {
 
   return (
     <DashboardLayout
-      title="Business Search"
-      subtitle={`${results.length} businesses match your filters`}
+      title={t("search.title")}
+      subtitle={`${results.length} ${t("search.matchSuffix")}`}
     >
       <div className="space-y-6">
         {/* Filter bar */}
@@ -49,7 +49,7 @@ function SearchPage() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search by business name, keyword, or domain…"
+                placeholder={t("search.placeholder")}
                 className="w-full h-11 pl-10 pr-3 rounded-xl bg-white/[0.04] border border-border focus:border-primary/50 focus:outline-none text-sm placeholder:text-muted-foreground"
               />
             </div>
