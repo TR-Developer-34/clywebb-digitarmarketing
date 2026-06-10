@@ -98,17 +98,15 @@ function Overview() {
           <div className="xl:col-span-2 rounded-2xl glass p-5 lg:p-6">
             <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
               <div>
-                <h3 className="text-base font-semibold">Pipeline growth</h3>
-                <p className="text-xs text-muted-foreground">
-                  Scanned vs qualified leads — last 7 months
-                </p>
+                <h3 className="text-base font-semibold">{t("chart.pipeline")}</h3>
+                <p className="text-xs text-muted-foreground">{t("chart.pipelineSub")}</p>
               </div>
               <div className="flex items-center gap-2 text-xs">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-primary" /> Scanned
+                  <span className="h-2 w-2 rounded-full bg-primary" /> {t("chart.scanned")}
                 </span>
                 <span className="flex items-center gap-1.5 text-muted-foreground">
-                  <span className="h-2 w-2 rounded-full bg-chart-3" /> Leads
+                  <span className="h-2 w-2 rounded-full bg-chart-3" /> {t("chart.leads")}
                 </span>
               </div>
             </div>
