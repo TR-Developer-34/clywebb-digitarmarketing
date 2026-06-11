@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
+import { useI18n } from "@/lib/i18n";
 import { StatCard, Badge } from "@/components/ui-bits";
 import { growthSeries, industryMix } from "@/lib/mock-data";
 import { TrendingUp, Users, Target, Sparkles } from "lucide-react";

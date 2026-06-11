@@ -2,7 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import {
   LayoutDashboard,
   Search,
-  Users,
+  Radar,
   BarChart3,
   Sparkles,
   Bell,
@@ -10,6 +10,7 @@ import {
   Menu,
   X,
   ShieldCheck,
+  UserCircle2,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -135,8 +136,9 @@ function SidebarInner({
   const nav = [
     { to: "/", label: t("nav.overview"), icon: LayoutDashboard, exact: true },
     { to: "/search", label: t("nav.search"), icon: Search },
-    { to: "/crm", label: t("nav.crm"), icon: Users },
+    { to: "/radar", label: t("nav.radar"), icon: Radar },
     { to: "/analytics", label: t("nav.analytics"), icon: BarChart3 },
+    { to: "/profile", label: t("nav.profile"), icon: UserCircle2 },
     { to: "/kvkk", label: t("kvkk.nav"), icon: ShieldCheck },
   ];
 
