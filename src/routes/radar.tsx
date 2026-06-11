@@ -1,3 +1,4 @@
+/// <reference types="google.maps" />
 import { createFileRoute } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Badge } from "@/components/ui-bits";
