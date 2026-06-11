@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SearchRouteImport } from './routes/search'
+import { Route as RadarRouteImport } from './routes/radar'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as KvkkRouteImport } from './routes/kvkk'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as IndexRouteImport } from './routes/index'
@@ -18,6 +20,16 @@ import { Route as BusinessIdRouteImport } from './routes/business.$id'
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
   path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RadarRoute = RadarRouteImport.update({
+  id: '/radar',
+  path: '/radar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KvkkRoute = KvkkRouteImport.update({
@@ -45,6 +57,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
   '/kvkk': typeof KvkkRoute
+  '/profile': typeof ProfileRoute
+  '/radar': typeof RadarRoute
   '/search': typeof SearchRoute
   '/business/$id': typeof BusinessIdRoute
 }
@@ -52,6 +66,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
   '/kvkk': typeof KvkkRoute
+  '/profile': typeof ProfileRoute
+  '/radar': typeof RadarRoute
   '/search': typeof SearchRoute
   '/business/$id': typeof BusinessIdRoute
 }
@@ -60,21 +76,47 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
   '/kvkk': typeof KvkkRoute
+  '/profile': typeof ProfileRoute
+  '/radar': typeof RadarRoute
   '/search': typeof SearchRoute
   '/business/$id': typeof BusinessIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/analytics' | '/kvkk' | '/search' | '/business/$id'
+  fullPaths:
+    | '/'
+    | '/analytics'
+    | '/kvkk'
+    | '/profile'
+    | '/radar'
+    | '/search'
+    | '/business/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/analytics' | '/kvkk' | '/search' | '/business/$id'
-  id: '__root__' | '/' | '/analytics' | '/kvkk' | '/search' | '/business/$id'
+  to:
+    | '/'
+    | '/analytics'
+    | '/kvkk'
+    | '/profile'
+    | '/radar'
+    | '/search'
+    | '/business/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/analytics'
+    | '/kvkk'
+    | '/profile'
+    | '/radar'
+    | '/search'
+    | '/business/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AnalyticsRoute: typeof AnalyticsRoute
   KvkkRoute: typeof KvkkRoute
+  ProfileRoute: typeof ProfileRoute
+  RadarRoute: typeof RadarRoute
   SearchRoute: typeof SearchRoute
   BusinessIdRoute: typeof BusinessIdRoute
 }
@@ -86,6 +128,20 @@ declare module '@tanstack/react-router' {
       path: '/search'
       fullPath: '/search'
       preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/radar': {
+      id: '/radar'
+      path: '/radar'
+      fullPath: '/radar'
+      preLoaderRoute: typeof RadarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kvkk': {
@@ -123,19 +179,11 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AnalyticsRoute: AnalyticsRoute,
   KvkkRoute: KvkkRoute,
+  ProfileRoute: ProfileRoute,
+  RadarRoute: RadarRoute,
   SearchRoute: SearchRoute,
   BusinessIdRoute: BusinessIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
