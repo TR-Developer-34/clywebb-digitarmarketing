@@ -1,0 +1,399 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { DashboardLayout } from "@/components/dashboard-layout";
+import { Badge } from "@/components/ui-bits";
+import { useI18n } from "@/lib/i18n";
+import { useServerFn } from "@tanstack/react-start";
+import { searchNearbyBusinesses, type RadarPlace } from "@/lib/radar.functions";
+import { useEffect, useRef, useState, useCallback } from "react";
+import { Radar, MapPin, Loader2, Globe, Phone, Star } from "lucide-react";
+
+export const Route = createFileRoute("/radar")({
+  head: () => ({
+    meta: [
+      { title: "Radar — ClyApp" },
+      {
+        name: "description",
+        content:
+          "50 km yarıçapındaki işletmeleri Google Maps ile gerçek zamanlı tarar; her birinin reklam ihtiyacını yüzdelik olarak gösterir.",
+      },
+    ],
+  }),
+  component: RadarPage,
+});
+
+// Global script loader
+let mapsLoaderPromise: Promise<typeof google> | null = null;
+function loadGoogleMaps(): Promise<typeof google> {
+  if (typeof window === "undefined") return Promise.reject(new Error("SSR"));
+  if (mapsLoaderPromise) return mapsLoaderPromise;
+  const key = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY;
+  const channel = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_TRACKING_ID;
+  mapsLoaderPromise = new Promise((resolve, reject) => {
+    if ((window as any).google?.maps) {
+      resolve((window as any).google);
+      return;
+    }
+    (window as any).__clyMapsInit = () => resolve((window as any).google);
+    const s = document.createElement("script");
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${key}&loading=async&callback=__clyMapsInit&channel=${channel}`;
+    s.async = true;
+    s.onerror = () => reject(new Error("Failed to load Google Maps"));
+    document.head.appendChild(s);
+  });
+  return mapsLoaderPromise;
+}
+
+function colorFor(score: number): string {
+  if (score >= 75) return "#ef4444"; // high need - red
+  if (score >= 55) return "#f59e0b"; // amber
+  if (score >= 35) return "#3b82f6"; // blue
+  return "#10b981"; // green - low need
+}
+
+function RadarPage() {
+  const { t, lang } = useI18n();
+  const mapRef = useRef<HTMLDivElement | null>(null);
+  const mapInstance = useRef<google.maps.Map | null>(null);
+  const markersRef = useRef<google.maps.Marker[]>([]);
+  const userMarkerRef = useRef<google.maps.Marker | null>(null);
+  const circleRef = useRef<google.maps.Circle | null>(null);
+  const infoRef = useRef<google.maps.InfoWindow | null>(null);
+
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [places, setPlaces] = useState<RadarPlace[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [selected, setSelected] = useState<RadarPlace | null>(null);
+  const fetchNearby = useServerFn(searchNearbyBusinesses);
+
+  // Init map
+  useEffect(() => {
+    let cancelled = false;
+    loadGoogleMaps()
+      .then((g) => {
+        if (cancelled || !mapRef.current) return;
+        mapInstance.current = new g.maps.Map(mapRef.current, {
+          center: { lat: 41.0082, lng: 28.9784 },
+          zoom: 11,
+          disableDefaultUI: true,
+          zoomControl: true,
+          styles: darkMapStyles,
+        });
+        infoRef.current = new g.maps.InfoWindow();
+      })
+      .catch((e) => setError(String(e?.message ?? e)));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const locateAndScan = useCallback(() => {
+    setError(null);
+    if (!navigator.geolocation) {
+      setError(lang === "tr" ? "Konum desteklenmiyor" : "Geolocation not supported");
+      return;
+    }
+    setLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const c = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setCoords(c);
+      },
+      (err) => {
+        setLoading(false);
+        setError(
+          lang === "tr"
+            ? `Konum alınamadı: ${err.message}`
+            : `Location error: ${err.message}`
+        );
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }, [lang]);
+
+  // Run scan whenever coords change
+  useEffect(() => {
+    if (!coords) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        setLoading(true);
+        const res = await fetchNearby({ data: { ...coords, radius: 50000 } });
+        if (!cancelled) setPlaces(res.places);
+      } catch (e: any) {
+        if (!cancelled) setError(String(e?.message ?? e));
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [coords, fetchNearby]);
+
+  // Update map markers
+  useEffect(() => {
+    const g = (window as any).google as typeof google | undefined;
+    const map = mapInstance.current;
+    if (!g || !map || !coords) return;
+
+    map.panTo(coords);
+    map.setZoom(11);
+
+    // User marker
+    if (userMarkerRef.current) userMarkerRef.current.setMap(null);
+    userMarkerRef.current = new g.maps.Marker({
+      position: coords,
+      map,
+      title: lang === "tr" ? "Buradasınız" : "You are here",
+      icon: {
+        path: g.maps.SymbolPath.CIRCLE,
+        scale: 10,
+        fillColor: "#60a5fa",
+        fillOpacity: 1,
+        strokeColor: "#ffffff",
+        strokeWeight: 3,
+      },
+      zIndex: 9999,
+    });
+
+    // 50km circle
+    if (circleRef.current) circleRef.current.setMap(null);
+    circleRef.current = new g.maps.Circle({
+      map,
+      center: coords,
+      radius: 50000,
+      strokeColor: "#3b82f6",
+      strokeOpacity: 0.6,
+      strokeWeight: 1.5,
+      fillColor: "#3b82f6",
+      fillOpacity: 0.06,
+    });
+
+    // Place markers
+    markersRef.current.forEach((m) => m.setMap(null));
+    markersRef.current = places.map((p) => {
+      const marker = new g.maps.Marker({
+        position: { lat: p.lat, lng: p.lng },
+        map,
+        title: p.name,
+        icon: {
+          path: g.maps.SymbolPath.CIRCLE,
+          scale: 8 + (p.adNeed / 100) * 6,
+          fillColor: colorFor(p.adNeed),
+          fillOpacity: 0.85,
+          strokeColor: "#0b1020",
+          strokeWeight: 2,
+        },
+      });
+      marker.addListener("click", () => {
+        setSelected(p);
+        if (infoRef.current) {
+          infoRef.current.setContent(
+            `<div style="color:#0b1020;font-family:system-ui;padding:2px 4px;min-width:180px">
+              <div style="font-weight:700;font-size:13px">${escapeHtml(p.name)}</div>
+              <div style="font-size:11px;opacity:.7">${escapeHtml(p.primaryType ?? "")}</div>
+              <div style="margin-top:6px;font-size:12px"><b>${p.adNeed}%</b> ${lang === "tr" ? "reklam ihtiyacı" : "ad need"}</div>
+             </div>`
+          );
+          infoRef.current.open({ map, anchor: marker });
+        }
+      });
+      return marker;
+    });
+  }, [places, coords, lang]);
+
+  const avg =
+    places.length > 0
+      ? Math.round(places.reduce((s, p) => s + p.adNeed, 0) / places.length)
+      : 0;
+  const highNeed = places.filter((p) => p.adNeed >= 70).length;
+
+  return (
+    <DashboardLayout
+      title={t("radar.title")}
+      subtitle={t("radar.subtitle")}
+      actions={
+        <button
+          onClick={locateAndScan}
+          disabled={loading}
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-chart-3 text-primary-foreground hover:opacity-90 disabled:opacity-60"
+        >
+          {loading ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Radar className="h-4 w-4" />
+          )}
+          {t("radar.scan")}
+        </button>
+      }
+    >
+      <div className="grid grid-cols-1 xl:grid-cols-5 gap-4 lg:gap-6">
+        {/* Map */}
+        <div className="xl:col-span-3 rounded-2xl glass p-3 lg:p-4">
+          <div className="flex items-center justify-between mb-3 px-1">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <MapPin className="h-3.5 w-3.5" />
+              {coords
+                ? `${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}`
+                : t("radar.notLocated")}
+            </div>
+            <div className="flex items-center gap-2 text-[11px]">
+              <LegendDot color="#ef4444" /> 75+
+              <LegendDot color="#f59e0b" /> 55+
+              <LegendDot color="#3b82f6" /> 35+
+              <LegendDot color="#10b981" /> &lt;35
+            </div>
+          </div>
+          <div
+            ref={mapRef}
+            className="w-full h-[420px] lg:h-[560px] rounded-xl overflow-hidden bg-[oklch(0.16_0.02_260)]"
+          />
+          {error && (
+            <p className="mt-2 text-xs text-destructive">{error}</p>
+          )}
+        </div>
+
+        {/* Side panel */}
+        <div className="xl:col-span-2 space-y-4">
+          <div className="grid grid-cols-3 gap-3">
+            <Stat label={t("radar.found")} value={places.length} />
+            <Stat label={t("radar.avgNeed")} value={`${avg}%`} />
+            <Stat label={t("radar.highNeed")} value={highNeed} />
+          </div>
+
+          <div className="rounded-2xl glass p-3 max-h-[520px] overflow-auto">
+            {places.length === 0 && !loading && (
+              <div className="text-center py-12 text-sm text-muted-foreground">
+                {t("radar.empty")}
+              </div>
+            )}
+            {loading && places.length === 0 && (
+              <div className="text-center py-12 text-sm text-muted-foreground">
+                <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2" />
+                {t("radar.scanning")}
+              </div>
+            )}
+            <ul className="space-y-2">
+              {[...places]
+                .sort((a, b) => b.adNeed - a.adNeed)
+                .map((p) => (
+                  <li
+                    key={p.id}
+                    onClick={() => setSelected(p)}
+                    className={`p-3 rounded-xl cursor-pointer border transition ${
+                      selected?.id === p.id
+                        ? "border-primary/60 bg-primary/5"
+                        : "border-border bg-white/[0.03] hover:border-primary/30"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-medium text-sm truncate">{p.name}</p>
+                        <p className="text-[11px] text-muted-foreground truncate">
+                          {p.primaryType?.replace(/_/g, " ") ?? ""}
+                        </p>
+                        <div className="mt-1.5 flex items-center gap-2 text-[11px] text-muted-foreground">
+                          {p.rating !== undefined && (
+                            <span className="inline-flex items-center gap-0.5">
+                              <Star className="h-3 w-3" /> {p.rating.toFixed(1)}
+                              {p.userRatingCount ? ` (${p.userRatingCount})` : ""}
+                            </span>
+                          )}
+                          {p.website ? (
+                            <span className="inline-flex items-center gap-0.5">
+                              <Globe className="h-3 w-3" />{" "}
+                              {lang === "tr" ? "web var" : "site"}
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-0.5 text-amber-400">
+                              <Globe className="h-3 w-3" />{" "}
+                              {lang === "tr" ? "web yok" : "no site"}
+                            </span>
+                          )}
+                          {p.phone && (
+                            <span className="inline-flex items-center gap-0.5">
+                              <Phone className="h-3 w-3" />
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <NeedBadge score={p.adNeed} />
+                    </div>
+                    {selected?.id === p.id && (
+                      <div className="mt-2 pt-2 border-t border-border text-[11px] text-muted-foreground">
+                        {p.address && <p className="truncate">{p.address}</p>}
+                        <p className="mt-1">
+                          <span className="text-foreground font-medium">
+                            {lang === "tr" ? "Neden:" : "Reason:"}
+                          </span>{" "}
+                          {p.reason}
+                        </p>
+                      </div>
+                    )}
+                  </li>
+                ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </DashboardLayout>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div className="rounded-2xl glass p-3 text-center">
+      <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+        {label}
+      </p>
+      <p className="mt-1 text-xl font-bold tabular-nums">{value}</p>
+    </div>
+  );
+}
+
+function NeedBadge({ score }: { score: number }) {
+  const c = colorFor(score);
+  return (
+    <div
+      className="shrink-0 h-12 w-12 rounded-full grid place-items-center text-xs font-bold tabular-nums"
+      style={{
+        background: `color-mix(in oklab, ${c} 25%, transparent)`,
+        color: c,
+        border: `1.5px solid ${c}`,
+      }}
+    >
+      {score}%
+    </div>
+  );
+}
+
+function LegendDot({ color }: { color: string }) {
+  return (
+    <span
+      className="inline-block h-2 w-2 rounded-full"
+      style={{ background: color }}
+    />
+  );
+}
+
+function escapeHtml(s: string) {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+const darkMapStyles: google.maps.MapTypeStyle[] = [
+  { elementType: "geometry", stylers: [{ color: "#1a1f2e" }] },
+  { elementType: "labels.text.stroke", stylers: [{ color: "#1a1f2e" }] },
+  { elementType: "labels.text.fill", stylers: [{ color: "#9ca3af" }] },
+  { featureType: "road", elementType: "geometry", stylers: [{ color: "#2a3142" }] },
+  { featureType: "road.arterial", elementType: "geometry", stylers: [{ color: "#323a4d" }] },
+  { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#3b4358" }] },
+  { featureType: "water", elementType: "geometry", stylers: [{ color: "#0f1729" }] },
+  { featureType: "poi", stylers: [{ visibility: "off" }] },
+  { featureType: "transit", stylers: [{ visibility: "off" }] },
+  { featureType: "administrative", elementType: "geometry", stylers: [{ color: "#374151" }] },
+];
