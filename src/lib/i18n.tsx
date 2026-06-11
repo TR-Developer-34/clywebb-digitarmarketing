@@ -222,24 +222,8 @@ const en: Dict = {
   "ch.social": "Social Media",
   "ch.reviews": "Reviews",
 
-  "crm.title": "Leads CRM",
-  "crm.subtitle": "Pipeline value €74,200 across 8 active deals",
-  "crm.addLead": "Add lead",
-  "crm.activeLead": "Active lead",
-  "crm.stage": "Stage",
-  "crm.value": "Value",
-  "crm.sendEmail": "Send outreach email",
-  "crm.logCall": "Log call",
-  "crm.schedule": "Schedule follow-up",
-  "crm.notes": "Notes",
-  "crm.addNote": "Add a note…",
-  "crm.openProfile": "Open full business profile →",
 
-  "stage.new": "New",
-  "stage.contacted": "Contacted",
-  "stage.qualified": "Qualified",
-  "stage.proposal": "Proposal",
-  "stage.won": "Won",
+
 
   "analytics.title": "Analytics",
   "analytics.subtitle": "Growth, conversion, and AI predictions",
