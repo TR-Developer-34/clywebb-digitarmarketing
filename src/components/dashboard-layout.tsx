@@ -129,6 +129,37 @@ function LangSwitch({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void 
   );
 }
 
+function AuthMenu() {
+  const { user, signOut, isModerator } = useAuth();
+  const { t } = useI18n();
+  if (!user) {
+    return (
+      <Link to="/auth" className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-border hover:border-primary/40">
+        <LogIn className="h-3.5 w-3.5" /> {t("auth.signin")}
+      </Link>
+    );
+  }
+  return (
+    <div className="hidden sm:flex items-center gap-2">
+      {isModerator && (
+        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-primary/20 text-primary border border-primary/40">
+          MOD
+        </span>
+      )}
+      <button onClick={() => signOut()} className="p-1.5 rounded-lg hover:bg-white/5" title={t("auth.signout")}>
+        <LogOut className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
+
+function UserInitials() {
+  const { user, profile } = useAuth();
+  const name = profile?.full_name || user?.email || "?";
+  const initials = name.split(/[\s@.]+/).filter(Boolean).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
+  return <>{initials || "?"}</>;
+}
+
 function SidebarInner({
   isActive,
   onNavigate,
