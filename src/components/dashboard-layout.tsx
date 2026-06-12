@@ -168,7 +168,8 @@ function SidebarInner({
   onNavigate?: () => void;
 }) {
   const { t, lang, setLang } = useI18n();
-  const { isModerator } = useAuth();
+  useAuth();
+
 
   const nav = [
     { to: "/", label: t("nav.overview"), icon: LayoutDashboard, exact: true },
