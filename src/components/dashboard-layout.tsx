@@ -3,6 +3,7 @@ import {
   LayoutDashboard,
   Search,
   Radar,
+  Compass,
   BarChart3,
   Sparkles,
   Bell,
@@ -11,10 +12,13 @@ import {
   X,
   ShieldCheck,
   UserCircle2,
+  LogIn,
+  LogOut,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useI18n, type Lang } from "@/lib/i18n";
+import { useAuth } from "@/lib/auth";
 
 export function DashboardLayout({
   children,
@@ -92,8 +96,9 @@ export function DashboardLayout({
               <button className="p-2 rounded-lg hover:bg-white/5 hidden sm:inline-flex" aria-label="Settings">
                 <Settings className="h-5 w-5" />
               </button>
+              <AuthMenu />
               <div className="h-9 w-9 rounded-full bg-gradient-to-br from-primary to-chart-3 grid place-items-center text-sm font-semibold text-primary-foreground">
-                MA
+                <UserInitials />
               </div>
             </div>
           </div>
@@ -124,6 +129,37 @@ function LangSwitch({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void 
   );
 }
 
+function AuthMenu() {
+  const { user, signOut, isModerator } = useAuth();
+  const { t } = useI18n();
+  if (!user) {
+    return (
+      <Link to="/auth" className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-border hover:border-primary/40">
+        <LogIn className="h-3.5 w-3.5" /> {t("auth.signin")}
+      </Link>
+    );
+  }
+  return (
+    <div className="hidden sm:flex items-center gap-2">
+      {isModerator && (
+        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-primary/20 text-primary border border-primary/40">
+          MOD
+        </span>
+      )}
+      <button onClick={() => signOut()} className="p-1.5 rounded-lg hover:bg-white/5" title={t("auth.signout")}>
+        <LogOut className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
+
+function UserInitials() {
+  const { user, profile } = useAuth();
+  const name = profile?.full_name || user?.email || "?";
+  const initials = name.split(/[\s@.]+/).filter(Boolean).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
+  return <>{initials || "?"}</>;
+}
+
 function SidebarInner({
   isActive,
   onNavigate,
@@ -132,11 +168,14 @@ function SidebarInner({
   onNavigate?: () => void;
 }) {
   const { t, lang, setLang } = useI18n();
+  useAuth();
+
 
   const nav = [
     { to: "/", label: t("nav.overview"), icon: LayoutDashboard, exact: true },
     { to: "/search", label: t("nav.search"), icon: Search },
     { to: "/radar", label: t("nav.radar"), icon: Radar },
+    { to: "/discover", label: t("nav.discover"), icon: Compass },
     { to: "/analytics", label: t("nav.analytics"), icon: BarChart3 },
     { to: "/profile", label: t("nav.profile"), icon: UserCircle2 },
     { to: "/kvkk", label: t("kvkk.nav"), icon: ShieldCheck },
