@@ -94,11 +94,16 @@ function RadarPage() {
       setError(lang === "tr" ? "Konum desteklenmiyor" : "Geolocation not supported");
       return;
     }
+    // CLEAR previous results immediately so re-scan starts fresh
+    setPlaces([]);
+    setSelected(null);
+    markersRef.current.forEach((m) => m.setMap(null));
+    markersRef.current = [];
     setLoading(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const c = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        setCoords(c);
+        setCoords({ ...c });
       },
       (err) => {
         setLoading(false);
