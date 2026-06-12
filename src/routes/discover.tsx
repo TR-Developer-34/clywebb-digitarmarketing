@@ -1,0 +1,276 @@
+/// <reference types="google.maps" />
+import { createFileRoute } from "@tanstack/react-router";
+import { DashboardLayout } from "@/components/dashboard-layout";
+import { useI18n } from "@/lib/i18n";
+import { useServerFn } from "@tanstack/react-start";
+import { searchNearbyBusinesses, type RadarPlace } from "@/lib/radar.functions";
+import { useEffect, useRef, useState, useCallback } from "react";
+import { Compass, Loader2, TrendingUp, MapPin, Building2, Sparkles } from "lucide-react";
+
+export const Route = createFileRoute("/discover")({
+  head: () => ({
+    meta: [
+      { title: "Keşfet — ClyApp" },
+      { name: "description", content: "Türkiye genelinde trend şehirler, sektörler ve harita üzerinde serbest işletme keşfi." },
+    ],
+  }),
+  component: DiscoverPage,
+});
+
+const CITIES: Array<{ name: string; lat: number; lng: number; trend: number }> = [
+  { name: "İstanbul", lat: 41.0082, lng: 28.9784, trend: 92 },
+  { name: "Ankara", lat: 39.9334, lng: 32.8597, trend: 78 },
+  { name: "İzmir", lat: 38.4192, lng: 27.1287, trend: 84 },
+  { name: "Bursa", lat: 40.1828, lng: 29.0665, trend: 71 },
+  { name: "Antalya", lat: 36.8969, lng: 30.7133, trend: 88 },
+  { name: "Adana", lat: 37.0, lng: 35.3213, trend: 64 },
+  { name: "Konya", lat: 37.8746, lng: 32.4932, trend: 58 },
+  { name: "Gaziantep", lat: 37.0662, lng: 37.3833, trend: 69 },
+];
+
+const SECTORS: Array<{ key: string; tr: string; en: string; growth: number }> = [
+  { key: "restaurant", tr: "Restoran & Kafe", en: "Restaurants & Cafés", growth: 34 },
+  { key: "beauty_salon", tr: "Güzellik & Bakım", en: "Beauty & Care", growth: 47 },
+  { key: "clothing_store", tr: "Giyim Mağazaları", en: "Clothing Stores", growth: 22 },
+  { key: "gym", tr: "Spor Salonları", en: "Gyms & Fitness", growth: 41 },
+  { key: "dentist", tr: "Diş Hekimleri", en: "Dental Clinics", growth: 19 },
+  { key: "real_estate_agency", tr: "Emlak Ofisleri", en: "Real Estate", growth: 28 },
+];
+
+function colorFor(score: number): string {
+  if (score >= 75) return "#ef4444";
+  if (score >= 55) return "#f59e0b";
+  if (score >= 35) return "#3b82f6";
+  return "#10b981";
+}
+
+let mapsLoaderPromise: Promise<typeof google> | null = null;
+function loadGoogleMaps(): Promise<typeof google> {
+  if (typeof window === "undefined") return Promise.reject(new Error("SSR"));
+  if (mapsLoaderPromise) return mapsLoaderPromise;
+  const key = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY;
+  const channel = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_TRACKING_ID;
+  mapsLoaderPromise = new Promise((resolve, reject) => {
+    if ((window as any).google?.maps) return resolve((window as any).google);
+    (window as any).__clyMapsInit = () => resolve((window as any).google);
+    const s = document.createElement("script");
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${key}&loading=async&callback=__clyMapsInit&channel=${channel}`;
+    s.async = true;
+    s.onerror = () => reject(new Error("Failed to load Google Maps"));
+    document.head.appendChild(s);
+  });
+  return mapsLoaderPromise;
+}
+
+function DiscoverPage() {
+  const { lang } = useI18n();
+  const mapRef = useRef<HTMLDivElement | null>(null);
+  const mapInstance = useRef<google.maps.Map | null>(null);
+  const markersRef = useRef<google.maps.Marker[]>([]);
+  const centerMarkerRef = useRef<google.maps.Marker | null>(null);
+  const [places, setPlaces] = useState<RadarPlace[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [activeCity, setActiveCity] = useState("İstanbul");
+  const fetchNearby = useServerFn(searchNearbyBusinesses);
+
+  // Init map
+  useEffect(() => {
+    let cancelled = false;
+    loadGoogleMaps().then((g) => {
+      if (cancelled || !mapRef.current) return;
+      mapInstance.current = new g.maps.Map(mapRef.current, {
+        center: { lat: 39.0, lng: 35.0 },
+        zoom: 6,
+        disableDefaultUI: true,
+        zoomControl: true,
+        styles: darkMapStyles,
+      });
+      // click anywhere to explore
+      mapInstance.current.addListener("click", (e: google.maps.MapMouseEvent) => {
+        if (!e.latLng) return;
+        const c = { lat: e.latLng.lat(), lng: e.latLng.lng() };
+        scanAt(c);
+      });
+    }).catch((e) => setError(String(e?.message ?? e)));
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const scanAt = useCallback(async (c: { lat: number; lng: number }) => {
+    setError(null);
+    setPlaces([]); // CLEAR previous results
+    markersRef.current.forEach((m) => m.setMap(null));
+    markersRef.current = [];
+    setLoading(true);
+
+    const g = (window as any).google as typeof google | undefined;
+    const map = mapInstance.current;
+    if (g && map) {
+      map.panTo(c);
+      map.setZoom(12);
+      if (centerMarkerRef.current) centerMarkerRef.current.setMap(null);
+      centerMarkerRef.current = new g.maps.Marker({
+        position: c, map,
+        icon: { path: g.maps.SymbolPath.CIRCLE, scale: 9, fillColor: "#60a5fa", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 3 },
+      });
+    }
+
+    try {
+      const res = await fetchNearby({ data: { ...c, radius: 25000 } });
+      setPlaces(res.places);
+
+      if (g && map) {
+        markersRef.current = res.places.map((p) =>
+          new g.maps.Marker({
+            position: { lat: p.lat, lng: p.lng },
+            map,
+            title: p.name,
+            icon: {
+              path: g.maps.SymbolPath.CIRCLE,
+              scale: 7 + (p.adNeed / 100) * 5,
+              fillColor: colorFor(p.adNeed),
+              fillOpacity: 0.85,
+              strokeColor: "#0b1020",
+              strokeWeight: 2,
+            },
+          })
+        );
+      }
+    } catch (e: any) {
+      setError(String(e?.message ?? e));
+    } finally {
+      setLoading(false);
+    }
+  }, [fetchNearby]);
+
+  const onCityClick = (city: typeof CITIES[number]) => {
+    setActiveCity(city.name);
+    scanAt({ lat: city.lat, lng: city.lng });
+  };
+
+  return (
+    <DashboardLayout
+      title={lang === "tr" ? "Keşfet" : "Discover"}
+      subtitle={lang === "tr"
+        ? "Trend şehirler, sektörler ve harita üzerinde serbest işletme keşfi"
+        : "Trending cities, sectors and free map exploration"}
+    >
+      {/* Trending cities */}
+      <section className="mb-6">
+        <SectionTitle icon={<TrendingUp className="h-4 w-4" />} title={lang === "tr" ? "Trend Şehirler" : "Trending Cities"} />
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {CITIES.map((c) => (
+            <button
+              key={c.name}
+              onClick={() => onCityClick(c)}
+              className={`rounded-2xl glass p-4 text-left hover:border-primary/40 transition border ${
+                activeCity === c.name ? "border-primary/60 bg-primary/5" : "border-border"
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <MapPin className="h-4 w-4 text-primary" />
+                <span className="text-[10px] font-bold tabular-nums text-primary">{c.trend}</span>
+              </div>
+              <p className="mt-2 font-semibold text-sm">{c.name}</p>
+              <p className="text-[11px] text-muted-foreground">
+                {lang === "tr" ? "AI trend skoru" : "AI trend score"}
+              </p>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Sectors */}
+      <section className="mb-6">
+        <SectionTitle icon={<Building2 className="h-4 w-4" />} title={lang === "tr" ? "Yükselen Sektörler" : "Rising Sectors"} />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {SECTORS.map((s) => (
+            <div key={s.key} className="rounded-2xl glass p-4 flex items-center justify-between">
+              <div className="min-w-0">
+                <p className="font-semibold text-sm truncate">{lang === "tr" ? s.tr : s.en}</p>
+                <p className="text-[11px] text-muted-foreground">{lang === "tr" ? "Yıllık büyüme" : "Yearly growth"}</p>
+              </div>
+              <div className="text-right shrink-0">
+                <p className="text-lg font-bold text-emerald-400 tabular-nums">+{s.growth}%</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Free map exploration */}
+      <section>
+        <SectionTitle
+          icon={<Compass className="h-4 w-4" />}
+          title={lang === "tr" ? "Serbest Harita Keşfi" : "Free Map Exploration"}
+          hint={lang === "tr" ? "Bir şehre tıklayın veya haritada herhangi bir noktaya tıklayarak işletmeleri tarayın" : "Click a city above or any point on the map to scan businesses"}
+        />
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+          <div className="xl:col-span-2 rounded-2xl glass p-3">
+            <div ref={mapRef} className="w-full h-[500px] rounded-xl overflow-hidden bg-[oklch(0.16_0.02_260)]" />
+            {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
+          </div>
+          <div className="rounded-2xl glass p-3 max-h-[500px] overflow-auto">
+            {loading && (
+              <div className="text-center py-12 text-sm text-muted-foreground">
+                <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2" />
+                {lang === "tr" ? "Taranıyor…" : "Scanning…"}
+              </div>
+            )}
+            {!loading && places.length === 0 && (
+              <div className="text-center py-12 text-sm text-muted-foreground">
+                <Sparkles className="h-6 w-6 mx-auto mb-2 text-primary" />
+                {lang === "tr" ? "Keşfetmek için bir şehir veya harita noktası seçin." : "Pick a city or click the map to explore."}
+              </div>
+            )}
+            <ul className="space-y-2">
+              {[...places].sort((a, b) => b.adNeed - a.adNeed).map((p) => (
+                <li key={p.id} className="p-3 rounded-xl border border-border bg-white/[0.03]">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-medium text-sm truncate">{p.name}</p>
+                      <p className="text-[11px] text-muted-foreground truncate">{p.primaryType?.replace(/_/g, " ")}</p>
+                    </div>
+                    <span
+                      className="shrink-0 h-9 px-2 rounded-full grid place-items-center text-[11px] font-bold tabular-nums"
+                      style={{
+                        background: `color-mix(in oklab, ${colorFor(p.adNeed)} 25%, transparent)`,
+                        color: colorFor(p.adNeed),
+                        border: `1.5px solid ${colorFor(p.adNeed)}`,
+                      }}
+                    >
+                      {p.adNeed}%
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+    </DashboardLayout>
+  );
+}
+
+function SectionTitle({ icon, title, hint }: { icon: React.ReactNode; title: string; hint?: string }) {
+  return (
+    <div className="mb-3 flex items-center justify-between">
+      <div className="flex items-center gap-2">
+        <span className="text-primary">{icon}</span>
+        <h2 className="text-sm font-semibold uppercase tracking-wider">{title}</h2>
+      </div>
+      {hint && <p className="text-[11px] text-muted-foreground hidden md:block">{hint}</p>}
+    </div>
+  );
+}
+
+const darkMapStyles: google.maps.MapTypeStyle[] = [
+  { elementType: "geometry", stylers: [{ color: "#1a1f2e" }] },
+  { elementType: "labels.text.stroke", stylers: [{ color: "#1a1f2e" }] },
+  { elementType: "labels.text.fill", stylers: [{ color: "#9ca3af" }] },
+  { featureType: "road", elementType: "geometry", stylers: [{ color: "#2a3142" }] },
+  { featureType: "water", elementType: "geometry", stylers: [{ color: "#0f1729" }] },
+  { featureType: "poi", stylers: [{ visibility: "off" }] },
+  { featureType: "transit", stylers: [{ visibility: "off" }] },
+];
