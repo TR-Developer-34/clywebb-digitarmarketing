@@ -121,7 +121,13 @@ function RadarPage() {
       try {
         setLoading(true);
         const res = await fetchNearby({ data: { ...coords, radius: 50000 } });
-        if (!cancelled) setPlaces(res.places);
+        if (!cancelled) {
+          setPlaces((prev) => {
+            const map = new Map(prev.map((p) => [p.id, p]));
+            for (const p of res.places) map.set(p.id, p);
+            return Array.from(map.values());
+          });
+        }
       } catch (e: any) {
         if (!cancelled) setError(String(e?.message ?? e));
       } finally {
