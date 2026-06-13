@@ -236,6 +236,106 @@ function Overview() {
           </div>
         </div>
 
+        {/* Realistic pricing — Turkish market, monthly */}
+        <section aria-labelledby="pricing-title" className="space-y-4">
+          <div className="flex items-end justify-between gap-3 flex-wrap">
+            <div>
+              <h3 id="pricing-title" className="text-base font-semibold">{t("pricing.title")}</h3>
+              <p className="text-xs text-muted-foreground">{t("pricing.sub")}</p>
+            </div>
+            <span className="text-[11px] text-muted-foreground">
+              {t("pricing.vatNote")}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[
+              {
+                key: "starter",
+                name: t("pricing.starter"),
+                price: 749,
+                tagline: t("pricing.starterTag"),
+                features: [
+                  t("pricing.f.scans250"),
+                  t("pricing.f.radar25"),
+                  t("pricing.f.export"),
+                  t("pricing.f.emailSupport"),
+                ],
+              },
+              {
+                key: "pro",
+                name: t("pricing.pro"),
+                price: 1899,
+                highlight: true,
+                tagline: t("pricing.proTag"),
+                features: [
+                  t("pricing.f.scans1500"),
+                  t("pricing.f.radar50"),
+                  t("pricing.f.aiInsights"),
+                  t("pricing.f.crmSync"),
+                  t("pricing.f.prioritySupport"),
+                ],
+              },
+              {
+                key: "agency",
+                name: t("pricing.agency"),
+                price: 4499,
+                tagline: t("pricing.agencyTag"),
+                features: [
+                  t("pricing.f.scansUnlimited"),
+                  t("pricing.f.seats5"),
+                  t("pricing.f.whiteLabel"),
+                  t("pricing.f.api"),
+                  t("pricing.f.dedicated"),
+                ],
+              },
+            ].map((tier) => (
+              <div
+                key={tier.key}
+                className={`relative rounded-2xl p-5 lg:p-6 flex flex-col ${
+                  tier.highlight
+                    ? "border border-primary/50 bg-gradient-to-b from-primary/[0.08] to-transparent"
+                    : "glass"
+                }`}
+              >
+                {tier.highlight && (
+                  <span className="absolute -top-2 right-4 text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full bg-primary text-primary-foreground">
+                    {t("pricing.popular")}
+                  </span>
+                )}
+                <div className="flex items-baseline justify-between">
+                  <h4 className="text-sm font-semibold">{tier.name}</h4>
+                </div>
+                <p className="text-xs text-muted-foreground mt-1">{tier.tagline}</p>
+                <div className="mt-4 flex items-baseline gap-1">
+                  <span className="text-3xl font-bold tabular-nums">
+                    {fmtMoney(tier.price)}
+                  </span>
+                  <span className="text-xs text-muted-foreground">/{t("pricing.month")}</span>
+                </div>
+                <ul className="mt-4 space-y-2 text-xs text-muted-foreground flex-1">
+                  {tier.features.map((f) => (
+                    <li key={f} className="flex gap-2">
+                      <span className="mt-0.5 h-3.5 w-3.5 rounded-full bg-primary/15 text-primary grid place-items-center text-[10px] font-bold">✓</span>
+                      <span className="text-foreground/80">{f}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  to="/auth"
+                  className={`mt-5 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold transition ${
+                    tier.highlight
+                      ? "bg-gradient-to-r from-primary to-chart-3 text-primary-foreground hover:opacity-90"
+                      : "bg-white/[0.04] hover:bg-white/[0.08] border border-border"
+                  }`}
+                >
+                  {t("pricing.choose")}
+                </Link>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* CTA strip */}
         <div className="rounded-2xl p-6 lg:p-8 relative overflow-hidden border border-primary/30">
           <div
