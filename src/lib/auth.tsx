@@ -48,26 +48,55 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+    let cancelled = false;
+    let lastUid: string | null = null;
+
+    // 1) Subscribe FIRST so we never miss an event.
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      if (cancelled) return;
+      // Ignore noisy events that fire on tab focus / token refresh and would
+      // cause repeat profile fetches and UI churn on link-arrival.
+      if (event === "TOKEN_REFRESHED") return;
+
       setSession(s);
       setUser(s?.user ?? null);
-      if (s?.user) {
-        // defer to avoid deadlock
+      setLoading(false);
+
+      const uid = s?.user?.id ?? null;
+      if (uid && uid !== lastUid) {
+        lastUid = uid;
+        // Defer Supabase queries out of the callback to avoid the
+        // gotrue-js deadlock that freezes the UI on link-based sign-in.
         setTimeout(() => {
-          loadProfileAndRoles(s.user.id);
+          if (!cancelled) loadProfileAndRoles(uid);
         }, 0);
-      } else {
+      } else if (!uid) {
+        lastUid = null;
         setProfile(null);
         setRoles([]);
       }
     });
+
+    // 2) Then hydrate from any existing session. onAuthStateChange will also
+    // fire INITIAL_SESSION; the lastUid guard above prevents a double fetch.
     supabase.auth.getSession().then(({ data }) => {
+      if (cancelled) return;
       setSession(data.session);
       setUser(data.session?.user ?? null);
-      if (data.session?.user) loadProfileAndRoles(data.session.user.id);
+      const uid = data.session?.user?.id ?? null;
+      if (uid && uid !== lastUid) {
+        lastUid = uid;
+        loadProfileAndRoles(uid);
+      }
       setLoading(false);
+    }).catch(() => {
+      if (!cancelled) setLoading(false);
     });
-    return () => sub.subscription.unsubscribe();
+
+    return () => {
+      cancelled = true;
+      sub.subscription.unsubscribe();
+    };
   }, []);
 
   const signIn: Ctx["signIn"] = async (email, password) => {
