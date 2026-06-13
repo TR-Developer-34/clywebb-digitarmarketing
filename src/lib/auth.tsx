@@ -2,6 +2,50 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
+/**
+ * Records the current sign-in / sign-up event with the visitor's IP and
+ * approximate city/country for security auditing. Free service ipapi.co
+ * is used; failure here MUST NOT block authentication.
+ */
+async function recordAccessLog(userId: string, action: "sign_in" | "sign_up") {
+  if (typeof window === "undefined") return;
+  let geo: {
+    ip?: string; country?: string; region?: string; city?: string;
+    latitude?: number; longitude?: number;
+  } = {};
+  try {
+    const r = await fetch("https://ipapi.co/json/", { cache: "no-store" });
+    if (r.ok) {
+      const j = await r.json();
+      geo = {
+        ip: j.ip,
+        country: j.country_name,
+        region: j.region,
+        city: j.city,
+        latitude: typeof j.latitude === "number" ? j.latitude : undefined,
+        longitude: typeof j.longitude === "number" ? j.longitude : undefined,
+      };
+    }
+  } catch {
+    // ignore — log row still gets inserted with user_agent only
+  }
+  try {
+    await supabase.from("access_logs").insert({
+      user_id: userId,
+      action,
+      ip_address: geo.ip ?? null,
+      country: geo.country ?? null,
+      region: geo.region ?? null,
+      city: geo.city ?? null,
+      latitude: geo.latitude ?? null,
+      longitude: geo.longitude ?? null,
+      user_agent: navigator.userAgent,
+    });
+  } catch {
+    // never throw from logging
+  }
+}
+
 export type AppRole = "admin" | "moderator" | "user";
 
 type Profile = {
