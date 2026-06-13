@@ -100,12 +100,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn: Ctx["signIn"] = async (email, password) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (!error && data.user) {
+      // fire-and-forget: do not block sign-in on logging
+      void recordAccessLog(data.user.id, "sign_in");
+    }
     return { error: error?.message ?? null };
   };
 
   const signUp: Ctx["signUp"] = async (email, password, fullName) => {
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -113,6 +117,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         data: { full_name: fullName },
       },
     });
+    if (!error && data.user) void recordAccessLog(data.user.id, "sign_up");
     return { error: error?.message ?? null };
   };
 
