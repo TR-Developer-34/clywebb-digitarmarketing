@@ -2,6 +2,50 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
+/**
+ * Records the current sign-in / sign-up event with the visitor's IP and
+ * approximate city/country for security auditing. Free service ipapi.co
+ * is used; failure here MUST NOT block authentication.
+ */
+async function recordAccessLog(userId: string, action: "sign_in" | "sign_up") {
+  if (typeof window === "undefined") return;
+  let geo: {
+    ip?: string; country?: string; region?: string; city?: string;
+    latitude?: number; longitude?: number;
+  } = {};
+  try {
+    const r = await fetch("https://ipapi.co/json/", { cache: "no-store" });
+    if (r.ok) {
+      const j = await r.json();
+      geo = {
+        ip: j.ip,
+        country: j.country_name,
+        region: j.region,
+        city: j.city,
+        latitude: typeof j.latitude === "number" ? j.latitude : undefined,
+        longitude: typeof j.longitude === "number" ? j.longitude : undefined,
+      };
+    }
+  } catch {
+    // ignore — log row still gets inserted with user_agent only
+  }
+  try {
+    await supabase.from("access_logs").insert({
+      user_id: userId,
+      action,
+      ip_address: geo.ip ?? null,
+      country: geo.country ?? null,
+      region: geo.region ?? null,
+      city: geo.city ?? null,
+      latitude: geo.latitude ?? null,
+      longitude: geo.longitude ?? null,
+      user_agent: navigator.userAgent,
+    });
+  } catch {
+    // never throw from logging
+  }
+}
+
 export type AppRole = "admin" | "moderator" | "user";
 
 type Profile = {
@@ -48,35 +92,68 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+    let cancelled = false;
+    let lastUid: string | null = null;
+
+    // 1) Subscribe FIRST so we never miss an event.
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      if (cancelled) return;
+      // Ignore noisy events that fire on tab focus / token refresh and would
+      // cause repeat profile fetches and UI churn on link-arrival.
+      if (event === "TOKEN_REFRESHED") return;
+
       setSession(s);
       setUser(s?.user ?? null);
-      if (s?.user) {
-        // defer to avoid deadlock
+      setLoading(false);
+
+      const uid = s?.user?.id ?? null;
+      if (uid && uid !== lastUid) {
+        lastUid = uid;
+        // Defer Supabase queries out of the callback to avoid the
+        // gotrue-js deadlock that freezes the UI on link-based sign-in.
         setTimeout(() => {
-          loadProfileAndRoles(s.user.id);
+          if (!cancelled) loadProfileAndRoles(uid);
         }, 0);
-      } else {
+      } else if (!uid) {
+        lastUid = null;
         setProfile(null);
         setRoles([]);
       }
     });
+
+    // 2) Then hydrate from any existing session. onAuthStateChange will also
+    // fire INITIAL_SESSION; the lastUid guard above prevents a double fetch.
     supabase.auth.getSession().then(({ data }) => {
+      if (cancelled) return;
       setSession(data.session);
       setUser(data.session?.user ?? null);
-      if (data.session?.user) loadProfileAndRoles(data.session.user.id);
+      const uid = data.session?.user?.id ?? null;
+      if (uid && uid !== lastUid) {
+        lastUid = uid;
+        loadProfileAndRoles(uid);
+      }
       setLoading(false);
+    }).catch(() => {
+      if (!cancelled) setLoading(false);
     });
-    return () => sub.subscription.unsubscribe();
+
+    return () => {
+      cancelled = true;
+      sub.subscription.unsubscribe();
+    };
   }, []);
 
   const signIn: Ctx["signIn"] = async (email, password) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (!error && data.user) {
+      // fire-and-forget: do not block sign-in on logging
+      void recordAccessLog(data.user.id, "sign_in");
+    }
     return { error: error?.message ?? null };
   };
 
   const signUp: Ctx["signUp"] = async (email, password, fullName) => {
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -84,6 +161,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         data: { full_name: fullName },
       },
     });
+    if (!error && data.user) void recordAccessLog(data.user.id, "sign_up");
     return { error: error?.message ?? null };
   };
 
