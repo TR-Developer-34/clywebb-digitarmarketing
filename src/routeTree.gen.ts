@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as RadarRouteImport } from './routes/radar'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as LogsRouteImport } from './routes/logs'
 import { Route as KvkkRouteImport } from './routes/kvkk'
 import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -32,6 +33,11 @@ const RadarRoute = RadarRouteImport.update({
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LogsRoute = LogsRouteImport.update({
+  id: '/logs',
+  path: '/logs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KvkkRoute = KvkkRouteImport.update({
@@ -71,6 +77,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/discover': typeof DiscoverRoute
   '/kvkk': typeof KvkkRoute
+  '/logs': typeof LogsRoute
   '/profile': typeof ProfileRoute
   '/radar': typeof RadarRoute
   '/search': typeof SearchRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/discover': typeof DiscoverRoute
   '/kvkk': typeof KvkkRoute
+  '/logs': typeof LogsRoute
   '/profile': typeof ProfileRoute
   '/radar': typeof RadarRoute
   '/search': typeof SearchRoute
@@ -94,6 +102,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/discover': typeof DiscoverRoute
   '/kvkk': typeof KvkkRoute
+  '/logs': typeof LogsRoute
   '/profile': typeof ProfileRoute
   '/radar': typeof RadarRoute
   '/search': typeof SearchRoute
@@ -107,6 +116,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/discover'
     | '/kvkk'
+    | '/logs'
     | '/profile'
     | '/radar'
     | '/search'
@@ -118,6 +128,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/discover'
     | '/kvkk'
+    | '/logs'
     | '/profile'
     | '/radar'
     | '/search'
@@ -129,6 +140,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/discover'
     | '/kvkk'
+    | '/logs'
     | '/profile'
     | '/radar'
     | '/search'
@@ -141,6 +153,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   DiscoverRoute: typeof DiscoverRoute
   KvkkRoute: typeof KvkkRoute
+  LogsRoute: typeof LogsRoute
   ProfileRoute: typeof ProfileRoute
   RadarRoute: typeof RadarRoute
   SearchRoute: typeof SearchRoute
@@ -168,6 +181,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/logs': {
+      id: '/logs'
+      path: '/logs'
+      fullPath: '/logs'
+      preLoaderRoute: typeof LogsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kvkk': {
@@ -221,6 +241,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   DiscoverRoute: DiscoverRoute,
   KvkkRoute: KvkkRoute,
+  LogsRoute: LogsRoute,
   ProfileRoute: ProfileRoute,
   RadarRoute: RadarRoute,
   SearchRoute: SearchRoute,
