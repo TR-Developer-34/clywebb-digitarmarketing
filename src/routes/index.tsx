@@ -315,6 +315,9 @@ function Overview() {
           </div>
         </div>
 
+        {/* AI-calculated operating costs */}
+        <AiCostsSection />
+
         {/* Realistic pricing — Turkish market, monthly */}
         <section aria-labelledby="pricing-title" className="space-y-4">
           <div className="flex items-end justify-between gap-3 flex-wrap">
