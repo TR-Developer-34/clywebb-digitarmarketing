@@ -5,6 +5,7 @@ export type Lang = "tr" | "en";
 type Dict = Record<string, string>;
 
 const tr: Dict = {
+  "nav.logs": "Loglar",
   "nav.overview": "Genel Bakış",
   "nav.search": "İşletme Arama",
   "nav.radar": "Radar",
@@ -71,6 +72,21 @@ const tr: Dict = {
   "profile.changePass": "Şifreyi değiştir",
   "profile.enable2fa": "İki faktörlü doğrulamayı etkinleştir",
   "profile.signOut": "Çıkış yap",
+
+  "logs.title": "Erişim Logları",
+  "logs.subtitle": "Güvenlik denetimi — kullanıcı giriş ve kayıt kayıtları",
+  "logs.user": "Kullanıcı",
+  "logs.action": "İşlem",
+  "logs.ip": "IP Adresi",
+  "logs.location": "Konum",
+  "logs.device": "Cihaz",
+  "logs.date": "Tarih",
+  "logs.noData": "Henüz erişim logu bulunmuyor.",
+  "logs.records": "kayıt",
+  "logs.signinRequired": "Logları görüntülemek için giriş yapmalısınız.",
+  "logs.forbidden": "Bu sayfaya erişim yetkiniz yok. Sadece moderatörler görüntüleyebilir.",
+  "logs.actionSignUp": "Kayıt",
+  "logs.actionSignIn": "Giriş",
   "profile.guestTitle": "Hesabınıza giriş yapın",
   "profile.guestBody": "Profilinizi düzenlemek ve verilerinizi kaydetmek için giriş yapın.",
 
@@ -173,6 +189,7 @@ const tr: Dict = {
 };
 
 const en: Dict = {
+  "nav.logs": "Logs",
   "nav.overview": "Overview",
   "nav.search": "Business Search",
   "nav.radar": "Radar",
@@ -239,6 +256,21 @@ const en: Dict = {
   "profile.changePass": "Change password",
   "profile.enable2fa": "Enable two-factor auth",
   "profile.signOut": "Sign out",
+
+  "logs.title": "Access Logs",
+  "logs.subtitle": "Security audit — user sign-in and sign-up records",
+  "logs.user": "User",
+  "logs.action": "Action",
+  "logs.ip": "IP Address",
+  "logs.location": "Location",
+  "logs.device": "Device",
+  "logs.date": "Date",
+  "logs.noData": "No access logs yet.",
+  "logs.records": "records",
+  "logs.signinRequired": "Sign in to view logs.",
+  "logs.forbidden": "You do not have permission to view this page. Moderators only.",
+  "logs.actionSignUp": "Sign up",
+  "logs.actionSignIn": "Sign in",
   "profile.guestTitle": "Sign in to your account",
   "profile.guestBody": "Sign in to edit your profile and save your data.",
 

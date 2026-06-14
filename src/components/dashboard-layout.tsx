@@ -14,6 +14,7 @@ import {
   UserCircle2,
   LogIn,
   LogOut,
+  ClipboardList,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -168,8 +169,7 @@ function SidebarInner({
   onNavigate?: () => void;
 }) {
   const { t, lang, setLang } = useI18n();
-  useAuth();
-
+  const { isModerator } = useAuth();
 
   const nav = [
     { to: "/", label: t("nav.overview"), icon: LayoutDashboard, exact: true },
@@ -179,6 +179,9 @@ function SidebarInner({
     { to: "/analytics", label: t("nav.analytics"), icon: BarChart3 },
     { to: "/profile", label: t("nav.profile"), icon: UserCircle2 },
     { to: "/kvkk", label: t("kvkk.nav"), icon: ShieldCheck },
+    ...(isModerator
+      ? [{ to: "/logs", label: t("nav.logs"), icon: ClipboardList }]
+      : []),
   ];
 
   return (
