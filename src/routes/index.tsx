@@ -1,8 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { StatCard, Badge } from "@/components/ui-bits";
 import { businesses, aiInsights, growthSeries } from "@/lib/mock-data";
 import { useI18n, fmtMoney, fmtNum } from "@/lib/i18n";
+import { getRealisticCosts } from "@/lib/costs.functions";
 import {
   Building2,
   Sparkles,
@@ -11,6 +14,8 @@ import {
   ArrowUpRight,
   Search as SearchIcon,
   Plus,
+  Calculator,
+  RefreshCw,
 } from "lucide-react";
 import {
   AreaChart,
@@ -21,6 +26,80 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+
+function AiCostsSection() {
+  const fetchCosts = useServerFn(getRealisticCosts);
+  const { data, isLoading, isFetching, refetch } = useQuery({
+    queryKey: ["realistic-costs"],
+    queryFn: () => fetchCosts(),
+    staleTime: 60 * 60 * 1000,
+  });
+
+  return (
+    <section aria-labelledby="costs-title" className="rounded-2xl glass p-5 lg:p-6 relative overflow-hidden">
+      <div className="flex items-start justify-between gap-3 flex-wrap mb-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <Calculator className="h-4 w-4 text-primary" />
+            <h3 id="costs-title" className="text-base font-semibold">
+              AI ile hesaplanmış aylık işletme maliyeti
+            </h3>
+            <Badge variant="primary">Canlı</Badge>
+          </div>
+          <p className="text-xs text-muted-foreground mt-1">
+            {data?.assumptions ?? "Türkiye 2026 piyasa fiyatlarına göre gerçekçi operasyonel maliyet tahmini."}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => refetch()}
+          disabled={isFetching}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] hover:bg-white/[0.08] border border-border disabled:opacity-50"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? "animate-spin" : ""}`} />
+          Yeniden hesapla
+        </button>
+      </div>
+
+      {isLoading || !data ? (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="h-16 rounded-xl bg-white/[0.03] animate-pulse" />
+          ))}
+        </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {data.items.map((it) => (
+              <div key={it.key} className="p-3 rounded-xl bg-white/[0.03] border border-border">
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="text-xs font-semibold truncate">{it.label}</p>
+                  <span className="text-sm font-bold tabular-nums">{fmtMoney(it.monthly)}</span>
+                </div>
+                {it.note && <p className="text-[11px] text-muted-foreground mt-0.5">{it.note}</p>}
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-4 grid grid-cols-3 gap-3 pt-4 border-t border-border">
+            <div>
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Toplam / ay</p>
+              <p className="text-lg font-bold tabular-nums">{fmtMoney(data.totalMonthly)}</p>
+            </div>
+            <div>
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Tarama başına</p>
+              <p className="text-lg font-bold tabular-nums">{fmtMoney(data.perScan)}</p>
+            </div>
+            <div>
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Lead başına</p>
+              <p className="text-lg font-bold tabular-nums">{fmtMoney(data.perLead)}</p>
+            </div>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
 
 export const Route = createFileRoute("/")({
   head: () => ({
