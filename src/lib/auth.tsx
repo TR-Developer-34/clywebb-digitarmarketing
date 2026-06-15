@@ -141,11 +141,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn: Ctx["signIn"] = async (email, password) => {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (!error && data.user) {
-      // fire-and-forget: do not block sign-in on logging
-      void recordAccessLog(data.user.id, "sign_in");
-    }
+    // SIGNED_IN listener records the access log automatically.
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
     return { error: error?.message ?? null };
   };
 
