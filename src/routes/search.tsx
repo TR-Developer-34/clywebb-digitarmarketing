@@ -184,7 +184,7 @@ function MapPanel() {
           <h3 className="font-semibold text-sm">{t("search.mapTitle")}</h3>
           <p className="text-xs text-muted-foreground">{t("search.mapSub")}</p>
         </div>
-        <Badge variant="primary">Beta</Badge>
+        <Badge variant="primary">{t("search.beta")}</Badge>
       </div>
 
       <div className="relative rounded-xl overflow-hidden h-[280px] lg:h-[420px] bg-[radial-gradient(ellipse_at_center,oklch(0.24_0.04_262)_0%,oklch(0.16_0.02_260)_70%)]">
