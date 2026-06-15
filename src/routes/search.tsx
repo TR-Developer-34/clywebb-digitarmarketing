@@ -144,10 +144,12 @@ function FilterSelect({
   value,
   onChange,
   options,
+  labelFor,
 }: {
   value: string;
   onChange: (v: string) => void;
   options: string[];
+  labelFor?: (v: string) => string;
 }) {
   return (
     <select
@@ -157,7 +159,7 @@ function FilterSelect({
     >
       {options.map((o) => (
         <option key={o} value={o} className="bg-background">
-          {o}
+          {labelFor ? labelFor(o) : o}
         </option>
       ))}
     </select>
