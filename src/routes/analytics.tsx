@@ -81,8 +81,8 @@ function Analytics() {
           </div>
 
           <div className="rounded-2xl glass p-5 lg:p-6">
-            <h3 className="font-semibold mb-1">Industry mix</h3>
-            <p className="text-xs text-muted-foreground mb-4">Where opportunities are</p>
+            <h3 className="font-semibold mb-1">{t("an.industryMix")}</h3>
+            <p className="text-xs text-muted-foreground mb-4">{t("an.industryMixSub")}</p>
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
