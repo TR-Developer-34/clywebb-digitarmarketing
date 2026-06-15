@@ -80,12 +80,13 @@ function AuthPage() {
               const res = await lovable.auth.signInWithOAuth("google", {
                 redirect_uri: window.location.origin,
               });
-              if (res.error) {
+              const err = (res as { error?: unknown }).error;
+              if (err) {
                 setBusy(false);
                 setError(
-                  typeof res.error === "string"
-                    ? res.error
-                    : (res.error as Error)?.message ?? (lang === "tr" ? "Google ile giriş başarısız" : "Google sign-in failed"),
+                  typeof err === "string"
+                    ? err
+                    : (err as Error)?.message ?? (lang === "tr" ? "Google ile giriş başarısız" : "Google sign-in failed"),
                 );
               }
               // On redirected/success the page navigates; no further action.
