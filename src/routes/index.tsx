@@ -28,6 +28,7 @@ import {
 } from "recharts";
 
 function AiCostsSection() {
+  const { t } = useI18n();
   const fetchCosts = useServerFn(getRealisticCosts);
   const { data, isLoading, isFetching, refetch } = useQuery({
     queryKey: ["realistic-costs"],
@@ -42,12 +43,12 @@ function AiCostsSection() {
           <div className="flex items-center gap-2">
             <Calculator className="h-4 w-4 text-primary" />
             <h3 id="costs-title" className="text-base font-semibold">
-              AI ile hesaplanmış aylık işletme maliyeti
+              {t("costs.title")}
             </h3>
-            <Badge variant="primary">Canlı</Badge>
+            <Badge variant="primary">{t("costs.live")}</Badge>
           </div>
           <p className="text-xs text-muted-foreground mt-1">
-            {data?.assumptions ?? "Türkiye 2026 piyasa fiyatlarına göre gerçekçi operasyonel maliyet tahmini."}
+            {data?.assumptions ?? t("costs.assumptionsDefault")}
           </p>
         </div>
         <button
@@ -57,7 +58,7 @@ function AiCostsSection() {
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] hover:bg-white/[0.08] border border-border disabled:opacity-50"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? "animate-spin" : ""}`} />
-          Yeniden hesapla
+          {t("costs.recalc")}
         </button>
       </div>
 
@@ -83,15 +84,15 @@ function AiCostsSection() {
 
           <div className="mt-4 grid grid-cols-3 gap-3 pt-4 border-t border-border">
             <div>
-              <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Toplam / ay</p>
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{t("costs.totalMonth")}</p>
               <p className="text-lg font-bold tabular-nums">{fmtMoney(data.totalMonthly)}</p>
             </div>
             <div>
-              <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Tarama başına</p>
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{t("costs.perScan")}</p>
               <p className="text-lg font-bold tabular-nums">{fmtMoney(data.perScan)}</p>
             </div>
             <div>
-              <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Lead başına</p>
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{t("costs.perLead")}</p>
               <p className="text-lg font-bold tabular-nums">{fmtMoney(data.perLead)}</p>
             </div>
           </div>
