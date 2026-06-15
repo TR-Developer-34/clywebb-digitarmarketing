@@ -132,21 +132,21 @@ function BusinessDetail() {
               title={t("ch.website")}
               metric={websiteLabel}
               tone={websiteStatus.tone}
-              detail={lang === "tr" ? "Mobil skor 38 • LCP 4.8s • Yapısal veri yok" : "Mobile score 38 • Largest Contentful Paint 4.8s • No structured data"}
+              detail={t("detail.websiteDetail")}
             />
             <ChannelCard
               icon={<Instagram className="h-4 w-4" />}
               title={t("ch.social")}
-              metric={lang === "tr" ? `${b.social}/100 aktivite` : `${b.social}/100 activity`}
+              metric={`${b.social}${t("detail.socialMetricSuffix")}`}
               tone={b.social >= 60 ? "success" : b.social >= 35 ? "warning" : "destructive"}
-              detail={lang === "tr" ? "Son gönderi 11 gün önce • 1.2k takipçi • %2.3 etkileşim" : "Last post 11 days ago • 1.2k followers • 2.3% engagement"}
+              detail={t("detail.socialDetail")}
             />
             <ChannelCard
               icon={<Star className="h-4 w-4" />}
               title={t("ch.reviews")}
-              metric={lang === "tr" ? `${b.reviews} ★ ortalama` : `${b.reviews} ★ avg`}
+              metric={`${b.reviews} ${t("detail.reviewsMetricSuffix")}`}
               tone={b.reviews >= 4.3 ? "success" : "warning"}
-              detail={lang === "tr" ? `${b.reviewCount} yorum • Son 30 günde 3 yanıtsız • Duygu +0.62` : `${b.reviewCount} reviews • 3 unanswered in last 30d • Sentiment +0.62`}
+              detail={`${b.reviewCount} ${t("detail.reviewsDetailSuffix")}`}
             />
           </div>
 
@@ -159,21 +159,9 @@ function BusinessDetail() {
             <p className="text-xs text-muted-foreground mb-4">{t("detail.aiSub")}</p>
             <div className="space-y-3">
               {[
-                {
-                  title: "Lead with a modern website rebuild",
-                  body: "Their current site lacks mobile optimization and conversion tracking. Showcase a Lighthouse before/after.",
-                  uplift: "+38% close rate",
-                },
-                {
-                  title: "Bundle local SEO + Google Business",
-                  body: `Top 3 competitors in ${b.district} outrank them on 14 of 20 priority keywords.`,
-                  uplift: "+€2,400 MRR",
-                },
-                {
-                  title: "Automate review responses",
-                  body: "3 unanswered 3★ reviews in the last 30 days. Position AI auto-reply as a quick win.",
-                  uplift: "Fast yes",
-                },
+                { title: t("rec.r1.title"), body: t("rec.r1.body"), uplift: t("rec.r1.uplift") },
+                { title: t("rec.r2.title"), body: t("rec.r2.body"), uplift: t("rec.r2.uplift") },
+                { title: t("rec.r3.title"), body: t("rec.r3.body"), uplift: t("rec.r3.uplift") },
               ].map((r) => (
                 <div
                   key={r.title}
@@ -196,11 +184,11 @@ function BusinessDetail() {
             <h3 className="font-semibold mb-3">{t("detail.scoreBreakdown")}</h3>
             <div className="space-y-3">
               {[
-                { label: "Website quality", value: b.website === "modern" ? 80 : b.website === "outdated" ? 45 : 20 },
-                { label: "Social signal", value: b.social },
-                { label: "Review health", value: Math.round((b.reviews / 5) * 100) },
-                { label: "Competitor gap", value: 100 - b.score + 30 },
-                { label: "Budget fit", value: 72 },
+                { label: t("sb.website"), value: b.website === "modern" ? 80 : b.website === "outdated" ? 45 : 20 },
+                { label: t("sb.social"), value: b.social },
+                { label: t("sb.reviews"), value: Math.round((b.reviews / 5) * 100) },
+                { label: t("sb.gap"), value: 100 - b.score + 30 },
+                { label: t("sb.budget"), value: 72 },
               ].map((m) => (
                 <div key={m.label}>
                   <div className="flex justify-between text-xs mb-1">
