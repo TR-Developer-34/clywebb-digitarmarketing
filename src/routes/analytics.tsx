@@ -127,10 +127,10 @@ function Analytics() {
         <div className="rounded-2xl glass p-5 lg:p-6">
           <div className="flex items-center gap-2 mb-1">
             <Sparkles className="h-4 w-4 text-primary" />
-            <h3 className="font-semibold">AI 90-day forecast</h3>
+            <h3 className="font-semibold">{t("an.forecast")}</h3>
           </div>
           <p className="text-xs text-muted-foreground mb-4">
-            Predicted pipeline given current outreach velocity
+            {t("an.forecastSub")}
           </p>
           <div className="h-72 -ml-2">
             <ResponsiveContainer width="100%" height="100%">
