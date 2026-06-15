@@ -95,11 +95,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     let lastUid: string | null = null;
 
-    // 1) Subscribe FIRST so we never miss an event.
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       if (cancelled) return;
-      // Ignore noisy events that fire on tab focus / token refresh and would
-      // cause repeat profile fetches and UI churn on link-arrival.
       if (event === "TOKEN_REFRESHED") return;
 
       setSession(s);
@@ -109,11 +106,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const uid = s?.user?.id ?? null;
       if (uid && uid !== lastUid) {
         lastUid = uid;
-        // Defer Supabase queries out of the callback to avoid the
-        // gotrue-js deadlock that freezes the UI on link-based sign-in.
         setTimeout(() => {
           if (!cancelled) loadProfileAndRoles(uid);
         }, 0);
+        // Log every authenticated arrival (covers Google OAuth + email link).
+        if (event === "SIGNED_IN") {
+          setTimeout(() => void recordAccessLog(uid, "sign_in"), 0);
+        }
       } else if (!uid) {
         lastUid = null;
         setProfile(null);
@@ -121,8 +120,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     });
 
-    // 2) Then hydrate from any existing session. onAuthStateChange will also
-    // fire INITIAL_SESSION; the lastUid guard above prevents a double fetch.
     supabase.auth.getSession().then(({ data }) => {
       if (cancelled) return;
       setSession(data.session);
@@ -144,11 +141,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn: Ctx["signIn"] = async (email, password) => {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (!error && data.user) {
-      // fire-and-forget: do not block sign-in on logging
-      void recordAccessLog(data.user.id, "sign_in");
-    }
+    // SIGNED_IN listener records the access log automatically.
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
     return { error: error?.message ?? null };
   };
 
