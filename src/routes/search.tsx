@@ -23,6 +23,10 @@ function SearchPage() {
   const [industry, setIndustry] = useState("All industries");
   const [minScore, setMinScore] = useState(0);
 
+  const cityLabel = (c: string) => (c === "All cities" ? t("search.allCities") : c);
+  const industryLabel = (i: string) =>
+    i === "All industries" ? t("search.allIndustries") : i;
+
   const results = useMemo(
     () =>
       businesses.filter(
@@ -54,8 +58,8 @@ function SearchPage() {
               />
             </div>
             <div className="grid grid-cols-2 lg:flex gap-3">
-              <FilterSelect value={city} onChange={setCity} options={cities} />
-              <FilterSelect value={industry} onChange={setIndustry} options={industries} />
+              <FilterSelect value={city} onChange={setCity} options={cities} labelFor={cityLabel} />
+              <FilterSelect value={industry} onChange={setIndustry} options={industries} labelFor={industryLabel} />
             </div>
           </div>
 
@@ -105,7 +109,7 @@ function SearchPage() {
                 <div className="mt-4 grid grid-cols-3 gap-2 text-center">
                   <Mini icon={<Globe className="h-3.5 w-3.5" />} label={b.website} />
                   <Mini icon={<Star className="h-3.5 w-3.5" />} label={`${b.reviews} ★`} />
-                  <Mini label={`${b.social}% social`} />
+                  <Mini label={`${b.social}% ${t("search.socialSuffix")}`} />
                 </div>
 
                 <div className="mt-4 flex flex-wrap gap-1.5">
@@ -140,10 +144,12 @@ function FilterSelect({
   value,
   onChange,
   options,
+  labelFor,
 }: {
   value: string;
   onChange: (v: string) => void;
   options: string[];
+  labelFor?: (v: string) => string;
 }) {
   return (
     <select
@@ -153,7 +159,7 @@ function FilterSelect({
     >
       {options.map((o) => (
         <option key={o} value={o} className="bg-background">
-          {o}
+          {labelFor ? labelFor(o) : o}
         </option>
       ))}
     </select>
@@ -170,7 +176,7 @@ function Mini({ icon, label }: { icon?: React.ReactNode; label: string }) {
 }
 
 function MapPanel() {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   return (
     <div className="xl:col-span-2 rounded-2xl glass p-4 lg:p-5 relative overflow-hidden min-h-[320px]">
       <div className="flex items-center justify-between mb-3">
@@ -178,7 +184,7 @@ function MapPanel() {
           <h3 className="font-semibold text-sm">{t("search.mapTitle")}</h3>
           <p className="text-xs text-muted-foreground">{t("search.mapSub")}</p>
         </div>
-        <Badge variant="primary">Beta</Badge>
+        <Badge variant="primary">{t("search.beta")}</Badge>
       </div>
 
       <div className="relative rounded-xl overflow-hidden h-[280px] lg:h-[420px] bg-[radial-gradient(ellipse_at_center,oklch(0.24_0.04_262)_0%,oklch(0.16_0.02_260)_70%)]">
@@ -219,7 +225,7 @@ function MapPanel() {
 
         <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] text-muted-foreground">
           <span className="px-2 py-1 rounded-md bg-background/60 backdrop-blur">
-            {businesses.length} {lang === "tr" ? "işletme haritada" : "businesses pinned"}
+            {businesses.length} {t("search.pinned")}
           </span>
           <span className="px-2 py-1 rounded-md bg-background/60 backdrop-blur">© ClyApp</span>
         </div>
