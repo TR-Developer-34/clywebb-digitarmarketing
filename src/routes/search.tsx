@@ -176,7 +176,7 @@ function Mini({ icon, label }: { icon?: React.ReactNode; label: string }) {
 }
 
 function MapPanel() {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   return (
     <div className="xl:col-span-2 rounded-2xl glass p-4 lg:p-5 relative overflow-hidden min-h-[320px]">
       <div className="flex items-center justify-between mb-3">
