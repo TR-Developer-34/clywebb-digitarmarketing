@@ -225,7 +225,7 @@ function MapPanel() {
 
         <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] text-muted-foreground">
           <span className="px-2 py-1 rounded-md bg-background/60 backdrop-blur">
-            {businesses.length} {lang === "tr" ? "işletme haritada" : "businesses pinned"}
+            {businesses.length} {t("search.pinned")}
           </span>
           <span className="px-2 py-1 rounded-md bg-background/60 backdrop-blur">© ClyApp</span>
         </div>
