@@ -23,6 +23,10 @@ function SearchPage() {
   const [industry, setIndustry] = useState("All industries");
   const [minScore, setMinScore] = useState(0);
 
+  const cityLabel = (c: string) => (c === "All cities" ? t("search.allCities") : c);
+  const industryLabel = (i: string) =>
+    i === "All industries" ? t("search.allIndustries") : i;
+
   const results = useMemo(
     () =>
       businesses.filter(
