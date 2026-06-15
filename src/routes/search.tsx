@@ -58,8 +58,8 @@ function SearchPage() {
               />
             </div>
             <div className="grid grid-cols-2 lg:flex gap-3">
-              <FilterSelect value={city} onChange={setCity} options={cities} />
-              <FilterSelect value={industry} onChange={setIndustry} options={industries} />
+              <FilterSelect value={city} onChange={setCity} options={cities} labelFor={cityLabel} />
+              <FilterSelect value={industry} onChange={setIndustry} options={industries} labelFor={industryLabel} />
             </div>
           </div>
 
