@@ -109,7 +109,7 @@ function SearchPage() {
                 <div className="mt-4 grid grid-cols-3 gap-2 text-center">
                   <Mini icon={<Globe className="h-3.5 w-3.5" />} label={b.website} />
                   <Mini icon={<Star className="h-3.5 w-3.5" />} label={`${b.reviews} ★`} />
-                  <Mini label={`${b.social}% social`} />
+                  <Mini label={`${b.social}% ${t("search.socialSuffix")}`} />
                 </div>
 
                 <div className="mt-4 flex flex-wrap gap-1.5">
