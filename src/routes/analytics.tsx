@@ -44,18 +44,18 @@ function Analytics() {
     <DashboardLayout title={t("analytics.title")} subtitle={t("analytics.subtitle")}>
       <div className="space-y-6">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
-          <StatCard label="Pipeline velocity" value="14d" delta="-2.1d" icon={<TrendingUp className="h-5 w-5" />} accent />
-          <StatCard label="MQL→SQL rate" value="42%" delta="+5.4%" icon={<Target className="h-5 w-5" />} />
-          <StatCard label="Active leads" value="1,284" delta="+12.0%" icon={<Users className="h-5 w-5" />} />
-          <StatCard label="AI accuracy" value="94.2%" delta="+1.8%" icon={<Sparkles className="h-5 w-5" />} />
+          <StatCard label={t("an.velocity")} value="14d" delta="-2.1d" icon={<TrendingUp className="h-5 w-5" />} accent />
+          <StatCard label={t("an.mqlSql")} value="42%" delta="+5.4%" icon={<Target className="h-5 w-5" />} />
+          <StatCard label={t("an.activeLeads")} value="1,284" delta="+12.0%" icon={<Users className="h-5 w-5" />} />
+          <StatCard label={t("an.accuracy")} value="94.2%" delta="+1.8%" icon={<Sparkles className="h-5 w-5" />} />
         </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 lg:gap-6">
           <div className="xl:col-span-2 rounded-2xl glass p-5 lg:p-6">
             <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
               <div>
-                <h3 className="font-semibold">Scanned vs. won</h3>
-                <p className="text-xs text-muted-foreground">Monthly performance</p>
+                <h3 className="font-semibold">{t("an.scannedWon")}</h3>
+                <p className="text-xs text-muted-foreground">{t("an.scannedWonSub")}</p>
               </div>
               <Badge variant="primary">+38% MoM</Badge>
             </div>
