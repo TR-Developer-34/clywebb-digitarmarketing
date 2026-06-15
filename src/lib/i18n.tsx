@@ -144,6 +144,21 @@ const tr: Dict = {
   "pricing.f.prioritySupport": "Öncelikli destek",
   "pricing.f.dedicated": "Atanmış müşteri temsilcisi",
 
+  "costs.title": "AI ile hesaplanmış aylık işletme maliyeti",
+  "costs.live": "Canlı",
+  "costs.assumptionsDefault": "Türkiye 2026 piyasa fiyatlarına göre gerçekçi operasyonel maliyet tahmini.",
+  "costs.recalc": "Yeniden hesapla",
+  "costs.totalMonth": "Toplam / ay",
+  "costs.perScan": "Tarama başına",
+  "costs.perLead": "Lead başına",
+
+  "notfound.title": "Sayfa bulunamadı",
+  "notfound.body": "Aradığınız sayfa mevcut değil veya taşınmış.",
+  "notfound.home": "Ana sayfaya dön",
+  "err.title": "Bu sayfa yüklenemedi",
+  "err.body": "Tarafımızda bir sorun oluştu. Yenileyebilir veya ana sayfaya dönebilirsiniz.",
+  "err.retry": "Tekrar dene",
+
   "search.title": "İşletme Arama",
   "search.matchSuffix": "işletme filtrelerle eşleşiyor",
   "search.placeholder": "İşletme adı, anahtar kelime veya alan adı ile ara…",
@@ -326,6 +341,21 @@ const en: Dict = {
   "pricing.f.emailSupport": "Email support",
   "pricing.f.prioritySupport": "Priority support",
   "pricing.f.dedicated": "Dedicated account manager",
+
+  "costs.title": "AI-calculated monthly operating cost",
+  "costs.live": "Live",
+  "costs.assumptionsDefault": "Realistic operating cost estimate based on 2026 Türkiye market pricing.",
+  "costs.recalc": "Recalculate",
+  "costs.totalMonth": "Total / month",
+  "costs.perScan": "Per scan",
+  "costs.perLead": "Per lead",
+
+  "notfound.title": "Page not found",
+  "notfound.body": "The page you're looking for doesn't exist or has been moved.",
+  "notfound.home": "Go home",
+  "err.title": "This page didn't load",
+  "err.body": "Something went wrong on our end. You can try refreshing or head back home.",
+  "err.retry": "Try again",
 
   "search.title": "Business Search",
   "search.matchSuffix": "businesses match your filters",
