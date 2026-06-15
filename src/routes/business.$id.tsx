@@ -31,32 +31,41 @@ export const Route = createFileRoute("/business/$id")({
     if (!b) throw notFound();
     return { business: b };
   },
-  notFoundComponent: () => (
-    <DashboardLayout title="Not found">
-      <p className="text-muted-foreground">That business does not exist.</p>
-    </DashboardLayout>
-  ),
-  errorComponent: ({ error }) => (
-    <DashboardLayout title="Error">
-      <p className="text-destructive text-sm">{error.message}</p>
-    </DashboardLayout>
-  ),
+  notFoundComponent: () => <BusinessNotFound />,
+  errorComponent: ({ error }) => <BusinessError message={error.message} />,
   component: BusinessDetail,
 });
 
-const websiteStatusMap = {
-  missing: { label: "No website detected", tone: "destructive" as const, icon: AlertTriangle },
-  outdated: { label: "Outdated website", tone: "warning" as const, icon: AlertTriangle },
-  modern: { label: "Modern website", tone: "success" as const, icon: CheckCircle2 },
+function BusinessNotFound() {
+  const { t } = useI18n();
+  return (
+    <DashboardLayout title={t("detail.notFoundTitle")}>
+      <p className="text-muted-foreground">{t("detail.notFoundBody")}</p>
+    </DashboardLayout>
+  );
+}
+
+function BusinessError({ message }: { message: string }) {
+  const { t } = useI18n();
+  return (
+    <DashboardLayout title={t("detail.errorTitle")}>
+      <p className="text-destructive text-sm">{message}</p>
+    </DashboardLayout>
+  );
+}
+
+const websiteStatusKey = {
+  missing: { key: "detail.websiteMissing", tone: "destructive" as const, icon: AlertTriangle },
+  outdated: { key: "detail.websiteOutdated", tone: "warning" as const, icon: AlertTriangle },
+  modern: { key: "detail.websiteModern", tone: "success" as const, icon: CheckCircle2 },
 };
 
 function BusinessDetail() {
   const { business: b } = Route.useLoaderData() as { business: Business };
-  const websiteStatus = websiteStatusMap[b.website];
+  const websiteStatus = websiteStatusKey[b.website];
   const StatusIcon = websiteStatus.icon;
-  const { t, lang } = useI18n();
-  const websiteLabelTR = { missing: "Web sitesi yok", outdated: "Eski tasarımlı site", modern: "Modern site" }[b.website];
-  const websiteLabel = lang === "tr" ? websiteLabelTR : websiteStatus.label;
+  const { t } = useI18n();
+  const websiteLabel = t(websiteStatus.key);
 
   return (
     <DashboardLayout
