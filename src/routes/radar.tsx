@@ -6,7 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import { useServerFn } from "@tanstack/react-start";
 import { searchNearbyBusinesses, type RadarPlace } from "@/lib/radar.functions";
 import { useEffect, useRef, useState, useCallback } from "react";
-import { Radar, MapPin, Loader2, Globe, Phone, Star } from "lucide-react";
+import { Radar, MapPin, Loader2, Globe, Phone, Star, Search, Megaphone, Sparkles, TrendingUp, MessageSquare, ExternalLink } from "lucide-react";
 
 export const Route = createFileRoute("/radar")({
   head: () => ({
