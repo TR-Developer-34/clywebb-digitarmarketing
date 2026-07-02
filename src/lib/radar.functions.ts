@@ -120,7 +120,8 @@ export const searchNearbyBusinesses = createServerFn({ method: "POST" })
 
     if (!res.ok) {
       const text = await res.text();
-      throw new Error(`Places API error ${res.status}: ${text.slice(0, 200)}`);
+      console.error(`Places API error ${res.status}: ${text}`);
+      throw new Error("Business search temporarily unavailable.");
     }
     const json = (await res.json()) as {
       places?: Array<{
