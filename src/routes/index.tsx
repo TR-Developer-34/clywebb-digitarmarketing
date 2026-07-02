@@ -294,8 +294,8 @@ function Overview() {
                           {b.name}
                         </Link>
                       </td>
-                      <td className="py-3 text-muted-foreground">{b.industry}</td>
-                      <td className="py-3 text-muted-foreground">{b.city}</td>
+                      <td className="py-3 text-muted-foreground">{tIndustry(t, b.industry)}</td>
+                      <td className="py-3 text-muted-foreground">{tCity(t, b.city)}</td>
                       <td className="py-3 text-right">
                         <span className="inline-flex items-center gap-1.5">
                           <span
