@@ -101,7 +101,7 @@ function BusinessDetail() {
                 <h2 className="text-2xl lg:text-3xl font-bold">{b.name}</h2>
                 <div className="mt-2 flex flex-wrap gap-4 text-sm text-muted-foreground">
                   <span className="flex items-center gap-1.5">
-                    <MapPin className="h-4 w-4" /> {b.district}, {b.city}
+                    <MapPin className="h-4 w-4" /> {b.district}, {tCity(t, b.city)}
                   </span>
                   <span className="flex items-center gap-1.5">
                     <Star className="h-4 w-4" /> {b.reviews} ({b.reviewCount})
