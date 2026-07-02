@@ -70,7 +70,7 @@ function BusinessDetail() {
   return (
     <DashboardLayout
       title={b.name}
-      subtitle={`${b.industry} • ${b.district}, ${b.city}`}
+      subtitle={`${tIndustry(t, b.industry)} • ${b.district}, ${tCity(t, b.city)}`}
       actions={
         <Link
           to="/search"
