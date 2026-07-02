@@ -21,7 +21,9 @@ export type CostBreakdown = {
  * (Türkiye, 2026 prices). Falls back to a sensible static estimate if the
  * AI gateway is unavailable so the UI never breaks.
  */
-export const getRealisticCosts = createServerFn({ method: "GET" }).handler(
+export const getRealisticCosts = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(
   async (): Promise<CostBreakdown> => {
     const fallback: CostBreakdown = {
       currency: "TRY",
