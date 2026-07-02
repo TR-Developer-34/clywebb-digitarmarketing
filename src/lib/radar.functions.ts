@@ -55,6 +55,7 @@ function computeAdNeed(p: {
 }
 
 export const searchNearbyBusinesses = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: { lat: number; lng: number; radius?: number }) => {
     if (
       typeof d.lat !== "number" ||
