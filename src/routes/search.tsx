@@ -94,13 +94,13 @@ function SearchPage() {
               >
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
                   <div className="min-w-0">
-                    <p className="text-xs text-muted-foreground">{b.industry}</p>
+                    <p className="text-xs text-muted-foreground">{tIndustry(t, b.industry)}</p>
                     <h3 className="mt-0.5 font-semibold truncate group-hover:text-primary transition">
                       {b.name}
                     </h3>
                     <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
                       <MapPin className="h-3 w-3" />
-                      {b.district}, {b.city}
+                      {b.district}, {tCity(t, b.city)}
                     </p>
                   </div>
                   <ScoreRing score={b.score} size={56} />
