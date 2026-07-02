@@ -21,7 +21,10 @@ export const getAccessLogs = createServerFn({ method: "POST" })
       .order("created_at", { ascending: false })
       .limit(500);
 
-    if (error) throw new Error(error.message);
+    if (error) {
+      console.error("access_logs query failed:", error);
+      throw new Error("Unable to load access logs.");
+    }
 
     const userIds = [...new Set((logs ?? []).map((l) => l.user_id))];
     const { data: profiles } = await supabase

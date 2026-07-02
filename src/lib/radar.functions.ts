@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export type RadarPlace = {
   id: string;
@@ -54,6 +55,7 @@ function computeAdNeed(p: {
 }
 
 export const searchNearbyBusinesses = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: { lat: number; lng: number; radius?: number }) => {
     if (
       typeof d.lat !== "number" ||
@@ -118,7 +120,8 @@ export const searchNearbyBusinesses = createServerFn({ method: "POST" })
 
     if (!res.ok) {
       const text = await res.text();
-      throw new Error(`Places API error ${res.status}: ${text.slice(0, 200)}`);
+      console.error(`Places API error ${res.status}: ${text}`);
+      throw new Error("Business search temporarily unavailable.");
     }
     const json = (await res.json()) as {
       places?: Array<{
