@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Badge, ScoreRing } from "@/components/ui-bits";
 import { businesses, cities, industries } from "@/lib/mock-data";
-import { useI18n, fmtMoney } from "@/lib/i18n";
+import { useI18n, fmtMoney, tCity, tIndustry } from "@/lib/i18n";
 import { Search, MapPin, SlidersHorizontal, Star, Globe } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -23,9 +23,9 @@ function SearchPage() {
   const [industry, setIndustry] = useState("All industries");
   const [minScore, setMinScore] = useState(0);
 
-  const cityLabel = (c: string) => (c === "All cities" ? t("search.allCities") : c);
+  const cityLabel = (c: string) => (c === "All cities" ? t("search.allCities") : tCity(t, c));
   const industryLabel = (i: string) =>
-    i === "All industries" ? t("search.allIndustries") : i;
+    i === "All industries" ? t("search.allIndustries") : tIndustry(t, i);
 
   const results = useMemo(
     () =>
@@ -94,13 +94,13 @@ function SearchPage() {
               >
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
                   <div className="min-w-0">
-                    <p className="text-xs text-muted-foreground">{b.industry}</p>
+                    <p className="text-xs text-muted-foreground">{tIndustry(t, b.industry)}</p>
                     <h3 className="mt-0.5 font-semibold truncate group-hover:text-primary transition">
                       {b.name}
                     </h3>
                     <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
                       <MapPin className="h-3 w-3" />
-                      {b.district}, {b.city}
+                      {b.district}, {tCity(t, b.city)}
                     </p>
                   </div>
                   <ScoreRing score={b.score} size={56} />

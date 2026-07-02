@@ -73,6 +73,31 @@ const tr: Dict = {
   "profile.enable2fa": "İki faktörlü doğrulamayı etkinleştir",
   "profile.signOut": "Çıkış yap",
 
+  "ai.i1.title": "Yüksek niyetli küme tespit edildi",
+  "ai.i1.body": "Kadıköy'de 12 yeme-içme işletmesinin web sitesi yok — öngörülen kapanış oranı %38.",
+  "ai.i1.tag": "Fırsat",
+  "ai.i2.title": "İletişim penceresi",
+  "ai.i2.body": "Bu hafta konaklama liderlerine e-posta göndermek için en iyi zaman: Salı 10:00–12:00.",
+  "ai.i2.tag": "Zamanlama",
+  "ai.i3.title": "Fiyatlandırma sinyali",
+  "ai.i3.body": "Beşiktaş'taki diş kliniklerinin müşteri yaşam boyu değeri ülke ortalamasının %22 üzerinde.",
+  "ai.i3.tag": "Gelir",
+
+  "industry.fnb": "Yeme-İçme",
+  "industry.healthcare": "Sağlık",
+  "industry.hospitality": "Konaklama",
+  "industry.travel": "Turizm",
+  "industry.automotive": "Otomotiv",
+  "industry.manufacturing": "Üretim",
+  "industry.other": "Diğer",
+  "city.istanbul": "İstanbul",
+  "city.izmir": "İzmir",
+  "city.ankara": "Ankara",
+  "city.antalya": "Antalya",
+  "city.bursa": "Bursa",
+  "city.konya": "Konya",
+  "city.nevsehir": "Nevşehir",
+
   "logs.title": "Erişim Logları",
   "logs.subtitle": "Güvenlik denetimi — kullanıcı giriş ve kayıt kayıtları",
   "logs.user": "Kullanıcı",
@@ -304,6 +329,31 @@ const en: Dict = {
   "profile.enable2fa": "Enable two-factor auth",
   "profile.signOut": "Sign out",
 
+  "ai.i1.title": "High-intent cluster detected",
+  "ai.i1.body": "12 F&B businesses in Kadıköy lack websites — projected close rate 38%.",
+  "ai.i1.tag": "Opportunity",
+  "ai.i2.title": "Outreach window",
+  "ai.i2.body": "Best time to email Hospitality leads this week: Tue 10:00–12:00 EET.",
+  "ai.i2.tag": "Timing",
+  "ai.i3.title": "Pricing signal",
+  "ai.i3.body": "Dental clinics in Beşiktaş show 22% higher LTV than the national average.",
+  "ai.i3.tag": "Revenue",
+
+  "industry.fnb": "F&B",
+  "industry.healthcare": "Healthcare",
+  "industry.hospitality": "Hospitality",
+  "industry.travel": "Travel",
+  "industry.automotive": "Automotive",
+  "industry.manufacturing": "Manufacturing",
+  "industry.other": "Other",
+  "city.istanbul": "Istanbul",
+  "city.izmir": "Izmir",
+  "city.ankara": "Ankara",
+  "city.antalya": "Antalya",
+  "city.bursa": "Bursa",
+  "city.konya": "Konya",
+  "city.nevsehir": "Nevşehir",
+
   "logs.title": "Access Logs",
   "logs.subtitle": "Security audit — user sign-in and sign-up records",
   "logs.user": "User",
@@ -477,6 +527,10 @@ const I18nContext = createContext<Ctx | null>(null);
 
 const DEFAULT_LANG: Lang = "tr";
 
+// Module-level current language; updated by I18nProvider so pure formatters
+// (fmtMoney) stay lang-aware without needing a hook at every call site.
+let _currentLang: Lang = DEFAULT_LANG;
+
 export function I18nProvider({ children }: { children: ReactNode }) {
   // SSR-safe: always start with DEFAULT_LANG so server/client first render match.
   const [lang, setLangState] = useState<Lang>(DEFAULT_LANG);
@@ -484,14 +538,22 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const saved = localStorage.getItem("clyapp.lang") as Lang | null;
-      if (saved === "tr" || saved === "en") setLangState(saved);
+      if (saved === "tr" || saved === "en") {
+        setLangState(saved);
+        _currentLang = saved;
+      }
     } catch {
       // ignore
     }
   }, []);
 
+  useEffect(() => {
+    _currentLang = lang;
+  }, [lang]);
+
   const setLang = (l: Lang) => {
     setLangState(l);
+    _currentLang = l;
     try {
       localStorage.setItem("clyapp.lang", l);
     } catch {
@@ -510,12 +572,63 @@ export function useI18n() {
   return ctx;
 }
 
+// USD/TRY reference rate for 2026 display (approximate).
+export const USD_TRY = 34;
+
 // Pin locale so SSR/client output match regardless of host locale.
-const moneyFmt = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
+const tryFmt0 = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
+const tryFmt2 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const usdFmt0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const usdFmt2 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/**
+ * Money formatter. Values are stored in Turkish Lira (TRY). When the UI
+ * language is English, the value is converted to USD at USD_TRY so numbers
+ * feel native to English-speaking users.
+ */
 export function fmtMoney(n: number) {
-  return `€${moneyFmt.format(n)}`;
+  if (_currentLang === "en") {
+    const usd = n / USD_TRY;
+    const abs = Math.abs(usd);
+    return `$${abs < 100 ? usdFmt2.format(usd) : usdFmt0.format(usd)}`;
+  }
+  const abs = Math.abs(n);
+  return `₺${abs < 100 ? tryFmt2.format(n) : tryFmt0.format(n)}`;
 }
+
 const numFmt = new Intl.NumberFormat("tr-TR");
 export function fmtNum(n: number) {
   return numFmt.format(n);
 }
+
+// Industry & city label helpers. Mock data uses English canonical names;
+// these map them to localized display strings for TR/EN.
+const INDUSTRY_KEYS: Record<string, string> = {
+  "F&B": "industry.fnb",
+  "Healthcare": "industry.healthcare",
+  "Hospitality": "industry.hospitality",
+  "Travel": "industry.travel",
+  "Automotive": "industry.automotive",
+  "Manufacturing": "industry.manufacturing",
+  "Other": "industry.other",
+};
+const CITY_KEYS: Record<string, string> = {
+  "Istanbul": "city.istanbul",
+  "İzmir": "city.izmir",
+  "Izmir": "city.izmir",
+  "Ankara": "city.ankara",
+  "Antalya": "city.antalya",
+  "Bursa": "city.bursa",
+  "Konya": "city.konya",
+  "Nevşehir": "city.nevsehir",
+};
+
+export function tIndustry(t: (k: string) => string, name: string) {
+  const k = INDUSTRY_KEYS[name];
+  return k ? t(k) : name;
+}
+export function tCity(t: (k: string) => string, name: string) {
+  const k = CITY_KEYS[name];
+  return k ? t(k) : name;
+}
+

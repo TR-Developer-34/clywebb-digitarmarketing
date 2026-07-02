@@ -3,8 +3,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { StatCard, Badge } from "@/components/ui-bits";
-import { businesses, aiInsights, growthSeries } from "@/lib/mock-data";
-import { useI18n, fmtMoney, fmtNum } from "@/lib/i18n";
+import { businesses, growthSeries } from "@/lib/mock-data";
+import { useI18n, fmtMoney, fmtNum, tIndustry, tCity } from "@/lib/i18n";
 import { getRealisticCosts } from "@/lib/costs.functions";
 import {
   Building2,
@@ -233,16 +233,20 @@ function Overview() {
               </div>
               <p className="text-xs text-muted-foreground mb-4">{t("ai.insightsSub")}</p>
               <div className="space-y-3">
-                {aiInsights.map((i) => (
+                {[
+                  { key: "i1", tagVariant: "primary" as const },
+                  { key: "i2", tagVariant: "primary" as const },
+                  { key: "i3", tagVariant: "primary" as const },
+                ].map((i) => (
                   <div
-                    key={i.title}
+                    key={i.key}
                     className="p-3 rounded-xl bg-white/[0.03] border border-border hover:border-primary/30 transition"
                   >
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <p className="text-sm font-semibold">{i.title}</p>
-                      <Badge variant="primary">{i.tag}</Badge>
+                      <p className="text-sm font-semibold">{t(`ai.${i.key}.title`)}</p>
+                      <Badge variant={i.tagVariant}>{t(`ai.${i.key}.tag`)}</Badge>
                     </div>
-                    <p className="text-xs text-muted-foreground leading-relaxed">{i.body}</p>
+                    <p className="text-xs text-muted-foreground leading-relaxed">{t(`ai.${i.key}.body`)}</p>
                   </div>
                 ))}
               </div>
@@ -290,8 +294,8 @@ function Overview() {
                           {b.name}
                         </Link>
                       </td>
-                      <td className="py-3 text-muted-foreground">{b.industry}</td>
-                      <td className="py-3 text-muted-foreground">{b.city}</td>
+                      <td className="py-3 text-muted-foreground">{tIndustry(t, b.industry)}</td>
+                      <td className="py-3 text-muted-foreground">{tCity(t, b.city)}</td>
                       <td className="py-3 text-right">
                         <span className="inline-flex items-center gap-1.5">
                           <span

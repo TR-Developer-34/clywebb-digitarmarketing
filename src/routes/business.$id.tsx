@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Badge, ScoreRing } from "@/components/ui-bits";
 import { businesses, type Business } from "@/lib/mock-data";
-import { useI18n, fmtMoney } from "@/lib/i18n";
+import { useI18n, fmtMoney, tIndustry, tCity } from "@/lib/i18n";
 import {
   ArrowLeft,
   Globe,
@@ -70,7 +70,7 @@ function BusinessDetail() {
   return (
     <DashboardLayout
       title={b.name}
-      subtitle={`${b.industry} • ${b.district}, ${b.city}`}
+      subtitle={`${tIndustry(t, b.industry)} • ${b.district}, ${tCity(t, b.city)}`}
       actions={
         <Link
           to="/search"
@@ -101,7 +101,7 @@ function BusinessDetail() {
                 <h2 className="text-2xl lg:text-3xl font-bold">{b.name}</h2>
                 <div className="mt-2 flex flex-wrap gap-4 text-sm text-muted-foreground">
                   <span className="flex items-center gap-1.5">
-                    <MapPin className="h-4 w-4" /> {b.district}, {b.city}
+                    <MapPin className="h-4 w-4" /> {b.district}, {tCity(t, b.city)}
                   </span>
                   <span className="flex items-center gap-1.5">
                     <Star className="h-4 w-4" /> {b.reviews} ({b.reviewCount})
@@ -212,7 +212,7 @@ function BusinessDetail() {
               <Row icon={<Mail className="h-4 w-4" />} text={`info@${b.name.toLowerCase().replace(/\s+/g, "")}.com.tr`} />
               <Row icon={<Phone className="h-4 w-4" />} text="+90 555 014 22 87" />
               <Row icon={<Globe className="h-4 w-4" />} text={`${b.name.toLowerCase().replace(/\s+/g, "")}.com.tr`} />
-              <Row icon={<MapPin className="h-4 w-4" />} text={`${b.district}, ${b.city}, Türkiye`} />
+              <Row icon={<MapPin className="h-4 w-4" />} text={`${b.district}, ${tCity(t, b.city)}, Türkiye`} />
             </div>
           </div>
 
