@@ -3,8 +3,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { StatCard, Badge } from "@/components/ui-bits";
-import { businesses, aiInsights, growthSeries } from "@/lib/mock-data";
-import { useI18n, fmtMoney, fmtNum } from "@/lib/i18n";
+import { businesses, growthSeries } from "@/lib/mock-data";
+import { useI18n, fmtMoney, fmtNum, tIndustry, tCity } from "@/lib/i18n";
 import { getRealisticCosts } from "@/lib/costs.functions";
 import {
   Building2,
