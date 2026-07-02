@@ -212,7 +212,7 @@ function BusinessDetail() {
               <Row icon={<Mail className="h-4 w-4" />} text={`info@${b.name.toLowerCase().replace(/\s+/g, "")}.com.tr`} />
               <Row icon={<Phone className="h-4 w-4" />} text="+90 555 014 22 87" />
               <Row icon={<Globe className="h-4 w-4" />} text={`${b.name.toLowerCase().replace(/\s+/g, "")}.com.tr`} />
-              <Row icon={<MapPin className="h-4 w-4" />} text={`${b.district}, ${b.city}, Türkiye`} />
+              <Row icon={<MapPin className="h-4 w-4" />} text={`${b.district}, ${tCity(t, b.city)}, Türkiye`} />
             </div>
           </div>
 
