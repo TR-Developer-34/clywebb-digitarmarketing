@@ -527,6 +527,10 @@ const I18nContext = createContext<Ctx | null>(null);
 
 const DEFAULT_LANG: Lang = "tr";
 
+// Module-level current language; updated by I18nProvider so pure formatters
+// (fmtMoney) stay lang-aware without needing a hook at every call site.
+let _currentLang: Lang = DEFAULT_LANG;
+
 export function I18nProvider({ children }: { children: ReactNode }) {
   // SSR-safe: always start with DEFAULT_LANG so server/client first render match.
   const [lang, setLangState] = useState<Lang>(DEFAULT_LANG);
@@ -534,14 +538,22 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const saved = localStorage.getItem("clyapp.lang") as Lang | null;
-      if (saved === "tr" || saved === "en") setLangState(saved);
+      if (saved === "tr" || saved === "en") {
+        setLangState(saved);
+        _currentLang = saved;
+      }
     } catch {
       // ignore
     }
   }, []);
 
+  useEffect(() => {
+    _currentLang = lang;
+  }, [lang]);
+
   const setLang = (l: Lang) => {
     setLangState(l);
+    _currentLang = l;
     try {
       localStorage.setItem("clyapp.lang", l);
     } catch {
@@ -560,12 +572,63 @@ export function useI18n() {
   return ctx;
 }
 
+// USD/TRY reference rate for 2026 display (approximate).
+export const USD_TRY = 34;
+
 // Pin locale so SSR/client output match regardless of host locale.
-const moneyFmt = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
+const tryFmt0 = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
+const tryFmt2 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const usdFmt0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const usdFmt2 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/**
+ * Money formatter. Values are stored in Turkish Lira (TRY). When the UI
+ * language is English, the value is converted to USD at USD_TRY so numbers
+ * feel native to English-speaking users.
+ */
 export function fmtMoney(n: number) {
-  return `€${moneyFmt.format(n)}`;
+  if (_currentLang === "en") {
+    const usd = n / USD_TRY;
+    const abs = Math.abs(usd);
+    return `$${abs < 100 ? usdFmt2.format(usd) : usdFmt0.format(usd)}`;
+  }
+  const abs = Math.abs(n);
+  return `₺${abs < 100 ? tryFmt2.format(n) : tryFmt0.format(n)}`;
 }
+
 const numFmt = new Intl.NumberFormat("tr-TR");
 export function fmtNum(n: number) {
   return numFmt.format(n);
 }
+
+// Industry & city label helpers. Mock data uses English canonical names;
+// these map them to localized display strings for TR/EN.
+const INDUSTRY_KEYS: Record<string, string> = {
+  "F&B": "industry.fnb",
+  "Healthcare": "industry.healthcare",
+  "Hospitality": "industry.hospitality",
+  "Travel": "industry.travel",
+  "Automotive": "industry.automotive",
+  "Manufacturing": "industry.manufacturing",
+  "Other": "industry.other",
+};
+const CITY_KEYS: Record<string, string> = {
+  "Istanbul": "city.istanbul",
+  "İzmir": "city.izmir",
+  "Izmir": "city.izmir",
+  "Ankara": "city.ankara",
+  "Antalya": "city.antalya",
+  "Bursa": "city.bursa",
+  "Konya": "city.konya",
+  "Nevşehir": "city.nevsehir",
+};
+
+export function tIndustry(t: (k: string) => string, name: string) {
+  const k = INDUSTRY_KEYS[name];
+  return k ? t(k) : name;
+}
+export function tCity(t: (k: string) => string, name: string) {
+  const k = CITY_KEYS[name];
+  return k ? t(k) : name;
+}
+
