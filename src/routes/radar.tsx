@@ -75,9 +75,10 @@ function RadarPage() {
         if (cancelled || !mapRef.current) return;
         mapInstance.current = new g.maps.Map(mapRef.current, {
           center: { lat: 41.0082, lng: 28.9784 },
-          zoom: 11,
+          zoom: 13,
           disableDefaultUI: true,
           zoomControl: true,
+          gestureHandling: "greedy",
           styles: darkMapStyles,
         });
         infoRef.current = new g.maps.InfoWindow();
