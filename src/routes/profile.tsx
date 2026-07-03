@@ -281,3 +281,115 @@ function Toggle({ label, defaultOn, storageKey }: { label: string; defaultOn?: b
     </button>
   );
 }
+
+function TierBadgeInProfile() {
+  const { tier } = useTier();
+  return <TierBadge tier={tier} size="sm" />;
+}
+
+function TierAndThemeSection() {
+  const { lang } = useI18n();
+  const { tier, theme, setTier, setTheme, saveTheme } = useTier();
+  const [savedFlag, setSavedFlag] = useState(false);
+
+  const tiers: { id: Tier; label: string; price: string; desc: string }[] = [
+    { id: "free", label: "Free", price: "₺0", desc: lang === "tr" ? "Ücretsiz, temel özellikler" : "Free, core features" },
+    { id: "pro", label: "Pro", price: "₺500", desc: lang === "tr" ? "Aylık, kısmi AI önerileri" : "Monthly, partial AI insights" },
+    { id: "proPlus", label: "Pro Plus", price: "₺1.500", desc: lang === "tr" ? "Sınırsız, tam AI destek" : "Unlimited, full AI support" },
+  ];
+
+  const themes: { id: Theme; label: string; swatch: string }[] = [
+    { id: "white", label: lang === "tr" ? "Beyaz (Free)" : "White (Free)", swatch: "linear-gradient(135deg,#fff,#e2e8f0)" },
+    { id: "navy", label: lang === "tr" ? "Siyah & Lacivert (Pro)" : "Black & Navy (Pro)", swatch: "linear-gradient(135deg,#0a0f1f,#1e3a8a)" },
+    { id: "space", label: lang === "tr" ? "Uzay Teması (Pro Plus)" : "Space Theme (Pro Plus)", swatch: "linear-gradient(135deg,#1a1046,#7c3aed,#ec4899)" },
+  ];
+
+  const onSaveTheme = () => {
+    saveTheme();
+    setSavedFlag(true);
+    setTimeout(() => setSavedFlag(false), 1800);
+  };
+
+  return (
+    <section className="rounded-2xl glass p-5 lg:p-6">
+      <div className="flex items-center gap-2 mb-4">
+        <span className="text-primary"><Palette className="h-4 w-4" /></span>
+        <h3 className="text-sm font-semibold uppercase tracking-wider">
+          {lang === "tr" ? "Abonelik & Tema" : "Subscription & Theme"}
+        </h3>
+      </div>
+
+      {/* Tier selector */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-5">
+        {tiers.map((t) => {
+          const active = tier === t.id;
+          return (
+            <button
+              key={t.id}
+              onClick={() => setTier(t.id)}
+              className={`text-left p-3 rounded-xl border transition ${
+                active
+                  ? "border-primary/60 bg-primary/10"
+                  : "border-border bg-white/[0.03] hover:border-primary/30"
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <TierBadge tier={t.id} size="sm" />
+                {active && <Check className="h-4 w-4 text-primary" />}
+              </div>
+              <p className="mt-2 text-lg font-bold">{t.price}
+                <span className="text-xs font-normal text-muted-foreground">/{lang === "tr" ? "ay" : "mo"}</span>
+              </p>
+              <p className="text-[11px] text-muted-foreground">{t.desc}</p>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Theme selector */}
+      <p className="text-xs uppercase font-semibold tracking-wider text-muted-foreground mb-2">
+        {lang === "tr" ? "Tema" : "Theme"}
+      </p>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        {themes.map((th) => {
+          const active = theme === th.id;
+          const suggested = defaultThemeForTier(tier) === th.id;
+          return (
+            <button
+              key={th.id}
+              onClick={() => setTheme(th.id)}
+              className={`relative p-3 rounded-xl border text-left transition ${
+                active ? "border-primary/60 bg-primary/10" : "border-border bg-white/[0.03] hover:border-primary/30"
+              }`}
+            >
+              <div className="h-10 w-full rounded-lg mb-2" style={{ background: th.swatch }} />
+              <p className="text-xs font-semibold">{th.label}</p>
+              {suggested && (
+                <span className="absolute top-2 right-2 text-[9px] px-1.5 py-0.5 rounded-full bg-primary/20 text-primary font-semibold">
+                  {lang === "tr" ? "Önerilen" : "Suggested"}
+                </span>
+              )}
+              {active && <Check className="absolute bottom-2 right-2 h-4 w-4 text-primary" />}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-4 flex items-center justify-between gap-2">
+        <p className="text-[11px] text-muted-foreground">
+          {lang === "tr"
+            ? "Kaydet'e bastığında tema tercihen kalıcı olur."
+            : "Press save to persist your theme."}
+        </p>
+        <button
+          onClick={onSaveTheme}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-primary to-chart-3 text-primary-foreground hover:opacity-90"
+        >
+          <Save className="h-3.5 w-3.5" />
+          {savedFlag ? (lang === "tr" ? "Kaydedildi ✓" : "Saved ✓") : (lang === "tr" ? "Temayı kaydet" : "Save theme")}
+        </button>
+      </div>
+    </section>
+  );
+}
+
