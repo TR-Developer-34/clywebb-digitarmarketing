@@ -20,6 +20,8 @@ import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
+import { useTier } from "@/lib/tier";
+import { TierBadge } from "@/components/tier-badge";
 
 export function DashboardLayout({
   children,
@@ -89,6 +91,7 @@ export function DashboardLayout({
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {actions}
+              <TierPill />
               <LangSwitch lang={lang} setLang={setLang} />
               <button className="p-2 rounded-lg hover:bg-white/5 relative" aria-label="Notifications">
                 <Bell className="h-5 w-5" />
@@ -108,6 +111,15 @@ export function DashboardLayout({
         <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 lg:py-8">{children}</main>
       </div>
     </div>
+  );
+}
+
+function TierPill() {
+  const { tier } = useTier();
+  return (
+    <Link to="/profile" className="hidden sm:inline-flex" aria-label="Subscription tier">
+      <TierBadge tier={tier} size="sm" />
+    </Link>
   );
 }
 

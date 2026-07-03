@@ -6,7 +6,10 @@ import { useI18n } from "@/lib/i18n";
 import { useServerFn } from "@tanstack/react-start";
 import { searchNearbyBusinesses, type RadarPlace } from "@/lib/radar.functions";
 import { useEffect, useRef, useState, useCallback } from "react";
-import { Radar, MapPin, Loader2, Globe, Phone, Star, Search, Megaphone, Sparkles, TrendingUp, MessageSquare, ExternalLink } from "lucide-react";
+import { Radar, MapPin, Loader2, Globe, Phone, Star, Search, Megaphone, Sparkles, TrendingUp, MessageSquare, ExternalLink, X, Lock, Crown } from "lucide-react";
+import { useTier } from "@/lib/tier";
+import { TierBadge } from "@/components/tier-badge";
+import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/radar")({
   head: () => ({
@@ -350,23 +353,20 @@ function RadarPage() {
                       </div>
                       <NeedBadge score={p.adNeed} />
                     </div>
-                    {selected?.id === p.id && (
-                      <div className="mt-2 pt-2 border-t border-border text-[11px] text-muted-foreground">
-                        {p.address && <p className="truncate">{p.address}</p>}
-                        <p className="mt-1">
-                          <span className="text-foreground font-medium">
-                            {lang === "tr" ? "Neden:" : "Reason:"}
-                          </span>{" "}
-                          {p.reason}
-                        </p>
-                      </div>
-                    )}
                   </li>
                 ))}
             </ul>
           </div>
         </div>
       </div>
+
+      {selected && (
+        <BusinessDetailModal
+          place={selected}
+          onClose={() => setSelected(null)}
+          lang={lang}
+        />
+      )}
     </DashboardLayout>
   );
 }
@@ -427,3 +427,290 @@ const darkMapStyles: google.maps.MapTypeStyle[] = [
   { featureType: "transit", stylers: [{ visibility: "off" }] },
   { featureType: "administrative", elementType: "geometry", stylers: [{ color: "#374151" }] },
 ];
+
+/* ============ Business detail modal + AI recommendations ============ */
+
+type Insight = { title: string; body: string; uplift?: string; icon: "seo" | "web" | "ads" | "reviews" | "social" };
+
+function computeInsights(p: RadarPlace): Insight[] {
+  const out: Insight[] = [];
+  if (!p.website) {
+    out.push({
+      icon: "web",
+      title: "Modern web sitesi eksik",
+      body: "Google İşletme kaydı var ama web sitesi yok. Tek sayfa dönüşüm odaklı bir site kapanış oranını yükseltebilir.",
+      uplift: "+%35 dönüşüm",
+    });
+    out.push({
+      icon: "seo",
+      title: "Yerel SEO fırsatı",
+      body: "Web sitesi olmadan Google aramada rakiplerin altında kalıyor. Yerel SEO + Google İşletme optimizasyonu ilk 3'e taşıyabilir.",
+      uplift: "+%50 trafik",
+    });
+  } else {
+    out.push({
+      icon: "seo",
+      title: "SEO iyileştirme",
+      body: "Site mevcut; teknik SEO auditi (site hızı, mobil, schema) sıralamayı yükseltebilir.",
+      uplift: "+%18 organik",
+    });
+  }
+  if (!p.userRatingCount || p.userRatingCount < 30) {
+    out.push({
+      icon: "reviews",
+      title: "Yorum sayısı düşük",
+      body: "Yeni müşterilerin güvenini kazanmak için yorum toplama otomasyonu (SMS/QR) kurulmalı.",
+      uplift: "+2.0★ sosyal kanıt",
+    });
+  } else if (p.rating !== undefined && p.rating < 4.2) {
+    out.push({
+      icon: "reviews",
+      title: "Yorum yönetimi",
+      body: `Ortalama ${p.rating.toFixed(1)}★ — olumsuz yorumlara profesyonel yanıt ve müşteri deneyimi iyileştirmesi öneriliyor.`,
+      uplift: "+0.4★ hedef",
+    });
+  }
+  out.push({
+    icon: "ads",
+    title: "Google & Meta reklam",
+    body: "Coğrafi hedefli 5 km yerel reklam kampanyası; günlük ₺100 bütçe ile test edilebilir.",
+    uplift: "3-4x ROAS hedef",
+  });
+  out.push({
+    icon: "social",
+    title: "Instagram içerik takvimi",
+    body: "Haftada 3 gönderi + günlük hikaye ile organik erişim ve doğrudan mesaj artırılabilir.",
+    uplift: "+%40 etkileşim",
+  });
+  return out;
+}
+
+const insightIconMap = {
+  seo: TrendingUp,
+  web: Globe,
+  ads: Megaphone,
+  reviews: MessageSquare,
+  social: Sparkles,
+};
+
+function BusinessDetailModal({
+  place: p,
+  onClose,
+  lang,
+}: {
+  place: RadarPlace;
+  onClose: () => void;
+  lang: "tr" | "en";
+}) {
+  const { tier } = useTier();
+  const insights = computeInsights(p);
+  const hasSite = !!p.website;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
+      onClick={onClose}
+    >
+      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
+      <div
+        className="relative w-full max-w-3xl max-h-[90vh] overflow-auto rounded-2xl glass-strong border border-border shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 p-5 border-b border-border bg-[var(--color-card)]/95 backdrop-blur">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-lg sm:text-xl font-bold truncate">{p.name}</h2>
+              <NeedBadge score={p.adNeed} />
+            </div>
+            <p className="text-xs text-muted-foreground mt-1 capitalize">
+              {p.primaryType?.replace(/_/g, " ") ?? ""}
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="shrink-0 p-2 rounded-lg hover:bg-white/10"
+            aria-label="Close"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="p-5 space-y-5">
+          {/* Basic info */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {p.address && (
+              <InfoRow icon={<MapPin className="h-4 w-4" />} label={lang === "tr" ? "Adres" : "Address"}>
+                {p.address}
+              </InfoRow>
+            )}
+            {p.phone && (
+              <InfoRow icon={<Phone className="h-4 w-4" />} label={lang === "tr" ? "Telefon" : "Phone"}>
+                <a href={`tel:${p.phone}`} className="text-primary hover:underline">{p.phone}</a>
+              </InfoRow>
+            )}
+            <InfoRow icon={<Globe className="h-4 w-4" />} label={lang === "tr" ? "Web Sitesi" : "Website"}>
+              {hasSite ? (
+                <a href={p.website} target="_blank" rel="noreferrer" className="text-primary hover:underline inline-flex items-center gap-1 truncate">
+                  {p.website!.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              ) : (
+                <span className="text-amber-500 font-medium">
+                  {lang === "tr" ? "Web sitesi yok — büyük fırsat" : "No website — big opportunity"}
+                </span>
+              )}
+            </InfoRow>
+            <InfoRow icon={<Star className="h-4 w-4" />} label={lang === "tr" ? "Puan / Yorum" : "Rating / Reviews"}>
+              {p.rating !== undefined ? `${p.rating.toFixed(1)}★ (${p.userRatingCount ?? 0})` : "—"}
+            </InfoRow>
+          </div>
+
+          {/* Score breakdown */}
+          <div className="rounded-xl bg-white/[0.03] border border-border p-4">
+            <p className="text-xs uppercase font-semibold tracking-wider text-muted-foreground mb-3">
+              {lang === "tr" ? "Skor Dağılımı" : "Score Breakdown"}
+            </p>
+            <ScoreBar label={lang === "tr" ? "Web varlığı" : "Web presence"} value={hasSite ? 70 : 15} />
+            <ScoreBar label={lang === "tr" ? "SEO potansiyeli" : "SEO potential"} value={hasSite ? 60 : 90} />
+            <ScoreBar label={lang === "tr" ? "Yorum sağlığı" : "Reviews health"} value={Math.min(95, Math.round(((p.rating ?? 3.5) / 5) * 80 + Math.min((p.userRatingCount ?? 0) / 5, 20)))} />
+            <ScoreBar label={lang === "tr" ? "Reklam ihtiyacı" : "Ad need"} value={p.adNeed} accent />
+          </div>
+
+          {/* AI recommendations — tier gated */}
+          <div className="rounded-xl border border-border overflow-hidden">
+            <div className="flex items-center justify-between p-3 bg-white/[0.03] border-b border-border">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-primary" />
+                <p className="text-sm font-semibold">
+                  {lang === "tr" ? "Yapay Zekâ Önerileri" : "AI Recommendations"}
+                </p>
+              </div>
+              <TierBadge tier={tier} size="sm" />
+            </div>
+
+            {tier === "free" && (
+              <div className="p-6 text-center">
+                <Lock className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+                <p className="text-sm font-semibold mb-1">
+                  {lang === "tr" ? "AI önerileri Pro planında" : "AI insights on Pro plan"}
+                </p>
+                <p className="text-xs text-muted-foreground mb-3">
+                  {lang === "tr"
+                    ? "Ücretsiz planda AI önerileri gösterilmez. Pro ve Pro Plus üyelikte açılır."
+                    : "Free plan doesn't include AI insights. Upgrade to Pro or Pro Plus."}
+                </p>
+                <Link
+                  to="/profile"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-primary to-chart-3 text-primary-foreground"
+                >
+                  <Crown className="h-3.5 w-3.5" />
+                  {lang === "tr" ? "Planı Yükselt" : "Upgrade Plan"}
+                </Link>
+              </div>
+            )}
+
+            {tier === "pro" && (
+              <div className="p-4 space-y-2">
+                <p className="text-[11px] text-muted-foreground mb-2">
+                  {lang === "tr"
+                    ? "Pro planda kısa/yuvarlak öneriler görüyorsunuz. Detaylı analiz için Pro Plus."
+                    : "Pro shows short summaries. Upgrade to Pro Plus for full analysis."}
+                </p>
+                {insights.slice(0, 3).map((ins, i) => {
+                  const Icon = insightIconMap[ins.icon];
+                  return (
+                    <div key={i} className="flex items-start gap-2 p-2 rounded-lg bg-white/[0.03]">
+                      <Icon className="h-4 w-4 mt-0.5 text-primary shrink-0" />
+                      <p className="text-xs">{ins.title}</p>
+                    </div>
+                  );
+                })}
+                <Link
+                  to="/profile"
+                  className="mt-2 block text-center text-[11px] text-primary hover:underline"
+                >
+                  {lang === "tr" ? "Tam öneriler için Pro Plus'a geç →" : "Upgrade to Pro Plus for full insights →"}
+                </Link>
+              </div>
+            )}
+
+            {tier === "proPlus" && (
+              <div className="p-4 space-y-3">
+                {insights.map((ins, i) => {
+                  const Icon = insightIconMap[ins.icon];
+                  return (
+                    <div key={i} className="p-3 rounded-lg border border-border bg-white/[0.03]">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-start gap-2 min-w-0">
+                          <Icon className="h-4 w-4 mt-0.5 text-primary shrink-0" />
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold">{ins.title}</p>
+                            <p className="text-xs text-muted-foreground mt-1">{ins.body}</p>
+                          </div>
+                        </div>
+                        {ins.uplift && (
+                          <span className="shrink-0 text-[10px] font-bold px-2 py-1 rounded-md bg-[color:var(--success)]/15 text-[color:var(--success)] border border-[color:var(--success)]/30">
+                            {ins.uplift}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Reason */}
+          <div className="text-xs text-muted-foreground p-3 rounded-lg bg-white/[0.02] border border-border">
+            <span className="text-foreground font-semibold">
+              {lang === "tr" ? "Radar notu: " : "Radar note: "}
+            </span>
+            {p.reason}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function InfoRow({
+  icon,
+  label,
+  children,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="p-3 rounded-lg bg-white/[0.03] border border-border">
+      <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
+        <span className="text-primary">{icon}</span>
+        {label}
+      </div>
+      <div className="mt-1 text-sm truncate">{children}</div>
+    </div>
+  );
+}
+
+function ScoreBar({ label, value, accent }: { label: string; value: number; accent?: boolean }) {
+  const c = accent ? colorFor(value) : "var(--color-primary)";
+  return (
+    <div className="mb-2 last:mb-0">
+      <div className="flex items-center justify-between text-[11px] mb-1">
+        <span className="text-muted-foreground">{label}</span>
+        <span className="font-semibold tabular-nums">{value}%</span>
+      </div>
+      <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+        <div
+          className="h-full rounded-full transition-all"
+          style={{ width: `${value}%`, background: c }}
+        />
+      </div>
+    </div>
+  );
+}
+
