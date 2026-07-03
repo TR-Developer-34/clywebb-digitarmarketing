@@ -172,6 +172,8 @@ function ProfilePage() {
             </div>
           </Section>
 
+          <TierAndThemeSection />
+
           <Section icon={<SettingsIcon className="h-4 w-4" />} title={t("profile.app")}>
             <div className="space-y-2">
               <Toggle storageKey="app.darkMode" label={t("profile.app.darkMode")} defaultOn />
