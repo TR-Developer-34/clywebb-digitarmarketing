@@ -168,7 +168,7 @@ function RadarPage() {
     if (!g || !map || !coords) return;
 
     map.panTo(coords);
-    map.setZoom(11);
+    map.setZoom(14);
 
     // User marker
     if (userMarkerRef.current) userMarkerRef.current.setMap(null);
@@ -187,12 +187,12 @@ function RadarPage() {
       zIndex: 9999,
     });
 
-    // 50km circle
+    // 5km circle
     if (circleRef.current) circleRef.current.setMap(null);
     circleRef.current = new g.maps.Circle({
       map,
       center: coords,
-      radius: 50000,
+      radius: 5000,
       strokeColor: "#3b82f6",
       strokeOpacity: 0.6,
       strokeWeight: 1.5,
