@@ -97,7 +97,8 @@ function ProfilePage() {
             </div>
             <h2 className="mt-4 text-xl font-bold">{name || user?.email}</h2>
             <p className="text-sm text-muted-foreground">{company || (lang === "tr" ? "Şirket yok" : "No company")}</p>
-            <div className="mt-3 flex flex-wrap gap-1.5">
+            <div className="mt-3 flex flex-wrap gap-1.5 items-center">
+              <TierBadgeInProfile />
               {isModerator && <Badge variant="primary"><ShieldCheck className="h-3 w-3 inline mr-0.5" /> {lang === "tr" ? "Moderatör" : "Moderator"}</Badge>}
               {roles.includes("admin") && <Badge variant="success">Admin</Badge>}
               <Badge variant="success">KVKK ✓</Badge>
