@@ -61,11 +61,30 @@ function RadarPage() {
   const infoRef = useRef<google.maps.InfoWindow | null>(null);
 
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
-  const [places, setPlaces] = useState<RadarPlace[]>([]);
+  const [places, setPlaces] = useState<Array<RadarPlace & { _ts: number }>>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const raw = localStorage.getItem("cly.radar.cache.v1");
+      if (!raw) return [];
+      const arr = JSON.parse(raw) as Array<RadarPlace & { _ts: number }>;
+      const cutoff = Date.now() - 4 * 60 * 60 * 1000; // 4h TTL
+      return arr.filter((p) => p._ts >= cutoff);
+    } catch {
+      return [];
+    }
+  });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<RadarPlace | null>(null);
   const fetchNearby = useServerFn(searchNearbyBusinesses);
+
+  // Persist cache
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      localStorage.setItem("cly.radar.cache.v1", JSON.stringify(places));
+    } catch {}
+  }, [places]);
 
   // Init map
   useEffect(() => {
