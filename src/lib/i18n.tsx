@@ -25,7 +25,7 @@ const tr: Dict = {
   "auth.guest": "Misafir",
 
   "radar.title": "Radar",
-  "radar.subtitle": "50 km yarıçapındaki işletmeleri tarayın ve reklam ihtiyacını görün",
+  "radar.subtitle": "5 km yarıçapındaki işletmeleri tarayın ve reklam ihtiyacını görün",
   "radar.scan": "Çevremi tara",
   "radar.found": "Bulunan",
   "radar.avgNeed": "Ort. ihtiyaç",
