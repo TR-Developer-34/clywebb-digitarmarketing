@@ -353,23 +353,20 @@ function RadarPage() {
                       </div>
                       <NeedBadge score={p.adNeed} />
                     </div>
-                    {selected?.id === p.id && (
-                      <div className="mt-2 pt-2 border-t border-border text-[11px] text-muted-foreground">
-                        {p.address && <p className="truncate">{p.address}</p>}
-                        <p className="mt-1">
-                          <span className="text-foreground font-medium">
-                            {lang === "tr" ? "Neden:" : "Reason:"}
-                          </span>{" "}
-                          {p.reason}
-                        </p>
-                      </div>
-                    )}
                   </li>
                 ))}
             </ul>
           </div>
         </div>
       </div>
+
+      {selected && (
+        <BusinessDetailModal
+          place={selected}
+          onClose={() => setSelected(null)}
+          lang={lang}
+        />
+      )}
     </DashboardLayout>
   );
 }
