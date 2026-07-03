@@ -140,11 +140,13 @@ function RadarPage() {
     (async () => {
       try {
         setLoading(true);
-        const res = await fetchNearby({ data: { ...coords, radius: 50000 } });
+        const res = await fetchNearby({ data: { ...coords, radius: 5000 } });
         if (!cancelled) {
+          const now = Date.now();
+          const cutoff = now - 4 * 60 * 60 * 1000;
           setPlaces((prev) => {
-            const map = new Map(prev.map((p) => [p.id, p]));
-            for (const p of res.places) map.set(p.id, p);
+            const map = new Map(prev.filter((p) => p._ts >= cutoff).map((p) => [p.id, p]));
+            for (const p of res.places) map.set(p.id, { ...p, _ts: now });
             return Array.from(map.values());
           });
         }
