@@ -287,7 +287,7 @@ const en: Dict = {
   "auth.guest": "Guest",
 
   "radar.title": "Radar",
-  "radar.subtitle": "Scan businesses within a 50 km radius and see ad-need scores",
+  "radar.subtitle": "Scan businesses within a 5 km radius and see ad-need scores",
   "radar.scan": "Scan near me",
   "radar.found": "Found",
   "radar.avgNeed": "Avg need",
