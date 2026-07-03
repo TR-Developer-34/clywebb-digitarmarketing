@@ -1,12 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Badge } from "@/components/ui-bits";
+import { TierBadge } from "@/components/tier-badge";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
+import { useTier, defaultThemeForTier, type Tier, type Theme } from "@/lib/tier";
 import { useEffect, useState } from "react";
 import {
   Building2, Mail, Phone, Globe, MapPin, Shield, Bell, CreditCard,
-  Save, Sparkles, Settings as SettingsIcon, ShieldCheck, LogIn, LogOut, Users,
+  Save, Sparkles, Settings as SettingsIcon, ShieldCheck, LogIn, LogOut, Users, Palette, Check,
 } from "lucide-react";
 
 export const Route = createFileRoute("/profile")({
