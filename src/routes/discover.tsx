@@ -84,6 +84,7 @@ function DiscoverPage() {
         zoom: 6,
         disableDefaultUI: true,
         zoomControl: true,
+        gestureHandling: "greedy",
         styles: darkMapStyles,
       });
       // click anywhere to explore

@@ -15,7 +15,7 @@ export const Route = createFileRoute("/radar")({
       {
         name: "description",
         content:
-          "50 km yarıçapındaki işletmeleri Google Maps ile gerçek zamanlı tarar; her birinin reklam ihtiyacını yüzdelik olarak gösterir.",
+          "5 km yarıçapındaki işletmeleri Google Maps ile gerçek zamanlı tarar; her birinin reklam ihtiyacını yüzdelik olarak gösterir.",
       },
     ],
   }),
@@ -61,11 +61,30 @@ function RadarPage() {
   const infoRef = useRef<google.maps.InfoWindow | null>(null);
 
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
-  const [places, setPlaces] = useState<RadarPlace[]>([]);
+  const [places, setPlaces] = useState<Array<RadarPlace & { _ts: number }>>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const raw = localStorage.getItem("cly.radar.cache.v1");
+      if (!raw) return [];
+      const arr = JSON.parse(raw) as Array<RadarPlace & { _ts: number }>;
+      const cutoff = Date.now() - 4 * 60 * 60 * 1000; // 4h TTL
+      return arr.filter((p) => p._ts >= cutoff);
+    } catch {
+      return [];
+    }
+  });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<RadarPlace | null>(null);
   const fetchNearby = useServerFn(searchNearbyBusinesses);
+
+  // Persist cache
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      localStorage.setItem("cly.radar.cache.v1", JSON.stringify(places));
+    } catch {}
+  }, [places]);
 
   // Init map
   useEffect(() => {
@@ -75,9 +94,10 @@ function RadarPage() {
         if (cancelled || !mapRef.current) return;
         mapInstance.current = new g.maps.Map(mapRef.current, {
           center: { lat: 41.0082, lng: 28.9784 },
-          zoom: 11,
+          zoom: 13,
           disableDefaultUI: true,
           zoomControl: true,
+          gestureHandling: "greedy",
           styles: darkMapStyles,
         });
         infoRef.current = new g.maps.InfoWindow();
@@ -120,11 +140,13 @@ function RadarPage() {
     (async () => {
       try {
         setLoading(true);
-        const res = await fetchNearby({ data: { ...coords, radius: 50000 } });
+        const res = await fetchNearby({ data: { ...coords, radius: 5000 } });
         if (!cancelled) {
+          const now = Date.now();
+          const cutoff = now - 4 * 60 * 60 * 1000;
           setPlaces((prev) => {
-            const map = new Map(prev.map((p) => [p.id, p]));
-            for (const p of res.places) map.set(p.id, p);
+            const map = new Map(prev.filter((p) => p._ts >= cutoff).map((p) => [p.id, p]));
+            for (const p of res.places) map.set(p.id, { ...p, _ts: now });
             return Array.from(map.values());
           });
         }
@@ -146,7 +168,7 @@ function RadarPage() {
     if (!g || !map || !coords) return;
 
     map.panTo(coords);
-    map.setZoom(11);
+    map.setZoom(14);
 
     // User marker
     if (userMarkerRef.current) userMarkerRef.current.setMap(null);
@@ -165,12 +187,12 @@ function RadarPage() {
       zIndex: 9999,
     });
 
-    // 50km circle
+    // 5km circle
     if (circleRef.current) circleRef.current.setMap(null);
     circleRef.current = new g.maps.Circle({
       map,
       center: coords,
-      radius: 50000,
+      radius: 5000,
       strokeColor: "#3b82f6",
       strokeOpacity: 0.6,
       strokeWeight: 1.5,
