@@ -56,6 +56,8 @@ function colorFor(score: number): string {
 
 function RadarPage() {
   const { t, lang } = useI18n();
+  const { tier } = useTier();
+  const radiusM = TIER_QUOTAS[tier].radarRadiusM;
   const mapRef = useRef<HTMLDivElement | null>(null);
   const mapInstance = useRef<google.maps.Map | null>(null);
   const markersRef = useRef<google.maps.Marker[]>([]);
