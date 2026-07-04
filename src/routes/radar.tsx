@@ -546,7 +546,8 @@ function BusinessDetailModal({
 
         {/* Body */}
         <div className="p-5 space-y-5">
-          {/* Basic info */}
+          {/* Basic info — Free planda gizli */}
+          {!isFree && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {p.address && (
               <InfoRow icon={<MapPin className="h-4 w-4" />} label={lang === "tr" ? "Adres" : "Address"}>
@@ -574,6 +575,7 @@ function BusinessDetailModal({
               {p.rating !== undefined ? `${p.rating.toFixed(1)}★ (${p.userRatingCount ?? 0})` : "—"}
             </InfoRow>
           </div>
+          )}
 
           {/* Score breakdown */}
           <div className="rounded-xl bg-white/[0.03] border border-border p-4">
