@@ -145,7 +145,7 @@ function RadarPage() {
     (async () => {
       try {
         setLoading(true);
-        const res = await fetchNearby({ data: { ...coords, radius: 5000 } });
+        const res = await fetchNearby({ data: { ...coords, radius: radiusM } });
         if (!cancelled) {
           const now = Date.now();
           const cutoff = now - 4 * 60 * 60 * 1000;
