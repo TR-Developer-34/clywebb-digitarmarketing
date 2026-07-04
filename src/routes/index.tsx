@@ -52,6 +52,7 @@ function AiCostsSection() {
           <p className="text-xs text-muted-foreground mt-1">
             {data?.assumptions ?? t("costs.assumptionsDefault")}
           </p>
+          <p className="text-[11px] text-primary/80 mt-0.5">{t("costs.updated")}</p>
         </div>
         <button
           type="button"
