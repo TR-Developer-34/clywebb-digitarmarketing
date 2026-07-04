@@ -182,19 +182,21 @@ function SidebarInner({
 }) {
   const { t, lang, setLang } = useI18n();
   const { isModerator } = useAuth();
+  const { tier } = useTier();
+  const showProTag = tier === "free";
 
   const nav = [
     { to: "/", label: t("nav.overview"), icon: LayoutDashboard, exact: true },
     { to: "/search", label: t("nav.search"), icon: Search },
     { to: "/radar", label: t("nav.radar"), icon: Radar },
-    { to: "/discover", label: t("nav.discover"), icon: Compass },
+    { to: "/discover", label: t("nav.discover"), icon: Compass, badge: showProTag ? "Pro" : undefined },
     { to: "/analytics", label: t("nav.analytics"), icon: BarChart3 },
     { to: "/profile", label: t("nav.profile"), icon: UserCircle2 },
     { to: "/kvkk", label: t("kvkk.nav"), icon: ShieldCheck },
     ...(isModerator
       ? [{ to: "/logs", label: t("nav.logs"), icon: ClipboardList }]
       : []),
-  ];
+  ] as Array<{ to: string; label: string; icon: any; exact?: boolean; badge?: string }>;
 
   return (
     <>
