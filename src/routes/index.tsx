@@ -33,7 +33,9 @@ function AiCostsSection() {
   const { data, isLoading, isFetching, refetch } = useQuery({
     queryKey: ["realistic-costs"],
     queryFn: () => fetchCosts(),
-    staleTime: 60 * 60 * 1000,
+    staleTime: 6 * 60 * 60 * 1000, // 6 saatte bir yenile
+    refetchInterval: 6 * 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 
   return (
@@ -50,6 +52,7 @@ function AiCostsSection() {
           <p className="text-xs text-muted-foreground mt-1">
             {data?.assumptions ?? t("costs.assumptionsDefault")}
           </p>
+          <p className="text-[11px] text-primary/80 mt-0.5">{t("costs.updated")}</p>
         </div>
         <button
           type="button"
@@ -343,8 +346,9 @@ function Overview() {
                 price: 0,
                 tagline: t("pricing.freeTag"),
                 features: [
-                  t("pricing.f.scans50"),
-                  t("pricing.f.radar5"),
+                  t("pricing.f.scans10"),
+                  t("pricing.f.radar1"),
+                  t("pricing.f.discoverNo"),
                   t("pricing.f.emailSupport"),
                 ],
               },
@@ -355,9 +359,10 @@ function Overview() {
                 highlight: true,
                 tagline: t("pricing.proTag"),
                 features: [
-                  t("pricing.f.scans1500"),
+                  t("pricing.f.scans200"),
                   t("pricing.f.radar5"),
-                  t("pricing.f.aiInsights"),
+                  t("pricing.f.discover8"),
+                  t("pricing.f.aiPartial"),
                   t("pricing.f.export"),
                   t("pricing.f.prioritySupport"),
                 ],
@@ -368,9 +373,10 @@ function Overview() {
                 price: 1500,
                 tagline: t("pricing.proPlusTag"),
                 features: [
-                  t("pricing.f.scansUnlimited"),
-                  t("pricing.f.radar5"),
-                  t("pricing.f.aiInsights"),
+                  t("pricing.f.scans400"),
+                  t("pricing.f.radar8"),
+                  t("pricing.f.discover12"),
+                  t("pricing.f.aiFull"),
                   t("pricing.f.crmSync"),
                   t("pricing.f.api"),
                   t("pricing.f.dedicated"),

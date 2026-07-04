@@ -7,7 +7,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { searchNearbyBusinesses, type RadarPlace } from "@/lib/radar.functions";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { Radar, MapPin, Loader2, Globe, Phone, Star, Search, Megaphone, Sparkles, TrendingUp, MessageSquare, ExternalLink, X, Lock, Crown } from "lucide-react";
-import { useTier } from "@/lib/tier";
+import { useTier, TIER_QUOTAS } from "@/lib/tier";
 import { TierBadge } from "@/components/tier-badge";
 import { Link } from "@tanstack/react-router";
 
@@ -56,6 +56,8 @@ function colorFor(score: number): string {
 
 function RadarPage() {
   const { t, lang } = useI18n();
+  const { tier } = useTier();
+  const radiusM = TIER_QUOTAS[tier].radarRadiusM;
   const mapRef = useRef<HTMLDivElement | null>(null);
   const mapInstance = useRef<google.maps.Map | null>(null);
   const markersRef = useRef<google.maps.Marker[]>([]);
@@ -143,7 +145,7 @@ function RadarPage() {
     (async () => {
       try {
         setLoading(true);
-        const res = await fetchNearby({ data: { ...coords, radius: 5000 } });
+        const res = await fetchNearby({ data: { ...coords, radius: radiusM } });
         if (!cancelled) {
           const now = Date.now();
           const cutoff = now - 4 * 60 * 60 * 1000;
@@ -162,7 +164,7 @@ function RadarPage() {
     return () => {
       cancelled = true;
     };
-  }, [coords, fetchNearby]);
+  }, [coords, fetchNearby, radiusM]);
 
   // Update map markers
   useEffect(() => {
@@ -171,7 +173,9 @@ function RadarPage() {
     if (!g || !map || !coords) return;
 
     map.panTo(coords);
-    map.setZoom(14);
+    // radius'a göre yakınlık seviyesi
+    const zoomForRadius = radiusM <= 1500 ? 15 : radiusM <= 5000 ? 14 : 13;
+    map.setZoom(zoomForRadius);
 
     // User marker
     if (userMarkerRef.current) userMarkerRef.current.setMap(null);
@@ -190,12 +194,12 @@ function RadarPage() {
       zIndex: 9999,
     });
 
-    // 5km circle
+    // Radar circle — tier-based radius
     if (circleRef.current) circleRef.current.setMap(null);
     circleRef.current = new g.maps.Circle({
       map,
       center: coords,
-      radius: 5000,
+      radius: radiusM,
       strokeColor: "#3b82f6",
       strokeOpacity: 0.6,
       strokeWeight: 1.5,
@@ -234,7 +238,7 @@ function RadarPage() {
       });
       return marker;
     });
-  }, [places, coords, lang]);
+  }, [places, coords, lang, radiusM]);
 
   const avg =
     places.length > 0
@@ -245,7 +249,7 @@ function RadarPage() {
   return (
     <DashboardLayout
       title={t("radar.title")}
-      subtitle={t("radar.subtitle")}
+      subtitle={`${(radiusM / 1000).toFixed(0)} km ${lang === "tr" ? "yarıçapındaki işletmeleri tarayın ve reklam ihtiyacını görün" : "radius scan of nearby businesses and their ad-need score"}`}
       actions={
         <button
           onClick={locateAndScan}
@@ -363,7 +367,10 @@ function RadarPage() {
       {selected && (
         <BusinessDetailModal
           place={selected}
-          onClose={() => setSelected(null)}
+          onClose={() => {
+            setSelected(null);
+            infoRef.current?.close();
+          }}
           lang={lang}
         />
       )}
@@ -505,6 +512,7 @@ function BusinessDetailModal({
   const { tier } = useTier();
   const insights = computeInsights(p);
   const hasSite = !!p.website;
+  const isFree = tier === "free";
 
   return (
     <div
@@ -538,7 +546,8 @@ function BusinessDetailModal({
 
         {/* Body */}
         <div className="p-5 space-y-5">
-          {/* Basic info */}
+          {/* Basic info — Free planda gizli */}
+          {!isFree && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {p.address && (
               <InfoRow icon={<MapPin className="h-4 w-4" />} label={lang === "tr" ? "Adres" : "Address"}>
@@ -566,6 +575,7 @@ function BusinessDetailModal({
               {p.rating !== undefined ? `${p.rating.toFixed(1)}★ (${p.userRatingCount ?? 0})` : "—"}
             </InfoRow>
           </div>
+          )}
 
           {/* Score breakdown */}
           <div className="rounded-xl bg-white/[0.03] border border-border p-4">
@@ -663,13 +673,15 @@ function BusinessDetailModal({
             )}
           </div>
 
-          {/* Reason */}
-          <div className="text-xs text-muted-foreground p-3 rounded-lg bg-white/[0.02] border border-border">
-            <span className="text-foreground font-semibold">
-              {lang === "tr" ? "Radar notu: " : "Radar note: "}
-            </span>
-            {p.reason}
-          </div>
+          {/* Reason — Free planda gizli */}
+          {!isFree && (
+            <div className="text-xs text-muted-foreground p-3 rounded-lg bg-white/[0.02] border border-border">
+              <span className="text-foreground font-semibold">
+                {lang === "tr" ? "Radar notu: " : "Radar note: "}
+              </span>
+              {p.reason}
+            </div>
+          )}
         </div>
       </div>
     </div>

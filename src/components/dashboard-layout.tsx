@@ -182,19 +182,21 @@ function SidebarInner({
 }) {
   const { t, lang, setLang } = useI18n();
   const { isModerator } = useAuth();
+  const { tier } = useTier();
+  const showProTag = tier === "free";
 
   const nav = [
     { to: "/", label: t("nav.overview"), icon: LayoutDashboard, exact: true },
     { to: "/search", label: t("nav.search"), icon: Search },
     { to: "/radar", label: t("nav.radar"), icon: Radar },
-    { to: "/discover", label: t("nav.discover"), icon: Compass },
+    { to: "/discover", label: t("nav.discover"), icon: Compass, badge: showProTag ? "Pro" : undefined },
     { to: "/analytics", label: t("nav.analytics"), icon: BarChart3 },
     { to: "/profile", label: t("nav.profile"), icon: UserCircle2 },
     { to: "/kvkk", label: t("kvkk.nav"), icon: ShieldCheck },
     ...(isModerator
       ? [{ to: "/logs", label: t("nav.logs"), icon: ClipboardList }]
       : []),
-  ];
+  ] as Array<{ to: string; label: string; icon: any; exact?: boolean; badge?: string }>;
 
   return (
     <>
@@ -231,6 +233,11 @@ function SidebarInner({
             >
               <item.icon className={cn("h-5 w-5", active && "text-primary")} />
               <span>{item.label}</span>
+              {item.badge && (
+                <span className="ml-1 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-primary/20 text-primary border border-primary/30">
+                  {item.badge}
+                </span>
+              )}
               {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary glow-primary" />}
             </Link>
           );

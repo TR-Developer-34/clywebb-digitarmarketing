@@ -147,28 +147,11 @@ function ProfilePage() {
             </div>
           </Section>
 
-          <Section icon={<Globe className="h-4 w-4" />} title={t("profile.agency")}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <Field label={t("profile.company")} value={company} onChange={setCompany} />
-              <Field label={t("profile.website")} value={website} onChange={setWebsite} />
-              <div className="md:col-span-2">
-                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("profile.bio")}</label>
-                <textarea
-                  value={bio}
-                  onChange={(e) => setBio(e.target.value)}
-                  rows={3}
-                  className="mt-1.5 w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-border focus:border-primary/50 focus:outline-none text-sm resize-none"
-                />
-              </div>
-            </div>
-          </Section>
-
           <Section icon={<Bell className="h-4 w-4" />} title={t("profile.notifications")}>
             <div className="space-y-2">
               <Toggle storageKey="notif.opps" label={t("profile.notif.opps")} defaultOn />
               <Toggle storageKey="notif.weekly" label={t("profile.notif.weekly")} defaultOn />
               <Toggle storageKey="notif.radar" label={t("profile.notif.radar")} defaultOn />
-              <Toggle storageKey="notif.product" label={t("profile.notif.product")} />
             </div>
           </Section>
 
@@ -198,22 +181,21 @@ function ProfilePage() {
             </div>
           </Section>
 
-          <Section icon={<CreditCard className="h-4 w-4" />} title={t("profile.billing")}>
-            <div className="flex items-center justify-between p-4 rounded-xl bg-white/[0.03] border border-border">
-              <div>
-                <p className="text-sm font-semibold">ClyApp Pro</p>
-                <p className="text-xs text-muted-foreground">€49/{lang === "tr" ? "ay" : "mo"} · {t("profile.nextBill")} 15.06.2026</p>
-              </div>
-              <button className="text-xs font-semibold text-primary hover:opacity-80">{t("profile.manage")}</button>
-            </div>
-          </Section>
+          <BillingSection />
 
           <Section icon={<Shield className="h-4 w-4" />} title={t("profile.security")}>
             <div className="space-y-2">
               <button className="w-full text-left px-4 py-3 rounded-xl bg-white/[0.03] border border-border hover:border-primary/30 text-sm">{t("profile.changePass")}</button>
-              <button className="w-full text-left px-4 py-3 rounded-xl bg-white/[0.03] border border-border hover:border-primary/30 text-sm">{t("profile.enable2fa")}</button>
+              <button className="w-full flex items-center justify-between gap-2 text-left px-4 py-3 rounded-xl bg-white/[0.03] border border-border hover:border-primary/30 text-sm">
+                <span>{t("profile.enable2fa")}</span>
+                <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/40">
+                  {t("beta.label")}
+                </span>
+              </button>
             </div>
           </Section>
+
+          <BetaRoleSection />
         </div>
       </div>
     </DashboardLayout>
@@ -390,6 +372,56 @@ function TierAndThemeSection() {
         </button>
       </div>
     </section>
+  );
+}
+
+function BillingSection() {
+  const { t, lang } = useI18n();
+  const { tier } = useTier();
+  const plan = tier === "free"
+    ? { name: "ClyApp Free", price: "₺0" }
+    : tier === "pro"
+      ? { name: "ClyApp Pro", price: "₺500" }
+      : { name: "ClyApp Pro Plus", price: "₺1.500" };
+  return (
+    <Section icon={<CreditCard className="h-4 w-4" />} title={t("profile.billing")}>
+      <div className="flex items-center justify-between p-4 rounded-xl bg-white/[0.03] border border-border">
+        <div>
+          <p className="text-sm font-semibold">{plan.name}</p>
+          <p className="text-xs text-muted-foreground">
+            {plan.price}/{lang === "tr" ? "ay" : "mo"}
+            {tier !== "free" && ` · ${t("profile.nextBill")} 15.06.2026`}
+          </p>
+        </div>
+        <button className="text-xs font-semibold text-primary hover:opacity-80">{t("profile.manage")}</button>
+      </div>
+    </Section>
+  );
+}
+
+function BetaRoleSection() {
+  const { t } = useI18n();
+  const { isBeta, setBeta } = useTier();
+  return (
+    <Section icon={<Sparkles className="h-4 w-4" />} title={t("beta.role.title")}>
+      <div className="flex items-center justify-between gap-3 p-4 rounded-xl bg-white/[0.03] border border-border">
+        <div className="min-w-0">
+          <p className="text-sm">
+            {t("beta.role.body")}
+          </p>
+        </div>
+        <button
+          onClick={() => setBeta(!isBeta)}
+          className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
+            isBeta
+              ? "bg-amber-500/20 text-amber-400 border-amber-500/40"
+              : "border-border hover:border-primary/40"
+          }`}
+        >
+          {isBeta ? `✓ ${t("beta.label")}` : t("beta.enable")}
+        </button>
+      </div>
+    </Section>
   );
 }
 

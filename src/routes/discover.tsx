@@ -1,11 +1,12 @@
 /// <reference types="google.maps" />
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { useI18n } from "@/lib/i18n";
 import { useServerFn } from "@tanstack/react-start";
 import { searchNearbyBusinesses, type RadarPlace } from "@/lib/radar.functions";
 import { useEffect, useRef, useState, useCallback } from "react";
-import { Compass, Loader2, TrendingUp, MapPin, Building2, Sparkles } from "lucide-react";
+import { Compass, Loader2, TrendingUp, MapPin, Building2, Sparkles, Lock, Crown } from "lucide-react";
+import { useTier, TIER_QUOTAS, useDiscoverUsage } from "@/lib/tier";
 
 export const Route = createFileRoute("/discover")({
   head: () => ({
@@ -63,7 +64,48 @@ function loadGoogleMaps(): Promise<typeof google> {
 }
 
 function DiscoverPage() {
-  const { lang } = useI18n();
+  const { t, lang } = useI18n();
+  const { tier } = useTier();
+  const quota = TIER_QUOTAS[tier];
+  const usage = useDiscoverUsage();
+  const [usedCount, setUsedCount] = useState(0);
+
+  useEffect(() => {
+    setUsedCount(usage.read());
+  }, [usage]);
+
+  // Free plan tamamen bloklu
+  if (!quota.discoverAllowed) {
+    return (
+      <DashboardLayout title={lang === "tr" ? "Keşfet" : "Discover"}
+        subtitle={t("discover.freeBlockTitle")}>
+        <div className="max-w-xl mx-auto mt-8 rounded-2xl glass p-8 text-center">
+          <Lock className="h-10 w-10 mx-auto text-primary mb-3" />
+          <h2 className="text-lg font-bold">{t("discover.freeBlockTitle")}</h2>
+          <p className="mt-2 text-sm text-muted-foreground">{t("discover.freeBlockBody")}</p>
+          <Link to="/profile"
+            className="mt-5 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-primary to-chart-3 text-primary-foreground">
+            <Crown className="h-4 w-4" /> {t("profile.upgrade")}
+          </Link>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  const remaining = Math.max(0, quota.discoverMonthlyViews - usedCount);
+  return <DiscoverInner remaining={remaining} onConsume={(n) => setUsedCount(n)} usage={usage} usedCount={usedCount} totalQuota={quota.discoverMonthlyViews} />;
+}
+
+function DiscoverInner({
+  remaining, onConsume, usage, usedCount, totalQuota,
+}: {
+  remaining: number;
+  onConsume: (n: number) => void;
+  usage: ReturnType<typeof useDiscoverUsage>;
+  usedCount: number;
+  totalQuota: number;
+}) {
+  const { t, lang } = useI18n();
   const mapRef = useRef<HTMLDivElement | null>(null);
   const mapInstance = useRef<google.maps.Map | null>(null);
   const markersRef = useRef<google.maps.Marker[]>([]);
@@ -74,7 +116,6 @@ function DiscoverPage() {
   const [activeCity, setActiveCity] = useState("İstanbul");
   const fetchNearby = useServerFn(searchNearbyBusinesses);
 
-  // Init map
   useEffect(() => {
     let cancelled = false;
     loadGoogleMaps().then((g) => {
@@ -87,7 +128,6 @@ function DiscoverPage() {
         gestureHandling: "greedy",
         styles: darkMapStyles,
       });
-      // click anywhere to explore
       mapInstance.current.addListener("click", (e: google.maps.MapMouseEvent) => {
         if (!e.latLng) return;
         const c = { lat: e.latLng.lat(), lng: e.latLng.lng() };
@@ -99,8 +139,12 @@ function DiscoverPage() {
   }, []);
 
   const scanAt = useCallback(async (c: { lat: number; lng: number }) => {
+    if (remaining <= 0) {
+      setError(t("discover.limitBody"));
+      return;
+    }
     setError(null);
-    setPlaces([]); // CLEAR previous results
+    setPlaces([]);
     markersRef.current.forEach((m) => m.setMap(null));
     markersRef.current = [];
     setLoading(true);
@@ -108,8 +152,7 @@ function DiscoverPage() {
     const g = (window as any).google as typeof google | undefined;
     const map = mapInstance.current;
     if (g && map) {
-      map.panTo(c);
-      map.setZoom(12);
+      map.panTo(c); map.setZoom(12);
       if (centerMarkerRef.current) centerMarkerRef.current.setMap(null);
       centerMarkerRef.current = new g.maps.Marker({
         position: c, map,
@@ -119,21 +162,21 @@ function DiscoverPage() {
 
     try {
       const res = await fetchNearby({ data: { ...c, radius: 25000 } });
-      setPlaces(res.places);
+      // Limit shown places to remaining views (kullanıcının hakkı kadarı göster)
+      const shown = res.places.slice(0, remaining);
+      setPlaces(shown);
+      const next = usage.bump();
+      onConsume(next);
 
       if (g && map) {
-        markersRef.current = res.places.map((p) =>
+        markersRef.current = shown.map((p) =>
           new g.maps.Marker({
-            position: { lat: p.lat, lng: p.lng },
-            map,
-            title: p.name,
+            position: { lat: p.lat, lng: p.lng }, map, title: p.name,
             icon: {
               path: g.maps.SymbolPath.CIRCLE,
               scale: 7 + (p.adNeed / 100) * 5,
-              fillColor: colorFor(p.adNeed),
-              fillOpacity: 0.85,
-              strokeColor: "#0b1020",
-              strokeWeight: 2,
+              fillColor: colorFor(p.adNeed), fillOpacity: 0.85,
+              strokeColor: "#0b1020", strokeWeight: 2,
             },
           })
         );
@@ -143,7 +186,7 @@ function DiscoverPage() {
     } finally {
       setLoading(false);
     }
-  }, [fetchNearby]);
+  }, [fetchNearby, remaining, usage, onConsume, t]);
 
   const onCityClick = (city: typeof CITIES[number]) => {
     setActiveCity(city.name);
@@ -157,7 +200,16 @@ function DiscoverPage() {
         ? "Trend şehirler, sektörler ve harita üzerinde serbest işletme keşfi"
         : "Trending cities, sectors and free map exploration"}
     >
-      {/* Trending cities */}
+      {/* Kullanım bandı */}
+      <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-border bg-white/[0.03] px-4 py-2 text-xs">
+        <span className="text-muted-foreground">
+          {t("discover.usage")}: <span className="font-semibold text-foreground">{usedCount}/{totalQuota}</span>
+        </span>
+        <span className={remaining === 0 ? "text-destructive font-semibold" : "text-primary font-semibold"}>
+          {remaining} {t("discover.remaining")}
+        </span>
+      </div>
+
       <section className="mb-6">
         <SectionTitle icon={<TrendingUp className="h-4 w-4" />} title={lang === "tr" ? "Trend Şehirler" : "Trending Cities"} />
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -165,7 +217,8 @@ function DiscoverPage() {
             <button
               key={c.name}
               onClick={() => onCityClick(c)}
-              className={`rounded-2xl glass p-4 text-left hover:border-primary/40 transition border ${
+              disabled={remaining <= 0}
+              className={`rounded-2xl glass p-4 text-left hover:border-primary/40 transition border disabled:opacity-40 disabled:cursor-not-allowed ${
                 activeCity === c.name ? "border-primary/60 bg-primary/5" : "border-border"
               }`}
             >
@@ -182,7 +235,6 @@ function DiscoverPage() {
         </div>
       </section>
 
-      {/* Sectors */}
       <section className="mb-6">
         <SectionTitle icon={<Building2 className="h-4 w-4" />} title={lang === "tr" ? "Yükselen Sektörler" : "Rising Sectors"} />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -200,7 +252,6 @@ function DiscoverPage() {
         </div>
       </section>
 
-      {/* Free map exploration */}
       <section>
         <SectionTitle
           icon={<Compass className="h-4 w-4" />}
@@ -213,13 +264,20 @@ function DiscoverPage() {
             {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
           </div>
           <div className="rounded-2xl glass p-3 max-h-[500px] overflow-auto">
+            {remaining <= 0 && (
+              <div className="text-center py-8 px-2">
+                <Lock className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+                <p className="text-sm font-semibold">{t("discover.limitTitle")}</p>
+                <p className="text-xs text-muted-foreground mt-1">{t("discover.limitBody")}</p>
+              </div>
+            )}
             {loading && (
               <div className="text-center py-12 text-sm text-muted-foreground">
                 <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2" />
                 {lang === "tr" ? "Taranıyor…" : "Scanning…"}
               </div>
             )}
-            {!loading && places.length === 0 && (
+            {!loading && places.length === 0 && remaining > 0 && (
               <div className="text-center py-12 text-sm text-muted-foreground">
                 <Sparkles className="h-6 w-6 mx-auto mb-2 text-primary" />
                 {lang === "tr" ? "Keşfetmek için bir şehir veya harita noktası seçin." : "Pick a city or click the map to explore."}
