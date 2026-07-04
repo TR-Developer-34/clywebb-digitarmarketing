@@ -249,7 +249,7 @@ function RadarPage() {
   return (
     <DashboardLayout
       title={t("radar.title")}
-      subtitle={t("radar.subtitle")}
+      subtitle={`${(radiusM / 1000).toFixed(0)} km ${lang === "tr" ? "yarıçapındaki işletmeleri tarayın ve reklam ihtiyacını görün" : "radius scan of nearby businesses and their ad-need score"}`}
       actions={
         <button
           onClick={locateAndScan}
