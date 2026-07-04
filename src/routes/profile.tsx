@@ -181,22 +181,21 @@ function ProfilePage() {
             </div>
           </Section>
 
-          <Section icon={<CreditCard className="h-4 w-4" />} title={t("profile.billing")}>
-            <div className="flex items-center justify-between p-4 rounded-xl bg-white/[0.03] border border-border">
-              <div>
-                <p className="text-sm font-semibold">ClyApp Pro</p>
-                <p className="text-xs text-muted-foreground">€49/{lang === "tr" ? "ay" : "mo"} · {t("profile.nextBill")} 15.06.2026</p>
-              </div>
-              <button className="text-xs font-semibold text-primary hover:opacity-80">{t("profile.manage")}</button>
-            </div>
-          </Section>
+          <BillingSection />
 
           <Section icon={<Shield className="h-4 w-4" />} title={t("profile.security")}>
             <div className="space-y-2">
               <button className="w-full text-left px-4 py-3 rounded-xl bg-white/[0.03] border border-border hover:border-primary/30 text-sm">{t("profile.changePass")}</button>
-              <button className="w-full text-left px-4 py-3 rounded-xl bg-white/[0.03] border border-border hover:border-primary/30 text-sm">{t("profile.enable2fa")}</button>
+              <button className="w-full flex items-center justify-between gap-2 text-left px-4 py-3 rounded-xl bg-white/[0.03] border border-border hover:border-primary/30 text-sm">
+                <span>{t("profile.enable2fa")}</span>
+                <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/40">
+                  {t("beta.label")}
+                </span>
+              </button>
             </div>
           </Section>
+
+          <BetaRoleSection />
         </div>
       </div>
     </DashboardLayout>
