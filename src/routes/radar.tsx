@@ -164,7 +164,7 @@ function RadarPage() {
     return () => {
       cancelled = true;
     };
-  }, [coords, fetchNearby]);
+  }, [coords, fetchNearby, radiusM]);
 
   // Update map markers
   useEffect(() => {
