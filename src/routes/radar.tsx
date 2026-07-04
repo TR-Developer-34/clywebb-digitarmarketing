@@ -673,13 +673,15 @@ function BusinessDetailModal({
             )}
           </div>
 
-          {/* Reason */}
-          <div className="text-xs text-muted-foreground p-3 rounded-lg bg-white/[0.02] border border-border">
-            <span className="text-foreground font-semibold">
-              {lang === "tr" ? "Radar notu: " : "Radar note: "}
-            </span>
-            {p.reason}
-          </div>
+          {/* Reason — Free planda gizli */}
+          {!isFree && (
+            <div className="text-xs text-muted-foreground p-3 rounded-lg bg-white/[0.02] border border-border">
+              <span className="text-foreground font-semibold">
+                {lang === "tr" ? "Radar notu: " : "Radar note: "}
+              </span>
+              {p.reason}
+            </div>
+          )}
         </div>
       </div>
     </div>
