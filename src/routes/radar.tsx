@@ -173,7 +173,9 @@ function RadarPage() {
     if (!g || !map || !coords) return;
 
     map.panTo(coords);
-    map.setZoom(14);
+    // radius'a göre yakınlık seviyesi
+    const zoomForRadius = radiusM <= 1500 ? 15 : radiusM <= 5000 ? 14 : 13;
+    map.setZoom(zoomForRadius);
 
     // User marker
     if (userMarkerRef.current) userMarkerRef.current.setMap(null);
@@ -192,12 +194,12 @@ function RadarPage() {
       zIndex: 9999,
     });
 
-    // 5km circle
+    // Radar circle — tier-based radius
     if (circleRef.current) circleRef.current.setMap(null);
     circleRef.current = new g.maps.Circle({
       map,
       center: coords,
-      radius: 5000,
+      radius: radiusM,
       strokeColor: "#3b82f6",
       strokeOpacity: 0.6,
       strokeWeight: 1.5,
