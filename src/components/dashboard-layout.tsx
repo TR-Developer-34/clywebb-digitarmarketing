@@ -233,6 +233,11 @@ function SidebarInner({
             >
               <item.icon className={cn("h-5 w-5", active && "text-primary")} />
               <span>{item.label}</span>
+              {item.badge && (
+                <span className="ml-1 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-primary/20 text-primary border border-primary/30">
+                  {item.badge}
+                </span>
+              )}
               {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary glow-primary" />}
             </Link>
           );
