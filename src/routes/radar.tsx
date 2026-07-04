@@ -238,7 +238,7 @@ function RadarPage() {
       });
       return marker;
     });
-  }, [places, coords, lang]);
+  }, [places, coords, lang, radiusM]);
 
   const avg =
     places.length > 0
