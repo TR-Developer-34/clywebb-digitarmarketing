@@ -375,3 +375,53 @@ function TierAndThemeSection() {
   );
 }
 
+function BillingSection() {
+  const { t, lang } = useI18n();
+  const { tier } = useTier();
+  const plan = tier === "free"
+    ? { name: "ClyApp Free", price: "₺0" }
+    : tier === "pro"
+      ? { name: "ClyApp Pro", price: "₺500" }
+      : { name: "ClyApp Pro Plus", price: "₺1.500" };
+  return (
+    <Section icon={<CreditCard className="h-4 w-4" />} title={t("profile.billing")}>
+      <div className="flex items-center justify-between p-4 rounded-xl bg-white/[0.03] border border-border">
+        <div>
+          <p className="text-sm font-semibold">{plan.name}</p>
+          <p className="text-xs text-muted-foreground">
+            {plan.price}/{lang === "tr" ? "ay" : "mo"}
+            {tier !== "free" && ` · ${t("profile.nextBill")} 15.06.2026`}
+          </p>
+        </div>
+        <button className="text-xs font-semibold text-primary hover:opacity-80">{t("profile.manage")}</button>
+      </div>
+    </Section>
+  );
+}
+
+function BetaRoleSection() {
+  const { t } = useI18n();
+  const { isBeta, setBeta } = useTier();
+  return (
+    <Section icon={<Sparkles className="h-4 w-4" />} title={t("beta.role.title")}>
+      <div className="flex items-center justify-between gap-3 p-4 rounded-xl bg-white/[0.03] border border-border">
+        <div className="min-w-0">
+          <p className="text-sm">
+            {t("beta.role.body")}
+          </p>
+        </div>
+        <button
+          onClick={() => setBeta(!isBeta)}
+          className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
+            isBeta
+              ? "bg-amber-500/20 text-amber-400 border-amber-500/40"
+              : "border-border hover:border-primary/40"
+          }`}
+        >
+          {isBeta ? `✓ ${t("beta.label")}` : t("beta.enable")}
+        </button>
+      </div>
+    </Section>
+  );
+}
+
