@@ -367,7 +367,10 @@ function RadarPage() {
       {selected && (
         <BusinessDetailModal
           place={selected}
-          onClose={() => setSelected(null)}
+          onClose={() => {
+            setSelected(null);
+            infoRef.current?.close();
+          }}
           lang={lang}
         />
       )}
