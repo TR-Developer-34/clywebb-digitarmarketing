@@ -147,28 +147,11 @@ function ProfilePage() {
             </div>
           </Section>
 
-          <Section icon={<Globe className="h-4 w-4" />} title={t("profile.agency")}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <Field label={t("profile.company")} value={company} onChange={setCompany} />
-              <Field label={t("profile.website")} value={website} onChange={setWebsite} />
-              <div className="md:col-span-2">
-                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("profile.bio")}</label>
-                <textarea
-                  value={bio}
-                  onChange={(e) => setBio(e.target.value)}
-                  rows={3}
-                  className="mt-1.5 w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-border focus:border-primary/50 focus:outline-none text-sm resize-none"
-                />
-              </div>
-            </div>
-          </Section>
-
           <Section icon={<Bell className="h-4 w-4" />} title={t("profile.notifications")}>
             <div className="space-y-2">
               <Toggle storageKey="notif.opps" label={t("profile.notif.opps")} defaultOn />
               <Toggle storageKey="notif.weekly" label={t("profile.notif.weekly")} defaultOn />
               <Toggle storageKey="notif.radar" label={t("profile.notif.radar")} defaultOn />
-              <Toggle storageKey="notif.product" label={t("profile.notif.product")} />
             </div>
           </Section>
 
