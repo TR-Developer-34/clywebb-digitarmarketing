@@ -33,7 +33,9 @@ function AiCostsSection() {
   const { data, isLoading, isFetching, refetch } = useQuery({
     queryKey: ["realistic-costs"],
     queryFn: () => fetchCosts(),
-    staleTime: 60 * 60 * 1000,
+    staleTime: 6 * 60 * 60 * 1000, // 6 saatte bir yenile
+    refetchInterval: 6 * 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 
   return (
