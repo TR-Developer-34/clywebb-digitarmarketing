@@ -512,6 +512,7 @@ function BusinessDetailModal({
   const { tier } = useTier();
   const insights = computeInsights(p);
   const hasSite = !!p.website;
+  const isFree = tier === "free";
 
   return (
     <div
