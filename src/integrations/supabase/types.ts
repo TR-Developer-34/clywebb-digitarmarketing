@@ -128,6 +128,8 @@ export type Database = {
         }
         Returns: boolean
       }
+      request_beta_role: { Args: never; Returns: undefined }
+      revoke_beta_role: { Args: never; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user" | "beta"
