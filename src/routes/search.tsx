@@ -19,27 +19,53 @@ export const Route = createFileRoute("/search")({
 });
 
 function SearchPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("All cities");
   const [industry, setIndustry] = useState("All industries");
   const [minScore, setMinScore] = useState(0);
+  const [sortKey, setSortKey] = useState<SortKey>("score");
+  const [website, setWebsite] = useState<"any" | "missing" | "outdated" | "modern">("any");
 
   const cityLabel = (c: string) => (c === "All cities" ? t("search.allCities") : tCity(t, c));
   const industryLabel = (i: string) =>
     i === "All industries" ? t("search.allIndustries") : tIndustry(t, i);
 
-  const results = useMemo(
-    () =>
-      businesses.filter(
-        (b) =>
-          (!query || b.name.toLowerCase().includes(query.toLowerCase())) &&
-          (city === "All cities" || b.city === city) &&
-          (industry === "All industries" || b.industry === industry) &&
-          b.score >= minScore
-      ),
-    [query, city, industry, minScore]
-  );
+  const resetFilters = () => {
+    setQuery(""); setCity("All cities"); setIndustry("All industries");
+    setMinScore(0); setSortKey("score"); setWebsite("any");
+  };
+
+  const results = useMemo(() => {
+    const filtered = businesses.filter(
+      (b) =>
+        (!query || b.name.toLowerCase().includes(query.toLowerCase())) &&
+        (city === "All cities" || b.city === city) &&
+        (industry === "All industries" || b.industry === industry) &&
+        (website === "any" || b.website === website) &&
+        b.score >= minScore
+    );
+    const sorted = [...filtered];
+    if (sortKey === "score") sorted.sort((a, b) => b.score - a.score);
+    else if (sortKey === "revenue") sorted.sort((a, b) => b.revenuePotential - a.revenuePotential);
+    else if (sortKey === "reviews") sorted.sort((a, b) => b.reviews - a.reviews);
+    else sorted.sort((a, b) => a.name.localeCompare(b.name));
+    return sorted;
+  }, [query, city, industry, minScore, sortKey, website]);
+
+  const sortLabel = (k: SortKey) => ({
+    score: lang === "tr" ? "Skor (yüksek → düşük)" : "Score (high → low)",
+    revenue: lang === "tr" ? "Potansiyel gelir" : "Revenue potential",
+    reviews: lang === "tr" ? "Yorum puanı" : "Review rating",
+    name: lang === "tr" ? "İsme göre (A → Z)" : "Name (A → Z)",
+  }[k]);
+
+  const websiteLabel = (v: typeof website) => ({
+    any: lang === "tr" ? "Web sitesi (hepsi)" : "Website (any)",
+    missing: lang === "tr" ? "Web sitesi yok" : "Missing website",
+    outdated: lang === "tr" ? "Eski web sitesi" : "Outdated website",
+    modern: lang === "tr" ? "Modern web sitesi" : "Modern website",
+  }[v]);
 
   return (
     <DashboardLayout
