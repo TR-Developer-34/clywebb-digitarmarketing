@@ -280,8 +280,8 @@ function TierAndThemeSection() {
   ];
 
   const themes: { id: Theme; label: string; swatch: string }[] = [
-    { id: "white", label: lang === "tr" ? "Beyaz (Free)" : "White (Free)", swatch: "linear-gradient(135deg,#fff,#e2e8f0)" },
-    { id: "navy", label: lang === "tr" ? "Siyah & Lacivert (Pro)" : "Black & Navy (Pro)", swatch: "linear-gradient(135deg,#0a0f1f,#1e3a8a)" },
+    { id: "white", label: lang === "tr" ? "Beyaz (Free)" : "White (Free)", swatch: "linear-gradient(135deg,#ffffff,#e2e8f0)" },
+    { id: "navy", label: lang === "tr" ? "Siyah (Pro)" : "Black (Pro)", swatch: "linear-gradient(135deg,#000000,#1f1f1f)" },
     { id: "space", label: lang === "tr" ? "Uzay Teması (Pro Plus)" : "Space Theme (Pro Plus)", swatch: "linear-gradient(135deg,#1a1046,#7c3aed,#ec4899)" },
   ];
 
