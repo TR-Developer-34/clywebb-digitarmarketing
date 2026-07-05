@@ -88,6 +88,18 @@ function SearchPage() {
             <div className="grid grid-cols-2 lg:flex gap-3">
               <FilterSelect value={city} onChange={setCity} options={cities} labelFor={cityLabel} />
               <FilterSelect value={industry} onChange={setIndustry} options={industries} labelFor={industryLabel} />
+              <FilterSelect
+                value={website}
+                onChange={(v) => setWebsite(v as typeof website)}
+                options={["any", "missing", "outdated", "modern"]}
+                labelFor={(v) => websiteLabel(v as typeof website)}
+              />
+              <FilterSelect
+                value={sortKey}
+                onChange={(v) => setSortKey(v as SortKey)}
+                options={["score", "revenue", "reviews", "name"]}
+                labelFor={(v) => sortLabel(v as SortKey)}
+              />
             </div>
           </div>
 
@@ -105,6 +117,17 @@ function SearchPage() {
               className="flex-1 max-w-xs accent-[color:var(--color-primary)]"
             />
             <span className="text-sm font-semibold tabular-nums w-10">{minScore}</span>
+            <button
+              onClick={resetFilters}
+              className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-border hover:border-primary/40"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              {lang === "tr" ? "Filtreleri sıfırla" : "Reset filters"}
+            </button>
+            <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              <ArrowDownUp className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{sortLabel(sortKey)}</span>
+            </span>
           </div>
         </div>
 
