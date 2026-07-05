@@ -399,19 +399,35 @@ function BillingSection() {
 }
 
 function BetaRoleSection() {
-  const { t } = useI18n();
-  const { isBeta, setBeta } = useTier();
+  const { t, lang } = useI18n();
+  const { isBeta, requestBetaRole, revokeBetaRole } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  const toggle = async () => {
+    setBusy(true);
+    setErr(null);
+    const { error } = isBeta ? await revokeBetaRole() : await requestBetaRole();
+    if (error) setErr(error);
+    setBusy(false);
+  };
+
   return (
     <Section icon={<Sparkles className="h-4 w-4" />} title={t("beta.role.title")}>
       <div className="flex items-center justify-between gap-3 p-4 rounded-xl bg-white/[0.03] border border-border">
         <div className="min-w-0">
-          <p className="text-sm">
-            {t("beta.role.body")}
+          <p className="text-sm">{t("beta.role.body")}</p>
+          <p className="text-[11px] text-muted-foreground mt-1">
+            {lang === "tr"
+              ? "Rol veritabanında doğrulanır — istemci tarafında değiştirilemez."
+              : "Role is validated in the database — not modifiable client-side."}
           </p>
+          {err && <p className="text-[11px] text-destructive mt-1">{err}</p>}
         </div>
         <button
-          onClick={() => setBeta(!isBeta)}
-          className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
+          onClick={toggle}
+          disabled={busy}
+          className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition disabled:opacity-60 ${
             isBeta
               ? "bg-amber-500/20 text-amber-400 border-amber-500/40"
               : "border-border hover:border-primary/40"
