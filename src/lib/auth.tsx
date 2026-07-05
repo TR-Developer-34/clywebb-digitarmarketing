@@ -65,12 +65,15 @@ type Ctx = {
   profile: Profile | null;
   roles: AppRole[];
   isModerator: boolean;
+  isBeta: boolean;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   signUp: (email: string, password: string, fullName: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   updateProfile: (patch: Partial<Profile>) => Promise<{ error: string | null }>;
+  requestBetaRole: () => Promise<{ error: string | null }>;
+  revokeBetaRole: () => Promise<{ error: string | null }>;
 };
 
 const AuthContext = createContext<Ctx | null>(null);
