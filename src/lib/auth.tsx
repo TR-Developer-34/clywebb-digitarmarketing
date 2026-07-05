@@ -180,18 +180,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: error?.message ?? null };
   };
 
+  const requestBetaRole = async () => {
+    if (!user) return { error: "Not authenticated" };
+    const { error } = await supabase.rpc("request_beta_role" as never);
+    if (!error) await refreshProfile();
+    return { error: error?.message ?? null };
+  };
+
+  const revokeBetaRole = async () => {
+    if (!user) return { error: "Not authenticated" };
+    const { error } = await supabase.rpc("revoke_beta_role" as never);
+    if (!error) await refreshProfile();
+    return { error: error?.message ?? null };
+  };
+
   const value: Ctx = {
     user,
     session,
     profile,
     roles,
     isModerator: roles.includes("moderator") || roles.includes("admin"),
+    isBeta: roles.includes("beta") || roles.includes("admin"),
     loading,
     signIn,
     signUp,
     signOut,
     refreshProfile,
     updateProfile,
+    requestBetaRole,
+    revokeBetaRole,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
