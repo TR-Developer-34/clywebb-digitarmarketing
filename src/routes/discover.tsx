@@ -106,6 +106,7 @@ function DiscoverInner({
   totalQuota: number;
 }) {
   const { t, lang } = useI18n();
+  const { tier } = useTier();
   const mapRef = useRef<HTMLDivElement | null>(null);
   const mapInstance = useRef<google.maps.Map | null>(null);
   const markersRef = useRef<google.maps.Marker[]>([]);
@@ -115,6 +116,12 @@ function DiscoverInner({
   const [error, setError] = useState<string | null>(null);
   const [activeCity, setActiveCity] = useState("İstanbul");
   const fetchNearby = useServerFn(searchNearbyBusinesses);
+
+  // Kademe kısıtları:
+  //  - Pro: yalnızca ilk 6 şehir, yükselen sektörler yok
+  //  - Pro Plus: tüm şehirler + yükselen sektörler
+  const visibleCities = tier === "proPlus" ? CITIES : CITIES.slice(0, 6);
+  const showRisingSectors = tier === "proPlus";
 
   useEffect(() => {
     let cancelled = false;
