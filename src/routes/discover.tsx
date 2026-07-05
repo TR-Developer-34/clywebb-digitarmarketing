@@ -220,7 +220,7 @@ function DiscoverInner({
       <section className="mb-6">
         <SectionTitle icon={<TrendingUp className="h-4 w-4" />} title={lang === "tr" ? "Trend Şehirler" : "Trending Cities"} />
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {CITIES.map((c) => (
+          {visibleCities.map((c) => (
             <button
               key={c.name}
               onClick={() => onCityClick(c)}
@@ -239,25 +239,48 @@ function DiscoverInner({
               </p>
             </button>
           ))}
+          {tier === "pro" && (
+            <div className="rounded-2xl glass p-4 border border-dashed border-primary/30 flex items-center gap-2 text-xs text-muted-foreground">
+              <Crown className="h-4 w-4 text-primary shrink-0" />
+              {lang === "tr" ? "Tüm şehirler için Pro Plus" : "Upgrade to Pro Plus for all cities"}
+            </div>
+          )}
         </div>
       </section>
 
-      <section className="mb-6">
-        <SectionTitle icon={<Building2 className="h-4 w-4" />} title={lang === "tr" ? "Yükselen Sektörler" : "Rising Sectors"} />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {SECTORS.map((s) => (
-            <div key={s.key} className="rounded-2xl glass p-4 flex items-center justify-between">
-              <div className="min-w-0">
-                <p className="font-semibold text-sm truncate">{lang === "tr" ? s.tr : s.en}</p>
-                <p className="text-[11px] text-muted-foreground">{lang === "tr" ? "Yıllık büyüme" : "Yearly growth"}</p>
+      {showRisingSectors ? (
+        <section className="mb-6">
+          <SectionTitle icon={<Building2 className="h-4 w-4" />} title={lang === "tr" ? "Yükselen Sektörler" : "Rising Sectors"} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {SECTORS.map((s) => (
+              <div key={s.key} className="rounded-2xl glass p-4 flex items-center justify-between">
+                <div className="min-w-0">
+                  <p className="font-semibold text-sm truncate">{lang === "tr" ? s.tr : s.en}</p>
+                  <p className="text-[11px] text-muted-foreground">{lang === "tr" ? "Yıllık büyüme" : "Yearly growth"}</p>
+                </div>
+                <div className="text-right shrink-0">
+                  <p className="text-lg font-bold text-emerald-400 tabular-nums">+{s.growth}%</p>
+                </div>
               </div>
-              <div className="text-right shrink-0">
-                <p className="text-lg font-bold text-emerald-400 tabular-nums">+{s.growth}%</p>
-              </div>
+            ))}
+          </div>
+        </section>
+      ) : (
+        <section className="mb-6">
+          <div className="rounded-2xl glass p-5 border border-dashed border-primary/30 flex items-center gap-3">
+            <Lock className="h-5 w-5 text-primary shrink-0" />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold">{lang === "tr" ? "Yükselen Sektörler — Pro Plus" : "Rising Sectors — Pro Plus"}</p>
+              <p className="text-[11px] text-muted-foreground">
+                {lang === "tr"
+                  ? "Sektör bazlı yıllık büyüme verileri yalnızca Pro Plus üyelere sunulur."
+                  : "Sector-level yearly growth data is only available on Pro Plus."}
+              </p>
             </div>
-          ))}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
+
 
       <section>
         <SectionTitle
