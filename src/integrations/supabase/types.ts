@@ -128,9 +128,11 @@ export type Database = {
         }
         Returns: boolean
       }
+      request_beta_role: { Args: never; Returns: undefined }
+      revoke_beta_role: { Args: never; Returns: undefined }
     }
     Enums: {
-      app_role: "admin" | "moderator" | "user"
+      app_role: "admin" | "moderator" | "user" | "beta"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -258,7 +260,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "moderator", "user"],
+      app_role: ["admin", "moderator", "user", "beta"],
     },
   },
 } as const

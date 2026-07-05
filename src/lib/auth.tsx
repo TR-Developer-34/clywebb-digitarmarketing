@@ -46,7 +46,7 @@ async function recordAccessLog(userId: string, action: "sign_in" | "sign_up") {
   }
 }
 
-export type AppRole = "admin" | "moderator" | "user";
+export type AppRole = "admin" | "moderator" | "user" | "beta";
 
 type Profile = {
   id: string;
@@ -65,12 +65,15 @@ type Ctx = {
   profile: Profile | null;
   roles: AppRole[];
   isModerator: boolean;
+  isBeta: boolean;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   signUp: (email: string, password: string, fullName: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   updateProfile: (patch: Partial<Profile>) => Promise<{ error: string | null }>;
+  requestBetaRole: () => Promise<{ error: string | null }>;
+  revokeBetaRole: () => Promise<{ error: string | null }>;
 };
 
 const AuthContext = createContext<Ctx | null>(null);
@@ -177,18 +180,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: error?.message ?? null };
   };
 
+  const requestBetaRole = async () => {
+    if (!user) return { error: "Not authenticated" };
+    const { error } = await supabase.rpc("request_beta_role" as never);
+    if (!error) await refreshProfile();
+    return { error: error?.message ?? null };
+  };
+
+  const revokeBetaRole = async () => {
+    if (!user) return { error: "Not authenticated" };
+    const { error } = await supabase.rpc("revoke_beta_role" as never);
+    if (!error) await refreshProfile();
+    return { error: error?.message ?? null };
+  };
+
   const value: Ctx = {
     user,
     session,
     profile,
     roles,
     isModerator: roles.includes("moderator") || roles.includes("admin"),
+    isBeta: roles.includes("beta") || roles.includes("admin"),
     loading,
     signIn,
     signUp,
     signOut,
     refreshProfile,
     updateProfile,
+    requestBetaRole,
+    revokeBetaRole,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

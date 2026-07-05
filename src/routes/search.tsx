@@ -3,8 +3,10 @@ import { DashboardLayout } from "@/components/dashboard-layout";
 import { Badge, ScoreRing } from "@/components/ui-bits";
 import { businesses, cities, industries } from "@/lib/mock-data";
 import { useI18n, fmtMoney, tCity, tIndustry } from "@/lib/i18n";
-import { Search, MapPin, SlidersHorizontal, Star, Globe } from "lucide-react";
+import { Search, MapPin, SlidersHorizontal, Star, Globe, RotateCcw, ArrowDownUp } from "lucide-react";
 import { useMemo, useState } from "react";
+
+type SortKey = "score" | "revenue" | "reviews" | "name";
 
 export const Route = createFileRoute("/search")({
   head: () => ({
@@ -17,27 +19,53 @@ export const Route = createFileRoute("/search")({
 });
 
 function SearchPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("All cities");
   const [industry, setIndustry] = useState("All industries");
   const [minScore, setMinScore] = useState(0);
+  const [sortKey, setSortKey] = useState<SortKey>("score");
+  const [website, setWebsite] = useState<"any" | "missing" | "outdated" | "modern">("any");
 
   const cityLabel = (c: string) => (c === "All cities" ? t("search.allCities") : tCity(t, c));
   const industryLabel = (i: string) =>
     i === "All industries" ? t("search.allIndustries") : tIndustry(t, i);
 
-  const results = useMemo(
-    () =>
-      businesses.filter(
-        (b) =>
-          (!query || b.name.toLowerCase().includes(query.toLowerCase())) &&
-          (city === "All cities" || b.city === city) &&
-          (industry === "All industries" || b.industry === industry) &&
-          b.score >= minScore
-      ),
-    [query, city, industry, minScore]
-  );
+  const resetFilters = () => {
+    setQuery(""); setCity("All cities"); setIndustry("All industries");
+    setMinScore(0); setSortKey("score"); setWebsite("any");
+  };
+
+  const results = useMemo(() => {
+    const filtered = businesses.filter(
+      (b) =>
+        (!query || b.name.toLowerCase().includes(query.toLowerCase())) &&
+        (city === "All cities" || b.city === city) &&
+        (industry === "All industries" || b.industry === industry) &&
+        (website === "any" || b.website === website) &&
+        b.score >= minScore
+    );
+    const sorted = [...filtered];
+    if (sortKey === "score") sorted.sort((a, b) => b.score - a.score);
+    else if (sortKey === "revenue") sorted.sort((a, b) => b.revenuePotential - a.revenuePotential);
+    else if (sortKey === "reviews") sorted.sort((a, b) => b.reviews - a.reviews);
+    else sorted.sort((a, b) => a.name.localeCompare(b.name));
+    return sorted;
+  }, [query, city, industry, minScore, sortKey, website]);
+
+  const sortLabel = (k: SortKey) => ({
+    score: lang === "tr" ? "Skor (yüksek → düşük)" : "Score (high → low)",
+    revenue: lang === "tr" ? "Potansiyel gelir" : "Revenue potential",
+    reviews: lang === "tr" ? "Yorum puanı" : "Review rating",
+    name: lang === "tr" ? "İsme göre (A → Z)" : "Name (A → Z)",
+  }[k]);
+
+  const websiteLabel = (v: typeof website) => ({
+    any: lang === "tr" ? "Web sitesi (hepsi)" : "Website (any)",
+    missing: lang === "tr" ? "Web sitesi yok" : "Missing website",
+    outdated: lang === "tr" ? "Eski web sitesi" : "Outdated website",
+    modern: lang === "tr" ? "Modern web sitesi" : "Modern website",
+  }[v]);
 
   return (
     <DashboardLayout
@@ -60,6 +88,18 @@ function SearchPage() {
             <div className="grid grid-cols-2 lg:flex gap-3">
               <FilterSelect value={city} onChange={setCity} options={cities} labelFor={cityLabel} />
               <FilterSelect value={industry} onChange={setIndustry} options={industries} labelFor={industryLabel} />
+              <FilterSelect
+                value={website}
+                onChange={(v) => setWebsite(v as typeof website)}
+                options={["any", "missing", "outdated", "modern"]}
+                labelFor={(v) => websiteLabel(v as typeof website)}
+              />
+              <FilterSelect
+                value={sortKey}
+                onChange={(v) => setSortKey(v as SortKey)}
+                options={["score", "revenue", "reviews", "name"]}
+                labelFor={(v) => sortLabel(v as SortKey)}
+              />
             </div>
           </div>
 
@@ -77,6 +117,17 @@ function SearchPage() {
               className="flex-1 max-w-xs accent-[color:var(--color-primary)]"
             />
             <span className="text-sm font-semibold tabular-nums w-10">{minScore}</span>
+            <button
+              onClick={resetFilters}
+              className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-border hover:border-primary/40"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              {lang === "tr" ? "Filtreleri sıfırla" : "Reset filters"}
+            </button>
+            <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              <ArrowDownUp className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{sortLabel(sortKey)}</span>
+            </span>
           </div>
         </div>
 

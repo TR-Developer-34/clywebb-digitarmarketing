@@ -159,7 +159,6 @@ function ProfilePage() {
 
           <Section icon={<SettingsIcon className="h-4 w-4" />} title={t("profile.app")}>
             <div className="space-y-2">
-              <Toggle storageKey="app.darkMode" label={t("profile.app.darkMode")} defaultOn />
               <Toggle storageKey="app.compact" label={t("profile.app.compact")} />
               <Toggle storageKey="app.autoScan" label={t("profile.app.autoScan")} />
             </div>
@@ -281,8 +280,8 @@ function TierAndThemeSection() {
   ];
 
   const themes: { id: Theme; label: string; swatch: string }[] = [
-    { id: "white", label: lang === "tr" ? "Beyaz (Free)" : "White (Free)", swatch: "linear-gradient(135deg,#fff,#e2e8f0)" },
-    { id: "navy", label: lang === "tr" ? "Siyah & Lacivert (Pro)" : "Black & Navy (Pro)", swatch: "linear-gradient(135deg,#0a0f1f,#1e3a8a)" },
+    { id: "white", label: lang === "tr" ? "Beyaz (Free)" : "White (Free)", swatch: "linear-gradient(135deg,#ffffff,#e2e8f0)" },
+    { id: "navy", label: lang === "tr" ? "Siyah (Pro)" : "Black (Pro)", swatch: "linear-gradient(135deg,#000000,#1f1f1f)" },
     { id: "space", label: lang === "tr" ? "Uzay Teması (Pro Plus)" : "Space Theme (Pro Plus)", swatch: "linear-gradient(135deg,#1a1046,#7c3aed,#ec4899)" },
   ];
 
@@ -400,19 +399,35 @@ function BillingSection() {
 }
 
 function BetaRoleSection() {
-  const { t } = useI18n();
-  const { isBeta, setBeta } = useTier();
+  const { t, lang } = useI18n();
+  const { isBeta, requestBetaRole, revokeBetaRole } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  const toggle = async () => {
+    setBusy(true);
+    setErr(null);
+    const { error } = isBeta ? await revokeBetaRole() : await requestBetaRole();
+    if (error) setErr(error);
+    setBusy(false);
+  };
+
   return (
     <Section icon={<Sparkles className="h-4 w-4" />} title={t("beta.role.title")}>
       <div className="flex items-center justify-between gap-3 p-4 rounded-xl bg-white/[0.03] border border-border">
         <div className="min-w-0">
-          <p className="text-sm">
-            {t("beta.role.body")}
+          <p className="text-sm">{t("beta.role.body")}</p>
+          <p className="text-[11px] text-muted-foreground mt-1">
+            {lang === "tr"
+              ? "Rol veritabanında doğrulanır — istemci tarafında değiştirilemez."
+              : "Role is validated in the database — not modifiable client-side."}
           </p>
+          {err && <p className="text-[11px] text-destructive mt-1">{err}</p>}
         </div>
         <button
-          onClick={() => setBeta(!isBeta)}
-          className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
+          onClick={toggle}
+          disabled={busy}
+          className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition disabled:opacity-60 ${
             isBeta
               ? "bg-amber-500/20 text-amber-400 border-amber-500/40"
               : "border-border hover:border-primary/40"

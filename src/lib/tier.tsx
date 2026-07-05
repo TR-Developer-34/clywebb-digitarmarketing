@@ -5,7 +5,7 @@ export type Theme = "white" | "navy" | "space";
 
 const TIER_KEY = "clyapp.tier.v1";
 const THEME_KEY = "clyapp.theme.v1";
-const BETA_KEY = "clyapp.beta.v1";
+
 
 export const defaultThemeForTier = (t: Tier): Theme =>
   t === "free" ? "white" : t === "pro" ? "navy" : "space";
@@ -47,10 +47,8 @@ export const TIER_QUOTAS: Record<
 type Ctx = {
   tier: Tier;
   theme: Theme;
-  isBeta: boolean;
   setTier: (t: Tier) => void;
   setTheme: (t: Theme) => void;
-  setBeta: (b: boolean) => void;
   saveTheme: () => void;
 };
 
@@ -72,26 +70,16 @@ function readTheme(fallback: Theme): Theme {
   } catch {}
   return fallback;
 }
-function readBeta(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    return localStorage.getItem(BETA_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
 
 export function TierProvider({ children }: { children: ReactNode }) {
   const [tier, setTierState] = useState<Tier>("free");
   const [theme, setThemeState] = useState<Theme>("white");
-  const [isBeta, setIsBetaState] = useState(false);
 
   useEffect(() => {
     const t = readTier();
     const th = readTheme(defaultThemeForTier(t));
     setTierState(t);
     setThemeState(th);
-    setIsBetaState(readBeta());
   }, []);
 
   useEffect(() => {
@@ -113,13 +101,9 @@ export function TierProvider({ children }: { children: ReactNode }) {
   const saveTheme = () => {
     try { localStorage.setItem(THEME_KEY, theme); } catch {}
   };
-  const setBeta = (b: boolean) => {
-    setIsBetaState(b);
-    try { localStorage.setItem(BETA_KEY, b ? "1" : "0"); } catch {}
-  };
 
   return (
-    <TierContext.Provider value={{ tier, theme, isBeta, setTier, setTheme, setBeta, saveTheme }}>
+    <TierContext.Provider value={{ tier, theme, setTier, setTheme, saveTheme }}>
       {children}
     </TierContext.Provider>
   );
