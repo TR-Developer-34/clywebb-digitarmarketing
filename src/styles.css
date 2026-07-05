@@ -117,35 +117,57 @@ html.theme-space {
   /* no overrides needed, :root already carries the space palette */
 }
 
-/* Pro — siyah & lacivert */
+/* Pro — pure black (siyah) */
 html.theme-navy {
-  --background: oklch(0.14 0.03 260);
-  --foreground: oklch(0.96 0.01 250);
-  --card: oklch(0.18 0.04 260);
-  --card-foreground: oklch(0.96 0.01 250);
-  --popover: oklch(0.16 0.04 260);
-  --popover-foreground: oklch(0.96 0.01 250);
-  --primary: oklch(0.62 0.18 258);
-  --primary-foreground: oklch(0.98 0.01 250);
-  --secondary: oklch(0.22 0.05 262);
-  --secondary-foreground: oklch(0.96 0.01 250);
-  --muted: oklch(0.20 0.04 260);
-  --muted-foreground: oklch(0.70 0.03 258);
-  --accent: oklch(0.28 0.10 258);
-  --accent-foreground: oklch(0.97 0.01 250);
-  --border: oklch(1 0 0 / 7%);
+  --background: oklch(0.10 0 0);
+  --foreground: oklch(0.97 0.005 250);
+  --card: oklch(0.14 0.005 260);
+  --card-foreground: oklch(0.97 0.005 250);
+  --popover: oklch(0.12 0.005 260);
+  --popover-foreground: oklch(0.97 0.005 250);
+  --primary: oklch(0.78 0.02 250);
+  --primary-foreground: oklch(0.10 0 0);
+  --secondary: oklch(0.18 0.005 260);
+  --secondary-foreground: oklch(0.96 0.005 250);
+  --muted: oklch(0.16 0.005 260);
+  --muted-foreground: oklch(0.70 0.01 250);
+  --accent: oklch(0.24 0.01 250);
+  --accent-foreground: oklch(0.97 0.005 250);
+  --border: oklch(1 0 0 / 8%);
   --input: oklch(1 0 0 / 10%);
-  --ring: oklch(0.62 0.18 258);
-  --sidebar: oklch(0.12 0.03 260);
-  --sidebar-foreground: oklch(0.92 0.01 250);
-  --gradient-primary: linear-gradient(135deg, oklch(0.55 0.20 258), oklch(0.35 0.10 258));
-  --gradient-glow: radial-gradient(60% 60% at 50% 0%, oklch(0.55 0.18 258 / 0.35), transparent 70%);
+  --ring: oklch(0.78 0.02 250);
+  --chart-1: oklch(0.78 0.02 250);
+  --chart-2: oklch(0.65 0.02 250);
+  --chart-3: oklch(0.55 0.02 250);
+  --sidebar: oklch(0.07 0 0);
+  --sidebar-foreground: oklch(0.92 0.005 250);
+  --sidebar-primary: oklch(0.78 0.02 250);
+  --sidebar-primary-foreground: oklch(0.10 0 0);
+  --sidebar-accent: oklch(0.16 0.005 260);
+  --sidebar-accent-foreground: oklch(0.97 0.005 250);
+  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-ring: oklch(0.78 0.02 250);
+  --gradient-primary: linear-gradient(135deg, oklch(0.30 0.005 250), oklch(0.10 0 0));
+  --gradient-glow: radial-gradient(60% 60% at 50% 0%, oklch(0.60 0.01 250 / 0.20), transparent 70%);
+  --shadow-glow: 0 10px 40px -10px oklch(0 0 0 / 0.7);
 }
 
 html.theme-navy body {
   background-image:
-    radial-gradient(1000px 600px at 80% -10%, oklch(0.55 0.18 258 / 0.14), transparent 60%),
-    radial-gradient(800px 500px at -10% 20%, oklch(0.12 0.03 260 / 0.6), transparent 60%);
+    radial-gradient(1200px 700px at 80% -10%, oklch(0.25 0.005 250 / 0.20), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, oklch(0.05 0 0 / 0.6), transparent 60%);
+}
+
+/* Glass utilities in Pro (black) theme — keep them dark & subtle */
+html.theme-navy .glass,
+html.theme-navy [class~="glass"] {
+  background: oklch(0.14 0.005 260 / 0.75) !important;
+  border-color: oklch(1 0 0 / 0.07) !important;
+}
+html.theme-navy .glass-strong,
+html.theme-navy [class~="glass-strong"] {
+  background: oklch(0.10 0 0 / 0.92) !important;
+  border-color: oklch(1 0 0 / 0.08) !important;
 }
 
 /* Free — beyaz / açık tema */
@@ -195,6 +217,23 @@ html.theme-white .glass-strong,
 html.theme-white [class~="glass-strong"] {
   background: oklch(1 0 0 / 0.92) !important;
   border-color: oklch(0.20 0.02 260 / 0.10) !important;
+}
+
+/* Beyaz temada, karanlık için hardcoded olan `bg-white/[0.03]`, `bg-white/[0.04]`,
+   `bg-white/5`, `bg-white/10` gibi arka planlar (Toggle off, panel yüzeyleri)
+   beyaz üstünde görünmez oluyor — burada tema tokenlarına uyacak şekilde ezelim. */
+html.theme-white [class*="bg-white/"] {
+  background-color: oklch(0.20 0.02 260 / 0.05) !important;
+}
+html.theme-white [class*="hover\\:bg-white/"]:hover {
+  background-color: oklch(0.20 0.02 260 / 0.08) !important;
+}
+html.theme-white [class*="border-white/"] {
+  border-color: oklch(0.20 0.02 260 / 0.12) !important;
+}
+/* Toggle "off" pili: bg-white/10 -> görünmez olmasın */
+html.theme-white .bg-white\/10 {
+  background-color: oklch(0.20 0.02 260 / 0.15) !important;
 }
 
 @keyframes clyShine {
