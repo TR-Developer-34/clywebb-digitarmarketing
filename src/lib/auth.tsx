@@ -46,7 +46,7 @@ async function recordAccessLog(userId: string, action: "sign_in" | "sign_up") {
   }
 }
 
-export type AppRole = "admin" | "moderator" | "user";
+export type AppRole = "admin" | "moderator" | "user" | "beta";
 
 type Profile = {
   id: string;
