@@ -5,7 +5,7 @@ export type Theme = "white" | "navy" | "space";
 
 const TIER_KEY = "clyapp.tier.v1";
 const THEME_KEY = "clyapp.theme.v1";
-const BETA_KEY = "clyapp.beta.v1";
+
 
 export const defaultThemeForTier = (t: Tier): Theme =>
   t === "free" ? "white" : t === "pro" ? "navy" : "space";
