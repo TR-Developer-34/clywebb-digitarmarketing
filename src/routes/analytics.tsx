@@ -66,9 +66,9 @@ function Analytics() {
             <div className="h-72 -ml-2">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={growthSeries}>
-                  <CartesianGrid stroke=GRID vertical={false} />
-                  <XAxis dataKey="m" stroke=AXIS fontSize={12} tickLine={false} axisLine={false} />
-                  <YAxis stroke=AXIS fontSize={12} tickLine={false} axisLine={false} />
+                  <CartesianGrid stroke={GRID} vertical={false} />
+                  <XAxis dataKey="m" stroke={AXIS} fontSize={12} tickLine={false} axisLine={false} />
+                  <YAxis stroke={AXIS} fontSize={12} tickLine={false} axisLine={false} />
                   <Tooltip
                     contentStyle={{
                       background: TOOLTIP_BG,
@@ -146,9 +146,9 @@ function Analytics() {
                   { m: "Oct", scanned: 1510, leads: 332, won: 64 },
                 ]}
               >
-                <CartesianGrid stroke=GRID vertical={false} />
-                <XAxis dataKey="m" stroke=AXIS fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis stroke=AXIS fontSize={12} tickLine={false} axisLine={false} />
+                <CartesianGrid stroke={GRID} vertical={false} />
+                <XAxis dataKey="m" stroke={AXIS} fontSize={12} tickLine={false} axisLine={false} />
+                <YAxis stroke={AXIS} fontSize={12} tickLine={false} axisLine={false} />
                 <Tooltip
                   contentStyle={{
                     background: TOOLTIP_BG,
