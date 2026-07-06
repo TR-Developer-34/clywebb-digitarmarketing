@@ -31,12 +31,16 @@ export const Route = createFileRoute("/analytics")({
 });
 
 const COLORS = [
-  "oklch(0.70 0.20 255)",
-  "oklch(0.72 0.18 195)",
-  "oklch(0.75 0.18 290)",
-  "oklch(0.78 0.17 155)",
-  "oklch(0.80 0.17 80)",
+  "var(--color-chart-1)",
+  "var(--color-chart-2)",
+  "var(--color-chart-3)",
+  "var(--color-chart-4)",
+  "var(--color-chart-5)",
 ];
+const AXIS = "var(--color-muted-foreground)";
+const GRID = "var(--color-border)";
+const TOOLTIP_BG = "var(--color-popover)";
+const TOOLTIP_BORDER = "var(--color-border)";
 
 function Analytics() {
   const { t } = useI18n();
