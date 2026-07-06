@@ -231,21 +231,24 @@ function RadarPage() {
       zIndex: 9999,
     });
 
-    // Radar circle — tier-based radius
+    // Radar circle — tier-based radius, painted with the active theme's primary.
+    const themePrimary = readCssVar("--primary", "oklch(0.70 0.20 255)");
+    const markerStroke = readCssVar("--background", "#0b1020");
     if (circleRef.current) circleRef.current.setMap(null);
     circleRef.current = new g.maps.Circle({
       map,
       center: coords,
       radius: radiusM,
-      strokeColor: "#3b82f6",
-      strokeOpacity: 0.6,
+      strokeColor: themePrimary,
+      strokeOpacity: 0.7,
       strokeWeight: 1.5,
-      fillColor: "#3b82f6",
-      fillOpacity: 0.06,
+      fillColor: themePrimary,
+      fillOpacity: 0.08,
     });
 
     // Place markers
     markersRef.current.forEach((m) => m.setMap(null));
+    markerByIdRef.current.clear();
     markersRef.current = places.map((p) => {
       const marker = new g.maps.Marker({
         position: { lat: p.lat, lng: p.lng },
@@ -255,27 +258,16 @@ function RadarPage() {
           path: g.maps.SymbolPath.CIRCLE,
           scale: 8 + (p.adNeed / 100) * 6,
           fillColor: colorFor(p.adNeed),
-          fillOpacity: 0.85,
-          strokeColor: "#0b1020",
+          fillOpacity: 0.9,
+          strokeColor: markerStroke,
           strokeWeight: 2,
         },
       });
-      marker.addListener("click", () => {
-        setSelected(p);
-        if (infoRef.current) {
-          infoRef.current.setContent(
-            `<div style="color:#0b1020;font-family:system-ui;padding:2px 4px;min-width:180px">
-              <div style="font-weight:700;font-size:13px">${escapeHtml(p.name)}</div>
-              <div style="font-size:11px;opacity:.7">${escapeHtml(p.primaryType ?? "")}</div>
-              <div style="margin-top:6px;font-size:12px"><b>${p.adNeed}%</b> ${lang === "tr" ? "reklam ihtiyacı" : "ad need"}</div>
-             </div>`
-          );
-          infoRef.current.open({ map, anchor: marker });
-        }
-      });
+      marker.addListener("click", () => focusPlace(p));
+      markerByIdRef.current.set(p.id, marker);
       return marker;
     });
-  }, [places, coords, lang, radiusM]);
+  }, [places, coords, lang, radiusM, theme, focusPlace]);
 
   const avg =
     places.length > 0
