@@ -346,7 +346,7 @@ function RadarPage() {
                 .map((p) => (
                   <li
                     key={p.id}
-                    onClick={() => setSelected(p)}
+                    onClick={() => focusPlace(p)}
                     className={`p-3 rounded-xl cursor-pointer border transition ${
                       selected?.id === p.id
                         ? "border-primary/60 bg-primary/5"
