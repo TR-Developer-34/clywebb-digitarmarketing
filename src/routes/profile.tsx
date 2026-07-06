@@ -400,14 +400,14 @@ function BillingSection() {
 
 function BetaRoleSection() {
   const { t, lang } = useI18n();
-  const { isBeta, requestBetaRole, revokeBetaRole } = useAuth();
+  const { isBeta, isModerator, revokeBetaRole } = useAuth();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  const toggle = async () => {
+  const onRevoke = async () => {
     setBusy(true);
     setErr(null);
-    const { error } = isBeta ? await revokeBetaRole() : await requestBetaRole();
+    const { error } = await revokeBetaRole();
     if (error) setErr(error);
     setBusy(false);
   };
@@ -419,22 +419,33 @@ function BetaRoleSection() {
           <p className="text-sm">{t("beta.role.body")}</p>
           <p className="text-[11px] text-muted-foreground mt-1">
             {lang === "tr"
-              ? "Rol veritabanında doğrulanır — istemci tarafında değiştirilemez."
-              : "Role is validated in the database — not modifiable client-side."}
+              ? "Beta rolü yalnızca moderatörler tarafından verilir ve veritabanında kalıcı olarak saklanır."
+              : "The beta role can only be granted by a moderator and is stored permanently in the database."}
           </p>
+          {isModerator && (
+            <p className="text-[11px] text-primary mt-1">
+              {lang === "tr"
+                ? "Moderatör olarak Kullanıcılar sayfasından sağ tıklayarak beta rolü verebilirsiniz."
+                : "As a moderator you can grant beta from the Users page via right-click."}
+            </p>
+          )}
           {err && <p className="text-[11px] text-destructive mt-1">{err}</p>}
         </div>
-        <button
-          onClick={toggle}
-          disabled={busy}
-          className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition disabled:opacity-60 ${
-            isBeta
-              ? "bg-amber-500/20 text-amber-400 border-amber-500/40"
-              : "border-border hover:border-primary/40"
-          }`}
-        >
-          {isBeta ? `✓ ${t("beta.label")}` : t("beta.enable")}
-        </button>
+        <div className="shrink-0">
+          {isBeta ? (
+            <button
+              onClick={onRevoke}
+              disabled={busy}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/40 hover:bg-amber-500/30 disabled:opacity-60"
+            >
+              ✓ {t("beta.label")} · {lang === "tr" ? "kaldır" : "revoke"}
+            </button>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-border text-muted-foreground">
+              {lang === "tr" ? "Aktif değil" : "Inactive"}
+            </span>
+          )}
+        </div>
       </div>
     </Section>
   );
