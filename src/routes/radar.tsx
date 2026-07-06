@@ -63,11 +63,12 @@ function readCssVar(name: string, fallback: string): string {
 
 function RadarPage() {
   const { t, lang } = useI18n();
-  const { tier } = useTier();
+  const { tier, theme } = useTier();
   const radiusM = TIER_QUOTAS[tier].radarRadiusM;
   const mapRef = useRef<HTMLDivElement | null>(null);
   const mapInstance = useRef<google.maps.Map | null>(null);
   const markersRef = useRef<google.maps.Marker[]>([]);
+  const markerByIdRef = useRef<Map<string, google.maps.Marker>>(new Map());
   const userMarkerRef = useRef<google.maps.Marker | null>(null);
   const circleRef = useRef<google.maps.Circle | null>(null);
   const infoRef = useRef<google.maps.InfoWindow | null>(null);
