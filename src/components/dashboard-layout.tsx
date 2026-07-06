@@ -194,7 +194,10 @@ function SidebarInner({
     { to: "/profile", label: t("nav.profile"), icon: UserCircle2 },
     { to: "/kvkk", label: t("kvkk.nav"), icon: ShieldCheck },
     ...(isModerator
-      ? [{ to: "/logs", label: t("nav.logs"), icon: ClipboardList }]
+      ? [
+          { to: "/users", label: "Kullanıcılar", icon: UserCircle2 },
+          { to: "/logs", label: t("nav.logs"), icon: ClipboardList },
+        ]
       : []),
   ] as Array<{ to: string; label: string; icon: any; exact?: boolean; badge?: string }>;
 
