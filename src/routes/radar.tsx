@@ -111,7 +111,7 @@ function RadarPage() {
           disableDefaultUI: true,
           zoomControl: true,
           gestureHandling: "greedy",
-          styles: darkMapStyles,
+          styles: theme === "white" ? lightMapStyles : darkMapStyles,
         });
         infoRef.current = new g.maps.InfoWindow();
       })
@@ -119,7 +119,36 @@ function RadarPage() {
     return () => {
       cancelled = true;
     };
+    // Intentionally only on mount — theme switching handled below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Re-apply map styles when theme changes so the map matches the active palette.
+  useEffect(() => {
+    const m = mapInstance.current;
+    if (!m) return;
+    m.setOptions({ styles: theme === "white" ? lightMapStyles : darkMapStyles });
+  }, [theme]);
+
+  /** Center the map on a place, zoom in, open its info window, and select it. */
+  const focusPlace = useCallback((p: RadarPlace) => {
+    setSelected(p);
+    const map = mapInstance.current;
+    if (!map) return;
+    map.panTo({ lat: p.lat, lng: p.lng });
+    if ((map.getZoom() ?? 13) < 16) map.setZoom(16);
+    const marker = markerByIdRef.current.get(p.id);
+    if (infoRef.current && marker) {
+      infoRef.current.setContent(
+        `<div style="color:#0b1020;font-family:system-ui;padding:2px 4px;min-width:180px">
+          <div style="font-weight:700;font-size:13px">${escapeHtml(p.name)}</div>
+          <div style="font-size:11px;opacity:.7">${escapeHtml(p.primaryType ?? "")}</div>
+          <div style="margin-top:6px;font-size:12px"><b>${p.adNeed}%</b> ${lang === "tr" ? "reklam ihtiyacı" : "ad need"}</div>
+         </div>`
+      );
+      infoRef.current.open({ map, anchor: marker });
+    }
+  }, [lang]);
 
   const locateAndScan = useCallback(() => {
     setError(null);
