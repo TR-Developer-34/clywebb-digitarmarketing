@@ -196,6 +196,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: error?.message ?? null };
   };
 
+  const grantRole: Ctx["grantRole"] = async (targetUserId, role) => {
+    if (!user) return { error: "Not authenticated" };
+    const { error } = await supabase.rpc("grant_role" as never, { _target: targetUserId, _role: role } as never);
+    return { error: error?.message ?? null };
+  };
+
+  const revokeRole: Ctx["revokeRole"] = async (targetUserId, role) => {
+    if (!user) return { error: "Not authenticated" };
+    const { error } = await supabase.rpc("revoke_role" as never, { _target: targetUserId, _role: role } as never);
+    return { error: error?.message ?? null };
+  };
+
   const value: Ctx = {
     user,
     session,
@@ -211,6 +223,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     updateProfile,
     requestBetaRole,
     revokeBetaRole,
+    grantRole,
+    revokeRole,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
