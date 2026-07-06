@@ -464,6 +464,19 @@ const darkMapStyles: google.maps.MapTypeStyle[] = [
   { featureType: "administrative", elementType: "geometry", stylers: [{ color: "#374151" }] },
 ];
 
+const lightMapStyles: google.maps.MapTypeStyle[] = [
+  { elementType: "geometry", stylers: [{ color: "#f5f7fb" }] },
+  { elementType: "labels.text.stroke", stylers: [{ color: "#ffffff" }] },
+  { elementType: "labels.text.fill", stylers: [{ color: "#4b5563" }] },
+  { featureType: "road", elementType: "geometry", stylers: [{ color: "#ffffff" }] },
+  { featureType: "road.arterial", elementType: "geometry", stylers: [{ color: "#eef1f6" }] },
+  { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#e2e8f0" }] },
+  { featureType: "water", elementType: "geometry", stylers: [{ color: "#dbeafe" }] },
+  { featureType: "poi", stylers: [{ visibility: "off" }] },
+  { featureType: "transit", stylers: [{ visibility: "off" }] },
+  { featureType: "administrative", elementType: "geometry", stylers: [{ color: "#cbd5e1" }] },
+];
+
 /* ============ Business detail modal + AI recommendations ============ */
 
 type Insight = { title: string; body: string; uplift?: string; icon: "seo" | "web" | "ads" | "reviews" | "social" };
