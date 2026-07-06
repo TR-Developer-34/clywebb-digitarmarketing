@@ -56,6 +56,27 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_cache: {
+        Row: {
+          generated_at: string
+          key: string
+          payload: Json
+          updated_at: string
+        }
+        Insert: {
+          generated_at?: string
+          key: string
+          payload: Json
+          updated_at?: string
+        }
+        Update: {
+          generated_at?: string
+          key?: string
+          payload?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
