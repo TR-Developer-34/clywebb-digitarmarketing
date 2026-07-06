@@ -72,7 +72,7 @@ function Analytics() {
                   <Tooltip
                     contentStyle={{
                       background: TOOLTIP_BG,
-                      border: "1px solid oklch(1 0 0 / 0.1)",
+                      border: `1px solid ${TOOLTIP_BORDER}`,
                       borderRadius: 12,
                       fontSize: 12,
                     }}
@@ -106,7 +106,7 @@ function Analytics() {
                   <Tooltip
                     contentStyle={{
                       background: TOOLTIP_BG,
-                      border: "1px solid oklch(1 0 0 / 0.1)",
+                      border: `1px solid ${TOOLTIP_BORDER}`,
                       borderRadius: 12,
                       fontSize: 12,
                     }}
@@ -152,7 +152,7 @@ function Analytics() {
                 <Tooltip
                   contentStyle={{
                     background: TOOLTIP_BG,
-                    border: "1px solid oklch(1 0 0 / 0.1)",
+                    border: `1px solid ${TOOLTIP_BORDER}`,
                     borderRadius: 12,
                     fontSize: 12,
                   }}
