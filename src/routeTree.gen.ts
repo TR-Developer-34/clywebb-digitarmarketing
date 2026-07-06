@@ -20,6 +20,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BusinessIdRouteImport } from './routes/business.$id'
+import { Route as ApiPublicHooksRefreshAiCacheRouteImport } from './routes/api/public/hooks/refresh-ai-cache'
 
 const UsersRoute = UsersRouteImport.update({
   id: '/users',
@@ -76,6 +77,12 @@ const BusinessIdRoute = BusinessIdRouteImport.update({
   path: '/business/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksRefreshAiCacheRoute =
+  ApiPublicHooksRefreshAiCacheRouteImport.update({
+    id: '/api/public/hooks/refresh-ai-cache',
+    path: '/api/public/hooks/refresh-ai-cache',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -89,6 +96,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/users': typeof UsersRoute
   '/business/$id': typeof BusinessIdRoute
+  '/api/public/hooks/refresh-ai-cache': typeof ApiPublicHooksRefreshAiCacheRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -102,6 +110,7 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/users': typeof UsersRoute
   '/business/$id': typeof BusinessIdRoute
+  '/api/public/hooks/refresh-ai-cache': typeof ApiPublicHooksRefreshAiCacheRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -116,6 +125,7 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/users': typeof UsersRoute
   '/business/$id': typeof BusinessIdRoute
+  '/api/public/hooks/refresh-ai-cache': typeof ApiPublicHooksRefreshAiCacheRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -131,6 +141,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/users'
     | '/business/$id'
+    | '/api/public/hooks/refresh-ai-cache'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -144,6 +155,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/users'
     | '/business/$id'
+    | '/api/public/hooks/refresh-ai-cache'
   id:
     | '__root__'
     | '/'
@@ -157,6 +169,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/users'
     | '/business/$id'
+    | '/api/public/hooks/refresh-ai-cache'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -171,6 +184,7 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   UsersRoute: typeof UsersRoute
   BusinessIdRoute: typeof BusinessIdRoute
+  ApiPublicHooksRefreshAiCacheRoute: typeof ApiPublicHooksRefreshAiCacheRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -252,6 +266,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BusinessIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/refresh-ai-cache': {
+      id: '/api/public/hooks/refresh-ai-cache'
+      path: '/api/public/hooks/refresh-ai-cache'
+      fullPath: '/api/public/hooks/refresh-ai-cache'
+      preLoaderRoute: typeof ApiPublicHooksRefreshAiCacheRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -267,6 +288,7 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   UsersRoute: UsersRoute,
   BusinessIdRoute: BusinessIdRoute,
+  ApiPublicHooksRefreshAiCacheRoute: ApiPublicHooksRefreshAiCacheRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
