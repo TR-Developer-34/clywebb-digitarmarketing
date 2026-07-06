@@ -31,12 +31,16 @@ export const Route = createFileRoute("/analytics")({
 });
 
 const COLORS = [
-  "oklch(0.70 0.20 255)",
-  "oklch(0.72 0.18 195)",
-  "oklch(0.75 0.18 290)",
-  "oklch(0.78 0.17 155)",
-  "oklch(0.80 0.17 80)",
+  "var(--color-chart-1)",
+  "var(--color-chart-2)",
+  "var(--color-chart-3)",
+  "var(--color-chart-4)",
+  "var(--color-chart-5)",
 ];
+const AXIS = "var(--color-muted-foreground)";
+const GRID = "var(--color-border)";
+const TOOLTIP_BG = "var(--color-popover)";
+const TOOLTIP_BORDER = "var(--color-border)";
 
 function Analytics() {
   const { t } = useI18n();
@@ -62,19 +66,19 @@ function Analytics() {
             <div className="h-72 -ml-2">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={growthSeries}>
-                  <CartesianGrid stroke="oklch(1 0 0 / 0.06)" vertical={false} />
-                  <XAxis dataKey="m" stroke="oklch(0.68 0.03 258)" fontSize={12} tickLine={false} axisLine={false} />
-                  <YAxis stroke="oklch(0.68 0.03 258)" fontSize={12} tickLine={false} axisLine={false} />
+                  <CartesianGrid stroke={GRID} vertical={false} />
+                  <XAxis dataKey="m" stroke={AXIS} fontSize={12} tickLine={false} axisLine={false} />
+                  <YAxis stroke={AXIS} fontSize={12} tickLine={false} axisLine={false} />
                   <Tooltip
                     contentStyle={{
-                      background: "oklch(0.20 0.025 262)",
-                      border: "1px solid oklch(1 0 0 / 0.1)",
+                      background: TOOLTIP_BG,
+                      border: `1px solid ${TOOLTIP_BORDER}`,
                       borderRadius: 12,
                       fontSize: 12,
                     }}
                   />
-                  <Bar dataKey="scanned" fill="oklch(0.70 0.20 255)" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="won" fill="oklch(0.75 0.18 290)" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="scanned" fill="var(--color-chart-1)" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="won" fill="var(--color-chart-3)" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -101,8 +105,8 @@ function Analytics() {
                   </Pie>
                   <Tooltip
                     contentStyle={{
-                      background: "oklch(0.20 0.025 262)",
-                      border: "1px solid oklch(1 0 0 / 0.1)",
+                      background: TOOLTIP_BG,
+                      border: `1px solid ${TOOLTIP_BORDER}`,
                       borderRadius: 12,
                       fontSize: 12,
                     }}
@@ -142,21 +146,21 @@ function Analytics() {
                   { m: "Oct", scanned: 1510, leads: 332, won: 64 },
                 ]}
               >
-                <CartesianGrid stroke="oklch(1 0 0 / 0.06)" vertical={false} />
-                <XAxis dataKey="m" stroke="oklch(0.68 0.03 258)" fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis stroke="oklch(0.68 0.03 258)" fontSize={12} tickLine={false} axisLine={false} />
+                <CartesianGrid stroke={GRID} vertical={false} />
+                <XAxis dataKey="m" stroke={AXIS} fontSize={12} tickLine={false} axisLine={false} />
+                <YAxis stroke={AXIS} fontSize={12} tickLine={false} axisLine={false} />
                 <Tooltip
                   contentStyle={{
-                    background: "oklch(0.20 0.025 262)",
-                    border: "1px solid oklch(1 0 0 / 0.1)",
+                    background: TOOLTIP_BG,
+                    border: `1px solid ${TOOLTIP_BORDER}`,
                     borderRadius: 12,
                     fontSize: 12,
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Line type="monotone" dataKey="scanned" stroke="oklch(0.70 0.20 255)" strokeWidth={2.5} dot={false} />
-                <Line type="monotone" dataKey="leads" stroke="oklch(0.75 0.18 290)" strokeWidth={2.5} dot={false} />
-                <Line type="monotone" dataKey="won" stroke="oklch(0.78 0.17 155)" strokeWidth={2.5} dot={false} />
+                <Line type="monotone" dataKey="scanned" stroke="var(--color-chart-1)" strokeWidth={2.5} dot={false} />
+                <Line type="monotone" dataKey="leads" stroke="var(--color-chart-3)" strokeWidth={2.5} dot={false} />
+                <Line type="monotone" dataKey="won" stroke="var(--color-chart-4)" strokeWidth={2.5} dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>

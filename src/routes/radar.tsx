@@ -48,19 +48,27 @@ function loadGoogleMaps(): Promise<typeof google> {
 }
 
 function colorFor(score: number): string {
-  if (score >= 75) return "#ef4444"; // high need - red
+  if (score >= 75) return "#ef4444"; // high need - red (semantic urgency)
   if (score >= 55) return "#f59e0b"; // amber
   if (score >= 35) return "#3b82f6"; // blue
   return "#10b981"; // green - low need
 }
 
+/** Read a CSS custom property from :root, defaulting to the given fallback. */
+function readCssVar(name: string, fallback: string): string {
+  if (typeof window === "undefined") return fallback;
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return v || fallback;
+}
+
 function RadarPage() {
   const { t, lang } = useI18n();
-  const { tier } = useTier();
+  const { tier, theme } = useTier();
   const radiusM = TIER_QUOTAS[tier].radarRadiusM;
   const mapRef = useRef<HTMLDivElement | null>(null);
   const mapInstance = useRef<google.maps.Map | null>(null);
   const markersRef = useRef<google.maps.Marker[]>([]);
+  const markerByIdRef = useRef<Map<string, google.maps.Marker>>(new Map());
   const userMarkerRef = useRef<google.maps.Marker | null>(null);
   const circleRef = useRef<google.maps.Circle | null>(null);
   const infoRef = useRef<google.maps.InfoWindow | null>(null);
@@ -103,7 +111,7 @@ function RadarPage() {
           disableDefaultUI: true,
           zoomControl: true,
           gestureHandling: "greedy",
-          styles: darkMapStyles,
+          styles: theme === "white" ? lightMapStyles : darkMapStyles,
         });
         infoRef.current = new g.maps.InfoWindow();
       })
@@ -111,7 +119,36 @@ function RadarPage() {
     return () => {
       cancelled = true;
     };
+    // Intentionally only on mount — theme switching handled below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Re-apply map styles when theme changes so the map matches the active palette.
+  useEffect(() => {
+    const m = mapInstance.current;
+    if (!m) return;
+    m.setOptions({ styles: theme === "white" ? lightMapStyles : darkMapStyles });
+  }, [theme]);
+
+  /** Center the map on a place, zoom in, open its info window, and select it. */
+  const focusPlace = useCallback((p: RadarPlace) => {
+    setSelected(p);
+    const map = mapInstance.current;
+    if (!map) return;
+    map.panTo({ lat: p.lat, lng: p.lng });
+    if ((map.getZoom() ?? 13) < 16) map.setZoom(16);
+    const marker = markerByIdRef.current.get(p.id);
+    if (infoRef.current && marker) {
+      infoRef.current.setContent(
+        `<div style="color:#0b1020;font-family:system-ui;padding:2px 4px;min-width:180px">
+          <div style="font-weight:700;font-size:13px">${escapeHtml(p.name)}</div>
+          <div style="font-size:11px;opacity:.7">${escapeHtml(p.primaryType ?? "")}</div>
+          <div style="margin-top:6px;font-size:12px"><b>${p.adNeed}%</b> ${lang === "tr" ? "reklam ihtiyacı" : "ad need"}</div>
+         </div>`
+      );
+      infoRef.current.open({ map, anchor: marker });
+    }
+  }, [lang]);
 
   const locateAndScan = useCallback(() => {
     setError(null);
@@ -194,21 +231,24 @@ function RadarPage() {
       zIndex: 9999,
     });
 
-    // Radar circle — tier-based radius
+    // Radar circle — tier-based radius, painted with the active theme's primary.
+    const themePrimary = readCssVar("--primary", "oklch(0.70 0.20 255)");
+    const markerStroke = readCssVar("--background", "#0b1020");
     if (circleRef.current) circleRef.current.setMap(null);
     circleRef.current = new g.maps.Circle({
       map,
       center: coords,
       radius: radiusM,
-      strokeColor: "#3b82f6",
-      strokeOpacity: 0.6,
+      strokeColor: themePrimary,
+      strokeOpacity: 0.7,
       strokeWeight: 1.5,
-      fillColor: "#3b82f6",
-      fillOpacity: 0.06,
+      fillColor: themePrimary,
+      fillOpacity: 0.08,
     });
 
     // Place markers
     markersRef.current.forEach((m) => m.setMap(null));
+    markerByIdRef.current.clear();
     markersRef.current = places.map((p) => {
       const marker = new g.maps.Marker({
         position: { lat: p.lat, lng: p.lng },
@@ -218,27 +258,16 @@ function RadarPage() {
           path: g.maps.SymbolPath.CIRCLE,
           scale: 8 + (p.adNeed / 100) * 6,
           fillColor: colorFor(p.adNeed),
-          fillOpacity: 0.85,
-          strokeColor: "#0b1020",
+          fillOpacity: 0.9,
+          strokeColor: markerStroke,
           strokeWeight: 2,
         },
       });
-      marker.addListener("click", () => {
-        setSelected(p);
-        if (infoRef.current) {
-          infoRef.current.setContent(
-            `<div style="color:#0b1020;font-family:system-ui;padding:2px 4px;min-width:180px">
-              <div style="font-weight:700;font-size:13px">${escapeHtml(p.name)}</div>
-              <div style="font-size:11px;opacity:.7">${escapeHtml(p.primaryType ?? "")}</div>
-              <div style="margin-top:6px;font-size:12px"><b>${p.adNeed}%</b> ${lang === "tr" ? "reklam ihtiyacı" : "ad need"}</div>
-             </div>`
-          );
-          infoRef.current.open({ map, anchor: marker });
-        }
-      });
+      marker.addListener("click", () => focusPlace(p));
+      markerByIdRef.current.set(p.id, marker);
       return marker;
     });
-  }, [places, coords, lang, radiusM]);
+  }, [places, coords, lang, radiusM, theme, focusPlace]);
 
   const avg =
     places.length > 0
@@ -317,7 +346,7 @@ function RadarPage() {
                 .map((p) => (
                   <li
                     key={p.id}
-                    onClick={() => setSelected(p)}
+                    onClick={() => focusPlace(p)}
                     className={`p-3 rounded-xl cursor-pointer border transition ${
                       selected?.id === p.id
                         ? "border-primary/60 bg-primary/5"
@@ -433,6 +462,19 @@ const darkMapStyles: google.maps.MapTypeStyle[] = [
   { featureType: "poi", stylers: [{ visibility: "off" }] },
   { featureType: "transit", stylers: [{ visibility: "off" }] },
   { featureType: "administrative", elementType: "geometry", stylers: [{ color: "#374151" }] },
+];
+
+const lightMapStyles: google.maps.MapTypeStyle[] = [
+  { elementType: "geometry", stylers: [{ color: "#f5f7fb" }] },
+  { elementType: "labels.text.stroke", stylers: [{ color: "#ffffff" }] },
+  { elementType: "labels.text.fill", stylers: [{ color: "#4b5563" }] },
+  { featureType: "road", elementType: "geometry", stylers: [{ color: "#ffffff" }] },
+  { featureType: "road.arterial", elementType: "geometry", stylers: [{ color: "#eef1f6" }] },
+  { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#e2e8f0" }] },
+  { featureType: "water", elementType: "geometry", stylers: [{ color: "#dbeafe" }] },
+  { featureType: "poi", stylers: [{ visibility: "off" }] },
+  { featureType: "transit", stylers: [{ visibility: "off" }] },
+  { featureType: "administrative", elementType: "geometry", stylers: [{ color: "#cbd5e1" }] },
 ];
 
 /* ============ Business detail modal + AI recommendations ============ */

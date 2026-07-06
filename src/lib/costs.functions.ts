@@ -24,7 +24,7 @@ export type CostBreakdown = {
 export const getRealisticCosts = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(
-  async (): Promise<CostBreakdown> => {
+  async ({ context }): Promise<CostBreakdown> => {
     const fallback: CostBreakdown = {
       currency: "TRY",
       generatedAt: new Date().toISOString(),
@@ -41,6 +41,31 @@ export const getRealisticCosts = createServerFn({ method: "GET" })
       perLead: 18.5,
       assumptions: "Aylık ~40.000 işletme taraması ve ~920 nitelikli müşteri adayı varsayımı.",
     };
+
+    // 1) Prefer the cached row written by the 6-hourly background refresh job.
+    try {
+      const { data: cached } = await context.supabase
+        .from("ai_cache")
+        .select("payload, generated_at")
+        .eq("key", "realistic_costs")
+        .maybeSingle();
+      if (cached?.payload) {
+        const p = cached.payload as Partial<CostBreakdown>;
+        if (Array.isArray(p.items) && p.items.length > 0) {
+          return {
+            currency: "TRY",
+            generatedAt: cached.generated_at ?? new Date().toISOString(),
+            items: p.items,
+            totalMonthly: Number(p.totalMonthly) || fallback.totalMonthly,
+            perScan: Number(p.perScan) || fallback.perScan,
+            perLead: Number(p.perLead) || fallback.perLead,
+            assumptions: typeof p.assumptions === "string" ? p.assumptions : fallback.assumptions,
+          };
+        }
+      }
+    } catch {
+      // fall through to live AI computation
+    }
 
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) return fallback;
