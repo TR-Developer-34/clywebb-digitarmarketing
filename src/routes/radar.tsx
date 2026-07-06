@@ -48,10 +48,17 @@ function loadGoogleMaps(): Promise<typeof google> {
 }
 
 function colorFor(score: number): string {
-  if (score >= 75) return "#ef4444"; // high need - red
+  if (score >= 75) return "#ef4444"; // high need - red (semantic urgency)
   if (score >= 55) return "#f59e0b"; // amber
   if (score >= 35) return "#3b82f6"; // blue
   return "#10b981"; // green - low need
+}
+
+/** Read a CSS custom property from :root, defaulting to the given fallback. */
+function readCssVar(name: string, fallback: string): string {
+  if (typeof window === "undefined") return fallback;
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return v || fallback;
 }
 
 function RadarPage() {
