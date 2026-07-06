@@ -74,6 +74,8 @@ type Ctx = {
   updateProfile: (patch: Partial<Profile>) => Promise<{ error: string | null }>;
   requestBetaRole: () => Promise<{ error: string | null }>;
   revokeBetaRole: () => Promise<{ error: string | null }>;
+  grantRole: (targetUserId: string, role: AppRole) => Promise<{ error: string | null }>;
+  revokeRole: (targetUserId: string, role: AppRole) => Promise<{ error: string | null }>;
 };
 
 const AuthContext = createContext<Ctx | null>(null);
