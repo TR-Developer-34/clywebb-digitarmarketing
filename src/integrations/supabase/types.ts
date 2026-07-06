@@ -121,6 +121,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      grant_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _target: string
+        }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -130,6 +137,13 @@ export type Database = {
       }
       request_beta_role: { Args: never; Returns: undefined }
       revoke_beta_role: { Args: never; Returns: undefined }
+      revoke_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _target: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user" | "beta"
