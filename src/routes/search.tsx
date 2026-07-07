@@ -3,7 +3,7 @@ import { DashboardLayout } from "@/components/dashboard-layout";
 import { Badge, ScoreRing } from "@/components/ui-bits";
 import { businesses, cities, industries } from "@/lib/mock-data";
 import { useI18n, fmtMoney, tCity, tIndustry } from "@/lib/i18n";
-import { Search, MapPin, SlidersHorizontal, Star, Globe, RotateCcw, ArrowDownUp } from "lucide-react";
+import { Search, MapPin, SlidersHorizontal, Star, Globe, RotateCcw, ArrowDownUp, X, Download } from "lucide-react";
 import { useMemo, useState } from "react";
 
 type SortKey = "score" | "revenue" | "reviews" | "name";
@@ -124,12 +124,60 @@ function SearchPage() {
               <RotateCcw className="h-3.5 w-3.5" />
               {lang === "tr" ? "Filtreleri sıfırla" : "Reset filters"}
             </button>
+            <button
+              onClick={() => exportResultsCsv(results, lang)}
+              disabled={results.length === 0}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-border hover:border-primary/40 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <Download className="h-3.5 w-3.5" />
+              CSV
+            </button>
             <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
               <ArrowDownUp className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{sortLabel(sortKey)}</span>
             </span>
           </div>
+
+          {/* Active filter chips */}
+          {(query || city !== "All cities" || industry !== "All industries" || website !== "any" || minScore > 0) && (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {query && (
+                <FilterChip label={`"${query}"`} onClear={() => setQuery("")} />
+              )}
+              {city !== "All cities" && (
+                <FilterChip label={cityLabel(city)} onClear={() => setCity("All cities")} />
+              )}
+              {industry !== "All industries" && (
+                <FilterChip label={industryLabel(industry)} onClear={() => setIndustry("All industries")} />
+              )}
+              {website !== "any" && (
+                <FilterChip label={websiteLabel(website)} onClear={() => setWebsite("any")} />
+              )}
+              {minScore > 0 && (
+                <FilterChip label={`≥ ${minScore}`} onClear={() => setMinScore(0)} />
+              )}
+            </div>
+          )}
         </div>
+
+        {/* Quick stats */}
+        {results.length > 0 && (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <QuickStat label={lang === "tr" ? "Sonuç" : "Results"} value={String(results.length)} />
+            <QuickStat
+              label={lang === "tr" ? "Ort. skor" : "Avg. score"}
+              value={String(Math.round(results.reduce((s, b) => s + b.score, 0) / results.length))}
+            />
+            <QuickStat
+              label={lang === "tr" ? "En yüksek skor" : "Top score"}
+              value={String(Math.max(...results.map((b) => b.score)))}
+            />
+            <QuickStat
+              label={lang === "tr" ? "Toplam potansiyel" : "Total potential"}
+              value={fmtMoney(results.reduce((s, b) => s + b.revenuePotential, 0))}
+            />
+          </div>
+        )}
 
         {/* Map + results */}
         <div className="grid grid-cols-1 xl:grid-cols-5 gap-4 lg:gap-6">
@@ -283,4 +331,53 @@ function MapPanel() {
       </div>
     </div>
   );
+}
+
+function FilterChip({ label, onClear }: { label: string; onClear: () => void }) {
+  return (
+    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-primary/10 text-primary border border-primary/20">
+      {label}
+      <button
+        type="button"
+        onClick={onClear}
+        className="hover:bg-primary/20 rounded-full p-0.5 -mr-1"
+        aria-label="Remove filter"
+      >
+        <X className="h-3 w-3" />
+      </button>
+    </span>
+  );
+}
+
+function QuickStat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-xl glass px-4 py-3">
+      <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</div>
+      <div className="mt-1 text-lg font-semibold tabular-nums">{value}</div>
+    </div>
+  );
+}
+
+function exportResultsCsv(rows: typeof businesses, lang: "tr" | "en") {
+  const headers = ["id", "name", "industry", "city", "district", "score", "reviews", "social", "website", "revenuePotential"];
+  const escape = (v: unknown) => {
+    const s = String(v ?? "");
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const csv = [
+    headers.join(","),
+    ...rows.map((b) =>
+      [b.id, b.name, b.industry, b.city, b.district, b.score, b.reviews, b.social, b.website, b.revenuePotential]
+        .map(escape)
+        .join(",")
+    ),
+  ].join("\n");
+  const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `clyapp-search-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  void lang;
 }
