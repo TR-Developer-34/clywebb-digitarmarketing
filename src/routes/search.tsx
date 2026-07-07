@@ -124,12 +124,60 @@ function SearchPage() {
               <RotateCcw className="h-3.5 w-3.5" />
               {lang === "tr" ? "Filtreleri sıfırla" : "Reset filters"}
             </button>
+            <button
+              onClick={() => exportResultsCsv(results, lang)}
+              disabled={results.length === 0}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-border hover:border-primary/40 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <Download className="h-3.5 w-3.5" />
+              CSV
+            </button>
             <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
               <ArrowDownUp className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{sortLabel(sortKey)}</span>
             </span>
           </div>
+
+          {/* Active filter chips */}
+          {(query || city !== "All cities" || industry !== "All industries" || website !== "any" || minScore > 0) && (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {query && (
+                <FilterChip label={`"${query}"`} onClear={() => setQuery("")} />
+              )}
+              {city !== "All cities" && (
+                <FilterChip label={cityLabel(city)} onClear={() => setCity("All cities")} />
+              )}
+              {industry !== "All industries" && (
+                <FilterChip label={industryLabel(industry)} onClear={() => setIndustry("All industries")} />
+              )}
+              {website !== "any" && (
+                <FilterChip label={websiteLabel(website)} onClear={() => setWebsite("any")} />
+              )}
+              {minScore > 0 && (
+                <FilterChip label={`≥ ${minScore}`} onClear={() => setMinScore(0)} />
+              )}
+            </div>
+          )}
         </div>
+
+        {/* Quick stats */}
+        {results.length > 0 && (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <QuickStat label={lang === "tr" ? "Sonuç" : "Results"} value={String(results.length)} />
+            <QuickStat
+              label={lang === "tr" ? "Ort. skor" : "Avg. score"}
+              value={String(Math.round(results.reduce((s, b) => s + b.score, 0) / results.length))}
+            />
+            <QuickStat
+              label={lang === "tr" ? "En yüksek skor" : "Top score"}
+              value={String(Math.max(...results.map((b) => b.score)))}
+            />
+            <QuickStat
+              label={lang === "tr" ? "Toplam potansiyel" : "Total potential"}
+              value={fmtMoney(results.reduce((s, b) => s + b.revenuePotential, 0))}
+            />
+          </div>
+        )}
 
         {/* Map + results */}
         <div className="grid grid-cols-1 xl:grid-cols-5 gap-4 lg:gap-6">
