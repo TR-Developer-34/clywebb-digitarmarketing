@@ -3,7 +3,7 @@ import { DashboardLayout } from "@/components/dashboard-layout";
 import { Badge, ScoreRing } from "@/components/ui-bits";
 import { businesses, cities, industries } from "@/lib/mock-data";
 import { useI18n, fmtMoney, tCity, tIndustry } from "@/lib/i18n";
-import { Search, MapPin, SlidersHorizontal, Star, Globe, RotateCcw, ArrowDownUp } from "lucide-react";
+import { Search, MapPin, SlidersHorizontal, Star, Globe, RotateCcw, ArrowDownUp, X, Download } from "lucide-react";
 import { useMemo, useState } from "react";
 
 type SortKey = "score" | "revenue" | "reviews" | "name";
