@@ -292,17 +292,17 @@ html.theme-white .bg-white\/10 {
 
 /* Pro (black) tema: gradient-text neredeyse siyah kalıyordu — parlak beyaz/mavi ton */
 html.theme-navy .gradient-text {
-  background: linear-gradient(135deg, oklch(0.98 0.005 250), oklch(0.72 0.02 250)) !important;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  background-image: linear-gradient(135deg, oklch(0.98 0.005 250), oklch(0.72 0.02 250)) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
 }
 /* Free (beyaz) tema: parlak mor/pembe */
 html.theme-white .gradient-text {
-  background: linear-gradient(135deg, oklch(0.55 0.22 285), oklch(0.62 0.24 340)) !important;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  background-image: linear-gradient(135deg, oklch(0.55 0.22 285), oklch(0.62 0.24 340)) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
 }
 
 @utility glow-primary {
