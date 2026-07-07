@@ -211,3 +211,18 @@ function Analytics() {
     </DashboardLayout>
   );
 }
+
+function exportAnalyticsCsv(rows: Array<{ m: string; scanned: number; leads?: number; won: number }>) {
+  const headers = ["month", "scanned", "leads", "won"];
+  const csv = [
+    headers.join(","),
+    ...rows.map((r) => [r.m, r.scanned, r.leads ?? "", r.won].join(",")),
+  ].join("\n");
+  const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `clyapp-analytics-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
