@@ -332,3 +332,52 @@ function MapPanel() {
     </div>
   );
 }
+
+function FilterChip({ label, onClear }: { label: string; onClear: () => void }) {
+  return (
+    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-primary/10 text-primary border border-primary/20">
+      {label}
+      <button
+        type="button"
+        onClick={onClear}
+        className="hover:bg-primary/20 rounded-full p-0.5 -mr-1"
+        aria-label="Remove filter"
+      >
+        <X className="h-3 w-3" />
+      </button>
+    </span>
+  );
+}
+
+function QuickStat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-xl glass px-4 py-3">
+      <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</div>
+      <div className="mt-1 text-lg font-semibold tabular-nums">{value}</div>
+    </div>
+  );
+}
+
+function exportResultsCsv(rows: typeof businesses, lang: "tr" | "en") {
+  const headers = ["id", "name", "industry", "city", "district", "score", "reviews", "social", "website", "revenuePotential"];
+  const escape = (v: unknown) => {
+    const s = String(v ?? "");
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const csv = [
+    headers.join(","),
+    ...rows.map((b) =>
+      [b.id, b.name, b.industry, b.city, b.district, b.score, b.reviews, b.social, b.website, b.revenuePotential]
+        .map(escape)
+        .join(",")
+    ),
+  ].join("\n");
+  const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `clyapp-search-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  void lang;
+}
