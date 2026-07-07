@@ -114,7 +114,7 @@ function Analytics() {
             </div>
             <div className="h-72 -ml-2">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={growthSeries}>
+                <BarChart data={trimmed}>
                   <CartesianGrid stroke={GRID} vertical={false} />
                   <XAxis dataKey="m" stroke={AXIS} fontSize={12} tickLine={false} axisLine={false} />
                   <YAxis stroke={AXIS} fontSize={12} tickLine={false} axisLine={false} />
