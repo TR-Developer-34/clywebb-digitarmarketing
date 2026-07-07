@@ -3,7 +3,8 @@ import { DashboardLayout } from "@/components/dashboard-layout";
 import { useI18n } from "@/lib/i18n";
 import { StatCard, Badge } from "@/components/ui-bits";
 import { growthSeries, industryMix } from "@/lib/mock-data";
-import { TrendingUp, Users, Target, Sparkles } from "lucide-react";
+import { TrendingUp, Users, Target, Sparkles, Download } from "lucide-react";
+import { useMemo, useState } from "react";
 import {
   BarChart,
   Bar,
@@ -42,11 +43,59 @@ const GRID = "var(--color-border)";
 const TOOLTIP_BG = "var(--color-popover)";
 const TOOLTIP_BORDER = "var(--color-border)";
 
+type Range = "3m" | "6m" | "12m";
+
 function Analytics() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const [range, setRange] = useState<Range>("6m");
+
+  const rangeCount = range === "3m" ? 3 : range === "6m" ? 6 : 12;
+  const trimmed = useMemo(() => growthSeries.slice(-rangeCount), [rangeCount]);
+
+  const forecastData = useMemo(
+    () => [
+      ...trimmed,
+      { m: "Aug", scanned: 1180, leads: 244, won: 44 },
+      { m: "Sep", scanned: 1340, leads: 286, won: 53 },
+      { m: "Oct", scanned: 1510, leads: 332, won: 64 },
+    ],
+    [trimmed]
+  );
+
+  const rangeLabel = (r: Range) => ({
+    "3m": lang === "tr" ? "Son 3 ay" : "Last 3 months",
+    "6m": lang === "tr" ? "Son 6 ay" : "Last 6 months",
+    "12m": lang === "tr" ? "Son 12 ay" : "Last 12 months",
+  }[r]);
+
   return (
     <DashboardLayout title={t("analytics.title")} subtitle={t("analytics.subtitle")}>
       <div className="space-y-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-xl border border-border overflow-hidden text-xs">
+            {(["3m", "6m", "12m"] as Range[]).map((r) => (
+              <button
+                key={r}
+                onClick={() => setRange(r)}
+                className={`px-3 py-1.5 font-medium transition ${
+                  range === r
+                    ? "bg-primary/15 text-primary"
+                    : "text-muted-foreground hover:bg-white/5"
+                }`}
+              >
+                {rangeLabel(r)}
+              </button>
+            ))}
+          </div>
+          <button
+            onClick={() => exportAnalyticsCsv(trimmed)}
+            className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-border hover:border-primary/40"
+          >
+            <Download className="h-3.5 w-3.5" />
+            CSV
+          </button>
+        </div>
+
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
           <StatCard label={t("an.velocity")} value="14d" delta="-2.1d" icon={<TrendingUp className="h-5 w-5" />} accent />
           <StatCard label={t("an.mqlSql")} value="42%" delta="+5.4%" icon={<Target className="h-5 w-5" />} />
