@@ -139,16 +139,18 @@ function RadarPage() {
     if ((map.getZoom() ?? 13) < 16) map.setZoom(16);
     const marker = markerByIdRef.current.get(p.id);
     if (infoRef.current && marker) {
+      const sub = tier === "free" ? "" : escapeHtml(p.primaryType ?? "");
       infoRef.current.setContent(
         `<div style="color:#0b1020;font-family:system-ui;padding:2px 4px;min-width:180px">
           <div style="font-weight:700;font-size:13px">${escapeHtml(p.name)}</div>
-          <div style="font-size:11px;opacity:.7">${escapeHtml(p.primaryType ?? "")}</div>
+          ${sub ? `<div style="font-size:11px;opacity:.7">${sub}</div>` : ""}
           <div style="margin-top:6px;font-size:12px"><b>${p.adNeed}%</b> ${lang === "tr" ? "reklam ihtiyacı" : "ad need"}</div>
          </div>`
       );
       infoRef.current.open({ map, anchor: marker });
     }
-  }, [lang]);
+  }, [lang, tier]);
+
 
   const locateAndScan = useCallback(() => {
     setError(null);
