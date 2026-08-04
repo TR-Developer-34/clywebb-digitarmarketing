@@ -272,6 +272,7 @@ function TierAndThemeSection() {
   const { lang } = useI18n();
   const { tier, theme, setTier, setTheme, saveTheme } = useTier();
   const [savedFlag, setSavedFlag] = useState(false);
+  const [tierError, setTierError] = useState<string | null>(null);
 
   const tiers: { id: Tier; label: string; price: string; desc: string }[] = [
     { id: "free", label: "Free", price: "₺0", desc: lang === "tr" ? "Ücretsiz, temel özellikler" : "Free, core features" },
@@ -307,7 +308,17 @@ function TierAndThemeSection() {
           return (
             <button
               key={t.id}
-              onClick={() => setTier(t.id)}
+              onClick={async () => {
+                setTierError(null);
+                const res = await setTier(t.id);
+                if (!res.ok) {
+                  setTierError(
+                    lang === "tr"
+                      ? "Abonelik paketi yalnızca yetkili ekip tarafından değiştirilebilir."
+                      : "Your plan can only be changed by an authorized team member.",
+                  );
+                }
+              }}
               className={`text-left p-3 rounded-xl border transition ${
                 active
                   ? "border-primary/60 bg-primary/10"
@@ -326,6 +337,8 @@ function TierAndThemeSection() {
           );
         })}
       </div>
+
+      {tierError && <p className="mb-4 text-xs text-destructive">{tierError}</p>}
 
       {/* Theme selector */}
       <p className="text-xs uppercase font-semibold tracking-wider text-muted-foreground mb-2">
