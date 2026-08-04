@@ -140,6 +140,8 @@ function DiscoverInner({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeCity, setActiveCity] = useState("İstanbul");
+  const [selected, setSelected] = useState<RadarPlace | null>(null);
+
   const fetchNearby = useServerFn(searchNearbyBusinesses);
   const consumeQuota = useServerFn(consumeDiscoverView);
 
