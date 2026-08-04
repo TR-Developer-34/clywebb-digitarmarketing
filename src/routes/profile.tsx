@@ -131,7 +131,7 @@ function ProfilePage() {
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {lang === "tr"
-                    ? "Bu hesap (Mustafa Özkaya) ClyApp yapımcısı olarak işaretlenmiştir. Tüm taramalar, analitik ve içerik moderasyon yetkilerine erişiminiz var."
+                    ? "Bu hesap moderatör olarak işaretlenmiştir. Tüm taramalar, analitik ve içerik moderasyon yetkilerine erişiminiz var."
                     : "This account is flagged as a ClyApp maker. You have access to all scans, analytics, and content moderation."}
                 </p>
               </div>

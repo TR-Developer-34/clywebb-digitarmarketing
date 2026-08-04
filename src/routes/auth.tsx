@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { lovable } from "@/integrations/lovable";
-import { Sparkles, Loader2, Mail, Lock, User as UserIcon, ShieldCheck } from "lucide-react";
+import { Sparkles, Loader2, Mail, Lock, User as UserIcon } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -39,8 +39,6 @@ function AuthPage() {
     if (res.error) setError(res.error);
     else navigate({ to: "/" });
   };
-
-  const isModEmail = email.trim().toLowerCase() === "mustafaeenesozkaya@gmail.com";
 
   return (
     <div className="min-h-screen grid place-items-center bg-background px-4 py-12 relative overflow-hidden">
@@ -113,20 +111,6 @@ function AuthPage() {
             )}
             <Field icon={<Mail className="h-4 w-4" />} type="email" placeholder={lang === "tr" ? "E-posta" : "Email"} value={email} onChange={setEmail} required />
             <Field icon={<Lock className="h-4 w-4" />} type="password" placeholder={lang === "tr" ? "Şifre (en az 6 karakter)" : "Password (min 6)"} value={password} onChange={setPassword} required minLength={6} />
-
-            {isModEmail && mode === "signup" && (
-              <div className="flex items-start gap-2 p-3 rounded-xl border border-primary/40 bg-primary/10 text-xs">
-                <ShieldCheck className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-semibold text-primary">{lang === "tr" ? "Yapımcı hesabı tespit edildi" : "Maker account detected"}</p>
-                  <p className="text-muted-foreground mt-0.5">
-                    {lang === "tr"
-                      ? "Bu e-posta kayıt olduğunda otomatik olarak moderatör yetkilerine sahip olacak."
-                      : "This email will be granted moderator privileges automatically on signup."}
-                  </p>
-                </div>
-              </div>
-            )}
 
             {error && <p className="text-xs text-destructive">{error}</p>}
 
