@@ -4,8 +4,10 @@
  * recommendation templates. Results are upserted into `public.ai_cache`
  * so browser requests never wait on the AI gateway.
  *
- * Auth: the pg_cron job sends the project's anon apikey header. The
- * endpoint additionally rejects requests missing that header.
+ * Auth: the pg_cron job sends a private shared secret in the
+ * `x-refresh-secret` header. The secret lives in `public.private_config`,
+ * which only the service role can read, so the public anon key alone
+ * cannot trigger this endpoint.
  */
 import { createFileRoute } from "@tanstack/react-router";
 
@@ -154,15 +156,23 @@ export const Route = createFileRoute("/api/public/hooks/refresh-ai-cache")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        // Reject public requests: require the project's apikey (sent by pg_cron).
-        const apikey = request.headers.get("apikey") ?? "";
-        const expected = process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY ?? "";
-        if (!expected || apikey !== expected) {
+        // Only the scheduled pg_cron job knows this secret (stored in private_config,
+        // readable exclusively by the service role). The public anon key is NOT accepted.
+        const provided = request.headers.get("x-refresh-secret") ?? "";
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: cfg } = await supabaseAdmin
+          .from("private_config")
+          .select("value")
+          .eq("key", "refresh_cache_secret")
+          .maybeSingle();
+        const expected = cfg?.value ?? "";
+        if (!expected || provided.length !== expected.length || provided !== expected) {
           return new Response(JSON.stringify({ error: "unauthorized" }), {
             status: 401,
             headers: { "Content-Type": "application/json" },
           });
         }
+
 
         const lovableKey = process.env.LOVABLE_API_KEY;
         const results: Record<string, { ok: boolean; message?: string }> = {};

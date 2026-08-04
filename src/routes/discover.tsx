@@ -6,7 +6,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { searchNearbyBusinesses, type RadarPlace } from "@/lib/radar.functions";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { Compass, Loader2, TrendingUp, MapPin, Building2, Sparkles, Lock, Crown } from "lucide-react";
-import { useTier, TIER_QUOTAS, useDiscoverUsage } from "@/lib/tier";
+import { useTier, TIER_QUOTAS } from "@/lib/tier";
+import { consumeDiscoverView, getDiscoverStatus, type DiscoverStatus } from "@/lib/tier.functions";
 
 export const Route = createFileRoute("/discover")({
   head: () => ({
@@ -67,12 +68,16 @@ function DiscoverPage() {
   const { t, lang } = useI18n();
   const { tier } = useTier();
   const quota = TIER_QUOTAS[tier];
-  const usage = useDiscoverUsage();
-  const [usedCount, setUsedCount] = useState(0);
+  const readStatus = useServerFn(getDiscoverStatus);
+  const [status, setStatus] = useState<DiscoverStatus | null>(null);
 
   useEffect(() => {
-    setUsedCount(usage.read());
-  }, [usage]);
+    let cancelled = false;
+    readStatus()
+      .then((s) => { if (!cancelled) setStatus(s); })
+      .catch(() => { if (!cancelled) setStatus({ tier: "free", used: 0, limit: 0, remaining: 0 }); });
+    return () => { cancelled = true; };
+  }, [readStatus]);
 
   // Free plan tamamen bloklu
   if (!quota.discoverAllowed) {
@@ -92,19 +97,28 @@ function DiscoverPage() {
     );
   }
 
-  const remaining = Math.max(0, quota.discoverMonthlyViews - usedCount);
-  return <DiscoverInner remaining={remaining} onConsume={(n) => setUsedCount(n)} usage={usage} usedCount={usedCount} totalQuota={quota.discoverMonthlyViews} />;
+  const remaining = status?.remaining ?? 0;
+  const usedCount = status?.used ?? 0;
+  const totalQuota = status?.limit ?? quota.discoverMonthlyViews;
+  return (
+    <DiscoverInner
+      remaining={remaining}
+      onConsume={(s) => setStatus(s)}
+      usedCount={usedCount}
+      totalQuota={totalQuota}
+    />
+  );
 }
 
 function DiscoverInner({
-  remaining, onConsume, usage, usedCount, totalQuota,
+  remaining, onConsume, usedCount, totalQuota,
 }: {
   remaining: number;
-  onConsume: (n: number) => void;
-  usage: ReturnType<typeof useDiscoverUsage>;
+  onConsume: (s: DiscoverStatus) => void;
   usedCount: number;
   totalQuota: number;
 }) {
+
   const { t, lang } = useI18n();
   const { tier } = useTier();
   const mapRef = useRef<HTMLDivElement | null>(null);
@@ -116,6 +130,7 @@ function DiscoverInner({
   const [error, setError] = useState<string | null>(null);
   const [activeCity, setActiveCity] = useState("İstanbul");
   const fetchNearby = useServerFn(searchNearbyBusinesses);
+  const consumeQuota = useServerFn(consumeDiscoverView);
 
   // Kademe kısıtları:
   //  - Pro: yalnızca ilk 6 şehir, yükselen sektörler yok
@@ -146,7 +161,17 @@ function DiscoverInner({
   }, []);
 
   const scanAt = useCallback(async (c: { lat: number; lng: number }) => {
-    if (remaining <= 0) {
+    // Kota sunucu tarafında atomik olarak doğrulanır ve tüketilir.
+    let quotaState: DiscoverStatus;
+    try {
+      const consumed = await consumeQuota();
+      quotaState = consumed;
+      onConsume(consumed);
+      if (!consumed.allowed) {
+        setError(t("discover.limitBody"));
+        return;
+      }
+    } catch {
       setError(t("discover.limitBody"));
       return;
     }
@@ -170,10 +195,8 @@ function DiscoverInner({
     try {
       const res = await fetchNearby({ data: { ...c, radius: 25000 } });
       // Limit shown places to remaining views (kullanıcının hakkı kadarı göster)
-      const shown = res.places.slice(0, remaining);
+      const shown = res.places.slice(0, Math.max(1, quotaState.remaining + 1));
       setPlaces(shown);
-      const next = usage.bump();
-      onConsume(next);
 
       if (g && map) {
         markersRef.current = shown.map((p) =>
@@ -193,7 +216,7 @@ function DiscoverInner({
     } finally {
       setLoading(false);
     }
-  }, [fetchNearby, remaining, usage, onConsume, t]);
+  }, [fetchNearby, consumeQuota, onConsume, t]);
 
   const onCityClick = (city: typeof CITIES[number]) => {
     setActiveCity(city.name);

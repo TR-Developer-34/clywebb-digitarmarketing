@@ -77,6 +77,45 @@ export type Database = {
         }
         Relationships: []
       }
+      discover_usage: {
+        Row: {
+          count: number
+          month: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          count?: number
+          month: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          count?: number
+          month?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      private_config: {
+        Row: {
+          created_at: string
+          key: string
+          value: string
+        }
+        Insert: {
+          created_at?: string
+          key: string
+          value: string
+        }
+        Update: {
+          created_at?: string
+          key?: string
+          value?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -116,6 +155,24 @@ export type Database = {
         }
         Relationships: []
       }
+      subscriptions: {
+        Row: {
+          tier: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          tier?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          tier?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -142,6 +199,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      consume_discover_view: { Args: never; Returns: Json }
+      get_my_tier: { Args: never; Returns: string }
       grant_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -163,6 +222,10 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
           _target: string
         }
+        Returns: undefined
+      }
+      set_user_tier: {
+        Args: { _target: string; _tier: string }
         Returns: undefined
       }
     }
