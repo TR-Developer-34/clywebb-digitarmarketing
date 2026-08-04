@@ -130,6 +130,7 @@ function DiscoverInner({
   const [error, setError] = useState<string | null>(null);
   const [activeCity, setActiveCity] = useState("İstanbul");
   const fetchNearby = useServerFn(searchNearbyBusinesses);
+  const consumeQuota = useServerFn(consumeDiscoverView);
 
   // Kademe kısıtları:
   //  - Pro: yalnızca ilk 6 şehir, yükselen sektörler yok
@@ -160,7 +161,17 @@ function DiscoverInner({
   }, []);
 
   const scanAt = useCallback(async (c: { lat: number; lng: number }) => {
-    if (remaining <= 0) {
+    // Kota sunucu tarafında atomik olarak doğrulanır ve tüketilir.
+    let quotaState: DiscoverStatus;
+    try {
+      const consumed = await consumeQuota();
+      quotaState = consumed;
+      onConsume(consumed);
+      if (!consumed.allowed) {
+        setError(t("discover.limitBody"));
+        return;
+      }
+    } catch {
       setError(t("discover.limitBody"));
       return;
     }
@@ -184,10 +195,8 @@ function DiscoverInner({
     try {
       const res = await fetchNearby({ data: { ...c, radius: 25000 } });
       // Limit shown places to remaining views (kullanıcının hakkı kadarı göster)
-      const shown = res.places.slice(0, remaining);
+      const shown = res.places.slice(0, Math.max(1, quotaState.remaining + 1));
       setPlaces(shown);
-      const next = usage.bump();
-      onConsume(next);
 
       if (g && map) {
         markersRef.current = shown.map((p) =>
@@ -207,7 +216,7 @@ function DiscoverInner({
     } finally {
       setLoading(false);
     }
-  }, [fetchNearby, remaining, usage, onConsume, t]);
+  }, [fetchNearby, consumeQuota, onConsume, t]);
 
   const onCityClick = (city: typeof CITIES[number]) => {
     setActiveCity(city.name);
