@@ -190,6 +190,7 @@ function DiscoverInner({
     }
     setError(null);
     setPlaces([]);
+    setSelected(null);
     markersRef.current.forEach((m) => m.setMap(null));
     markersRef.current = [];
     setLoading(true);
@@ -212,8 +213,8 @@ function DiscoverInner({
       setPlaces(shown);
 
       if (g && map) {
-        markersRef.current = shown.map((p) =>
-          new g.maps.Marker({
+        markersRef.current = shown.map((p) => {
+          const marker = new g.maps.Marker({
             position: { lat: p.lat, lng: p.lng }, map, title: p.name,
             icon: {
               path: g.maps.SymbolPath.CIRCLE,
@@ -221,8 +222,14 @@ function DiscoverInner({
               fillColor: colorFor(p.adNeed), fillOpacity: 0.85,
               strokeColor: "#0b1020", strokeWeight: 2,
             },
-          })
-        );
+          });
+          marker.addListener("click", () => {
+            setSelected(p);
+            map.panTo({ lat: p.lat, lng: p.lng });
+            if ((map.getZoom() ?? 12) < 15) map.setZoom(15);
+          });
+          return marker;
+        });
       }
     } catch (e: any) {
       setError(String(e?.message ?? e));
@@ -231,10 +238,11 @@ function DiscoverInner({
     }
   }, [fetchNearby, consumeQuota, onConsume, t]);
 
-  const onCityClick = (city: typeof CITIES[number]) => {
+  const onCityClick = (city: { name: string; lat: number; lng: number }) => {
     setActiveCity(city.name);
     scanAt({ lat: city.lat, lng: city.lng });
   };
+
 
   return (
     <DashboardLayout
