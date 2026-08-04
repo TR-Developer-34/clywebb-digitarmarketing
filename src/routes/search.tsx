@@ -3,16 +3,39 @@ import { DashboardLayout } from "@/components/dashboard-layout";
 import { Badge, ScoreRing } from "@/components/ui-bits";
 import { businesses, cities, industries } from "@/lib/mock-data";
 import { useI18n, fmtMoney, tCity, tIndustry } from "@/lib/i18n";
-import { Search, MapPin, SlidersHorizontal, Star, Globe, RotateCcw, ArrowDownUp, X, Download } from "lucide-react";
+import {
+  Search,
+  MapPin,
+  SlidersHorizontal,
+  Star,
+  Globe,
+  RotateCcw,
+  ArrowDownUp,
+  X,
+  Download,
+  LayoutGrid,
+  Rows3,
+  Zap,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 
 type SortKey = "score" | "revenue" | "reviews" | "name";
+type ViewMode = "grid" | "table";
+type Preset = "noSite" | "hot" | "bigDeal" | "fresh";
 
 export const Route = createFileRoute("/search")({
   head: () => ({
     meta: [
-      { title: "Business Search — ClyApp" },
-      { name: "description", content: "Find high-intent businesses across Türkiye with AI scoring, filters, and a live map." },
+      { title: "İşletme Ara — ClyApp" },
+      {
+        name: "description",
+        content:
+          "Türkiye genelinde yüksek potansiyelli işletmeleri yapay zekâ skoru, hızlı filtreler ve canlı harita ile bulun.",
+      },
+      { property: "og:title", content: "İşletme Ara — ClyApp" },
+      { property: "og:description", content: "AI skoru, filtreler ve harita ile işletme keşfi." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: SearchPage,
@@ -20,12 +43,16 @@ export const Route = createFileRoute("/search")({
 
 function SearchPage() {
   const { t, lang } = useI18n();
+  const tr = lang === "tr";
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("All cities");
   const [industry, setIndustry] = useState("All industries");
   const [minScore, setMinScore] = useState(0);
   const [sortKey, setSortKey] = useState<SortKey>("score");
   const [website, setWebsite] = useState<"any" | "missing" | "outdated" | "modern">("any");
+  const [minRevenue, setMinRevenue] = useState(0);
+  const [onlyNew, setOnlyNew] = useState(false);
+  const [view, setView] = useState<ViewMode>("grid");
 
   const cityLabel = (c: string) => (c === "All cities" ? t("search.allCities") : tCity(t, c));
   const industryLabel = (i: string) =>
@@ -34,7 +61,29 @@ function SearchPage() {
   const resetFilters = () => {
     setQuery(""); setCity("All cities"); setIndustry("All industries");
     setMinScore(0); setSortKey("score"); setWebsite("any");
+    setMinRevenue(0); setOnlyNew(false);
   };
+
+  const presetActive = (p: Preset) =>
+    p === "noSite" ? website === "missing"
+      : p === "hot" ? minScore >= 80
+        : p === "bigDeal" ? minRevenue >= 50000
+          : onlyNew;
+
+  const togglePreset = (p: Preset) => {
+    if (p === "noSite") setWebsite(website === "missing" ? "any" : "missing");
+    else if (p === "hot") setMinScore(minScore >= 80 ? 0 : 80);
+    else if (p === "bigDeal") setMinRevenue(minRevenue >= 50000 ? 0 : 50000);
+    else setOnlyNew(!onlyNew);
+  };
+
+  const presetLabel = (p: Preset) =>
+    ({
+      noSite: tr ? "Web sitesi yok" : "No website",
+      hot: tr ? "Skor 80+" : "Score 80+",
+      bigDeal: tr ? "Yüksek gelir" : "High revenue",
+      fresh: tr ? "Yeni fırsatlar" : "New opportunities",
+    }[p]);
 
   const results = useMemo(() => {
     const filtered = businesses.filter(
@@ -43,6 +92,8 @@ function SearchPage() {
         (city === "All cities" || b.city === city) &&
         (industry === "All industries" || b.industry === industry) &&
         (website === "any" || b.website === website) &&
+        b.revenuePotential >= minRevenue &&
+        (!onlyNew || b.status === "new") &&
         b.score >= minScore
     );
     const sorted = [...filtered];
@@ -51,21 +102,28 @@ function SearchPage() {
     else if (sortKey === "reviews") sorted.sort((a, b) => b.reviews - a.reviews);
     else sorted.sort((a, b) => a.name.localeCompare(b.name));
     return sorted;
-  }, [query, city, industry, minScore, sortKey, website]);
+  }, [query, city, industry, minScore, sortKey, website, minRevenue, onlyNew]);
 
   const sortLabel = (k: SortKey) => ({
-    score: lang === "tr" ? "Skor (yüksek → düşük)" : "Score (high → low)",
-    revenue: lang === "tr" ? "Potansiyel gelir" : "Revenue potential",
-    reviews: lang === "tr" ? "Yorum puanı" : "Review rating",
-    name: lang === "tr" ? "İsme göre (A → Z)" : "Name (A → Z)",
+    score: tr ? "Skor (yüksek → düşük)" : "Score (high → low)",
+    revenue: tr ? "Potansiyel gelir" : "Revenue potential",
+    reviews: tr ? "Yorum puanı" : "Review rating",
+    name: tr ? "İsme göre (A → Z)" : "Name (A → Z)",
   }[k]);
 
   const websiteLabel = (v: typeof website) => ({
-    any: lang === "tr" ? "Web sitesi (hepsi)" : "Website (any)",
-    missing: lang === "tr" ? "Web sitesi yok" : "Missing website",
-    outdated: lang === "tr" ? "Eski web sitesi" : "Outdated website",
-    modern: lang === "tr" ? "Modern web sitesi" : "Modern website",
+    any: tr ? "Web sitesi (hepsi)" : "Website (any)",
+    missing: tr ? "Web sitesi yok" : "Missing website",
+    outdated: tr ? "Eski web sitesi" : "Outdated website",
+    modern: tr ? "Modern web sitesi" : "Modern website",
   }[v]);
+
+  const siteStatusLabel = (v: "missing" | "outdated" | "modern") => ({
+    missing: tr ? "site yok" : "no site",
+    outdated: tr ? "eski site" : "outdated",
+    modern: tr ? "modern site" : "modern",
+  }[v]);
+
 
   return (
     <DashboardLayout
