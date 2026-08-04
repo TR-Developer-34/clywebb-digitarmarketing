@@ -417,6 +417,92 @@ function DiscoverInner({
   );
 }
 
+/** Seçilen işletmenin bilgi kartı. Pro kısmi, Pro Plus tam görünüm alır. */
+function PlaceDetail({
+  place: p,
+  tier,
+  lang,
+  onClose,
+}: {
+  place: RadarPlace;
+  tier: "free" | "pro" | "proPlus";
+  lang: "tr" | "en";
+  onClose: () => void;
+}) {
+  const full = tier === "proPlus";
+  const tr = lang === "tr";
+  return (
+    <div className="mt-3 rounded-xl border border-border bg-white/[0.03] p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-semibold text-sm truncate">{p.name}</p>
+          <p className="text-[11px] text-muted-foreground capitalize">{p.primaryType?.replace(/_/g, " ")}</p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <span
+            className="px-2 py-1 rounded-full text-[11px] font-bold tabular-nums"
+            style={{
+              background: `color-mix(in oklab, ${colorFor(p.adNeed)} 25%, transparent)`,
+              color: colorFor(p.adNeed),
+              border: `1.5px solid ${colorFor(p.adNeed)}`,
+            }}
+          >
+            {p.adNeed}%
+          </span>
+          <button onClick={onClose} className="text-xs text-muted-foreground hover:text-foreground px-1.5">✕</button>
+        </div>
+      </div>
+
+      <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+        <div className="flex items-start gap-2 p-2 rounded-lg bg-white/[0.03] border border-border">
+          <Star className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+          <span>{p.rating !== undefined ? `${p.rating.toFixed(1)}★ (${p.userRatingCount ?? 0})` : "—"}</span>
+        </div>
+        <div className="flex items-start gap-2 p-2 rounded-lg bg-white/[0.03] border border-border min-w-0">
+          <Globe className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+          {p.website ? (
+            full ? (
+              <a href={p.website} target="_blank" rel="noreferrer" className="text-primary hover:underline truncate inline-flex items-center gap-1">
+                {p.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            ) : (
+              <span>{tr ? "Web sitesi var" : "Has a website"}</span>
+            )
+          ) : (
+            <span className="text-amber-500">{tr ? "Web sitesi yok" : "No website"}</span>
+          )}
+        </div>
+        {full && p.address && (
+          <div className="flex items-start gap-2 p-2 rounded-lg bg-white/[0.03] border border-border sm:col-span-2">
+            <MapPin className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+            <span>{p.address}</span>
+          </div>
+        )}
+        {full && p.phone && (
+          <div className="flex items-start gap-2 p-2 rounded-lg bg-white/[0.03] border border-border">
+            <Phone className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+            <a href={`tel:${p.phone}`} className="text-primary hover:underline">{p.phone}</a>
+          </div>
+        )}
+      </div>
+
+      <p className="mt-3 text-[11px] text-muted-foreground">
+        <span className="font-semibold text-foreground">{tr ? "Radar notu: " : "Radar note: "}</span>
+        {p.reason}
+      </p>
+
+      {!full && (
+        <p className="mt-2 inline-flex items-center gap-1 text-[11px] text-primary">
+          <Crown className="h-3 w-3" />
+          {tr ? "Adres, telefon ve tam detay için Pro Plus" : "Address, phone and full detail on Pro Plus"}
+        </p>
+      )}
+    </div>
+  );
+}
+
+
 function SectionTitle({ icon, title, hint }: { icon: React.ReactNode; title: string; hint?: string }) {
   return (
     <div className="mb-3 flex items-center justify-between">
