@@ -67,12 +67,16 @@ function DiscoverPage() {
   const { t, lang } = useI18n();
   const { tier } = useTier();
   const quota = TIER_QUOTAS[tier];
-  const usage = useDiscoverUsage();
-  const [usedCount, setUsedCount] = useState(0);
+  const readStatus = useServerFn(getDiscoverStatus);
+  const [status, setStatus] = useState<DiscoverStatus | null>(null);
 
   useEffect(() => {
-    setUsedCount(usage.read());
-  }, [usage]);
+    let cancelled = false;
+    readStatus()
+      .then((s) => { if (!cancelled) setStatus(s); })
+      .catch(() => { if (!cancelled) setStatus({ tier: "free", used: 0, limit: 0, remaining: 0 }); });
+    return () => { cancelled = true; };
+  }, [readStatus]);
 
   // Free plan tamamen bloklu
   if (!quota.discoverAllowed) {
@@ -92,19 +96,28 @@ function DiscoverPage() {
     );
   }
 
-  const remaining = Math.max(0, quota.discoverMonthlyViews - usedCount);
-  return <DiscoverInner remaining={remaining} onConsume={(n) => setUsedCount(n)} usage={usage} usedCount={usedCount} totalQuota={quota.discoverMonthlyViews} />;
+  const remaining = status?.remaining ?? 0;
+  const usedCount = status?.used ?? 0;
+  const totalQuota = status?.limit ?? quota.discoverMonthlyViews;
+  return (
+    <DiscoverInner
+      remaining={remaining}
+      onConsume={(s) => setStatus(s)}
+      usedCount={usedCount}
+      totalQuota={totalQuota}
+    />
+  );
 }
 
 function DiscoverInner({
-  remaining, onConsume, usage, usedCount, totalQuota,
+  remaining, onConsume, usedCount, totalQuota,
 }: {
   remaining: number;
-  onConsume: (n: number) => void;
-  usage: ReturnType<typeof useDiscoverUsage>;
+  onConsume: (s: DiscoverStatus) => void;
   usedCount: number;
   totalQuota: number;
 }) {
+
   const { t, lang } = useI18n();
   const { tier } = useTier();
   const mapRef = useRef<HTMLDivElement | null>(null);
