@@ -30,6 +30,17 @@ const CITIES: Array<{ name: string; lat: number; lng: number; trend: number }> =
   { name: "Gaziantep", lat: 37.0662, lng: 37.3833, trend: 69 },
 ];
 
+/** Yurt dışı keşif noktaları — Pro ve Pro Plus üyeler için. */
+const WORLD_CITIES: Array<{ name: string; country: string; flag: string; lat: number; lng: number }> = [
+  { name: "London", country: "UK", flag: "🇬🇧", lat: 51.5074, lng: -0.1278 },
+  { name: "Berlin", country: "DE", flag: "🇩🇪", lat: 52.52, lng: 13.405 },
+  { name: "Amsterdam", country: "NL", flag: "🇳🇱", lat: 52.3676, lng: 4.9041 },
+  { name: "Dubai", country: "AE", flag: "🇦🇪", lat: 25.2048, lng: 55.2708 },
+  { name: "New York", country: "US", flag: "🇺🇸", lat: 40.7128, lng: -74.006 },
+  { name: "Paris", country: "FR", flag: "🇫🇷", lat: 48.8566, lng: 2.3522 },
+];
+
+
 const SECTORS: Array<{ key: string; tr: string; en: string; growth: number }> = [
   { key: "restaurant", tr: "Restoran & Kafe", en: "Restaurants & Cafés", growth: 34 },
   { key: "beauty_salon", tr: "Güzellik & Bakım", en: "Beauty & Care", growth: 47 },
