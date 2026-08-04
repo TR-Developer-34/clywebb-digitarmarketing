@@ -356,36 +356,51 @@ function RadarPage() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="font-medium text-sm truncate">{p.name}</p>
-                        <p className="text-[11px] text-muted-foreground truncate">
-                          {p.primaryType?.replace(/_/g, " ") ?? ""}
-                        </p>
-                        <div className="mt-1.5 flex items-center gap-2 text-[11px] text-muted-foreground">
-                          {p.rating !== undefined && (
-                            <span className="inline-flex items-center gap-0.5">
-                              <Star className="h-3 w-3" /> {p.rating.toFixed(1)}
-                              {p.userRatingCount ? ` (${p.userRatingCount})` : ""}
-                            </span>
-                          )}
-                          {p.website ? (
-                            <span className="inline-flex items-center gap-0.5">
-                              <Globe className="h-3 w-3" />{" "}
-                              {lang === "tr" ? "web var" : "site"}
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-0.5 text-amber-400">
-                              <Globe className="h-3 w-3" />{" "}
-                              {lang === "tr" ? "web yok" : "no site"}
-                            </span>
-                          )}
-                          {p.phone && (
-                            <span className="inline-flex items-center gap-0.5">
-                              <Phone className="h-3 w-3" />
-                            </span>
-                          )}
-                        </div>
+                        {tier === "free" ? (
+                          <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                            <Lock className="h-3 w-3" />
+                            {lang === "tr" ? "Detaylar Pro planında" : "Details on Pro"}
+                          </p>
+                        ) : (
+                          <>
+                            <p className="text-[11px] text-muted-foreground truncate">
+                              {p.primaryType?.replace(/_/g, " ") ?? ""}
+                            </p>
+                            <div className="mt-1.5 flex items-center gap-2 text-[11px] text-muted-foreground">
+                              {p.rating !== undefined && (
+                                <span className="inline-flex items-center gap-0.5">
+                                  <Star className="h-3 w-3" /> {p.rating.toFixed(1)}
+                                  {p.userRatingCount ? ` (${p.userRatingCount})` : ""}
+                                </span>
+                              )}
+                              {p.website ? (
+                                <span className="inline-flex items-center gap-0.5">
+                                  <Globe className="h-3 w-3" />{" "}
+                                  {lang === "tr" ? "web var" : "site"}
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-0.5 text-amber-400">
+                                  <Globe className="h-3 w-3" />{" "}
+                                  {lang === "tr" ? "web yok" : "no site"}
+                                </span>
+                              )}
+                              {p.phone && (
+                                <span className="inline-flex items-center gap-0.5">
+                                  <Phone className="h-3 w-3" />
+                                </span>
+                              )}
+                              {tier === "proPlus" && p.address && (
+                                <span className="inline-flex items-center gap-0.5 truncate max-w-[10rem]">
+                                  <MapPin className="h-3 w-3" /> {p.address}
+                                </span>
+                              )}
+                            </div>
+                          </>
+                        )}
                       </div>
                       <NeedBadge score={p.adNeed} />
                     </div>
+
                   </li>
                 ))}
             </ul>
