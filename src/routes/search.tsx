@@ -161,6 +161,27 @@ function SearchPage() {
             </div>
           </div>
 
+          {/* Hızlı filtreler */}
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 text-[11px] uppercase tracking-wider text-muted-foreground mr-1">
+              <Zap className="h-3.5 w-3.5 text-primary" />
+              {tr ? "Hızlı filtreler" : "Quick filters"}
+            </span>
+            {(["noSite", "hot", "bigDeal", "fresh"] as Preset[]).map((p) => (
+              <button
+                key={p}
+                onClick={() => togglePreset(p)}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition ${
+                  presetActive(p)
+                    ? "bg-primary/15 text-primary border-primary/40"
+                    : "border-border text-muted-foreground hover:border-primary/30"
+                }`}
+              >
+                {presetLabel(p)}
+              </button>
+            ))}
+          </div>
+
           <div className="mt-4 flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -175,12 +196,30 @@ function SearchPage() {
               className="flex-1 max-w-xs accent-[color:var(--color-primary)]"
             />
             <span className="text-sm font-semibold tabular-nums w-10">{minScore}</span>
+
+            <div className="inline-flex rounded-lg border border-border overflow-hidden">
+              <button
+                onClick={() => setView("grid")}
+                aria-label={tr ? "Kart görünümü" : "Card view"}
+                className={`px-2 py-1.5 ${view === "grid" ? "bg-primary/15 text-primary" : "text-muted-foreground"}`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+              </button>
+              <button
+                onClick={() => setView("table")}
+                aria-label={tr ? "Tablo görünümü" : "Table view"}
+                className={`px-2 py-1.5 ${view === "table" ? "bg-primary/15 text-primary" : "text-muted-foreground"}`}
+              >
+                <Rows3 className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
             <button
               onClick={resetFilters}
               className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-border hover:border-primary/40"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              {lang === "tr" ? "Filtreleri sıfırla" : "Reset filters"}
+              {tr ? "Filtreleri sıfırla" : "Reset filters"}
             </button>
             <button
               onClick={() => exportResultsCsv(results, lang)}
@@ -197,7 +236,7 @@ function SearchPage() {
           </div>
 
           {/* Active filter chips */}
-          {(query || city !== "All cities" || industry !== "All industries" || website !== "any" || minScore > 0) && (
+          {(query || city !== "All cities" || industry !== "All industries" || website !== "any" || minScore > 0 || minRevenue > 0 || onlyNew) && (
             <div className="mt-3 flex flex-wrap gap-1.5">
               {query && (
                 <FilterChip label={`"${query}"`} onClear={() => setQuery("")} />
@@ -214,6 +253,12 @@ function SearchPage() {
               {minScore > 0 && (
                 <FilterChip label={`≥ ${minScore}`} onClear={() => setMinScore(0)} />
               )}
+              {minRevenue > 0 && (
+                <FilterChip label={`≥ ${fmtMoney(minRevenue)}`} onClear={() => setMinRevenue(0)} />
+              )}
+              {onlyNew && (
+                <FilterChip label={tr ? "Yeni fırsatlar" : "New opportunities"} onClear={() => setOnlyNew(false)} />
+              )}
             </div>
           )}
         </div>
@@ -221,17 +266,17 @@ function SearchPage() {
         {/* Quick stats */}
         {results.length > 0 && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <QuickStat label={lang === "tr" ? "Sonuç" : "Results"} value={String(results.length)} />
+            <QuickStat label={tr ? "Sonuç" : "Results"} value={String(results.length)} />
             <QuickStat
-              label={lang === "tr" ? "Ort. skor" : "Avg. score"}
+              label={tr ? "Ort. skor" : "Avg. score"}
               value={String(Math.round(results.reduce((s, b) => s + b.score, 0) / results.length))}
             />
             <QuickStat
-              label={lang === "tr" ? "En yüksek skor" : "Top score"}
+              label={tr ? "En yüksek skor" : "Top score"}
               value={String(Math.max(...results.map((b) => b.score)))}
             />
             <QuickStat
-              label={lang === "tr" ? "Toplam potansiyel" : "Total potential"}
+              label={tr ? "Toplam potansiyel" : "Total potential"}
               value={fmtMoney(results.reduce((s, b) => s + b.revenuePotential, 0))}
             />
           </div>
@@ -241,56 +286,96 @@ function SearchPage() {
         <div className="grid grid-cols-1 xl:grid-cols-5 gap-4 lg:gap-6">
           <MapPanel />
 
-          <div className="xl:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-3 lg:gap-4">
-            {results.map((b) => (
-              <Link
-                key={b.id}
-                to="/business/$id"
-                params={{ id: b.id }}
-                className="group rounded-2xl glass p-4 lg:p-5 hover:border-primary/40 transition-all"
-              >
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-                  <div className="min-w-0">
-                    <p className="text-xs text-muted-foreground">{tIndustry(t, b.industry)}</p>
-                    <h3 className="mt-0.5 font-semibold truncate group-hover:text-primary transition">
-                      {b.name}
-                    </h3>
-                    <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-                      <MapPin className="h-3 w-3" />
-                      {b.district}, {tCity(t, b.city)}
-                    </p>
-                  </div>
-                  <ScoreRing score={b.score} size={56} />
-                </div>
-
-                <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-                  <Mini icon={<Globe className="h-3.5 w-3.5" />} label={b.website} />
-                  <Mini icon={<Star className="h-3.5 w-3.5" />} label={`${b.reviews} ★`} />
-                  <Mini label={`${b.social}% ${t("search.socialSuffix")}`} />
-                </div>
-
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {b.needs.slice(0, 3).map((n) => (
-                    <Badge key={n} variant="primary">
-                      {n}
-                    </Badge>
-                  ))}
-                </div>
-
-                <div className="mt-4 pt-4 border-t border-border flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">{t("search.revenuePotential")}</span>
-                  <span className="font-semibold tabular-nums">
-                    {fmtMoney(b.revenuePotential)}
-                  </span>
-                </div>
-              </Link>
-            ))}
+          <div className="xl:col-span-3">
             {results.length === 0 && (
-              <div className="md:col-span-2 text-center py-16 text-muted-foreground rounded-2xl glass">
+              <div className="text-center py-16 text-muted-foreground rounded-2xl glass">
                 {t("search.empty")}
               </div>
             )}
+
+            {results.length > 0 && view === "table" && (
+              <div className="rounded-2xl glass overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground border-b border-border">
+                      <th className="px-4 py-3">{tr ? "İşletme" : "Business"}</th>
+                      <th className="px-4 py-3">{tr ? "Şehir" : "City"}</th>
+                      <th className="px-4 py-3">{tr ? "Site" : "Site"}</th>
+                      <th className="px-4 py-3 text-right">{tr ? "Skor" : "Score"}</th>
+                      <th className="px-4 py-3 text-right">{tr ? "Potansiyel" : "Potential"}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {results.map((b) => (
+                      <tr key={b.id} className="border-b border-border last:border-0 hover:bg-primary/5">
+                        <td className="px-4 py-3">
+                          <Link to="/business/$id" params={{ id: b.id }} className="font-medium hover:text-primary">
+                            {b.name}
+                          </Link>
+                          <div className="text-[11px] text-muted-foreground">{tIndustry(t, b.industry)}</div>
+                        </td>
+                        <td className="px-4 py-3 text-xs text-muted-foreground">
+                          {b.district}, {tCity(t, b.city)}
+                        </td>
+                        <td className="px-4 py-3 text-xs">{siteStatusLabel(b.website)}</td>
+                        <td className="px-4 py-3 text-right font-semibold tabular-nums">{b.score}</td>
+                        <td className="px-4 py-3 text-right tabular-nums">{fmtMoney(b.revenuePotential)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {results.length > 0 && view === "grid" && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lg:gap-4">
+                {results.map((b) => (
+                  <Link
+                    key={b.id}
+                    to="/business/$id"
+                    params={{ id: b.id }}
+                    className="group rounded-2xl glass p-4 lg:p-5 hover:border-primary/40 transition-all"
+                  >
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+                      <div className="min-w-0">
+                        <p className="text-xs text-muted-foreground">{tIndustry(t, b.industry)}</p>
+                        <h3 className="mt-0.5 font-semibold truncate group-hover:text-primary transition">
+                          {b.name}
+                        </h3>
+                        <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+                          <MapPin className="h-3 w-3" />
+                          {b.district}, {tCity(t, b.city)}
+                        </p>
+                      </div>
+                      <ScoreRing score={b.score} size={56} />
+                    </div>
+
+                    <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+                      <Mini icon={<Globe className="h-3.5 w-3.5" />} label={siteStatusLabel(b.website)} />
+                      <Mini icon={<Star className="h-3.5 w-3.5" />} label={`${b.reviews} ★`} />
+                      <Mini label={`${b.social}% ${t("search.socialSuffix")}`} />
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {b.needs.slice(0, 3).map((n) => (
+                        <Badge key={n} variant="primary">
+                          {n}
+                        </Badge>
+                      ))}
+                    </div>
+
+                    <div className="mt-4 pt-4 border-t border-border flex items-center justify-between text-xs">
+                      <span className="text-muted-foreground">{t("search.revenuePotential")}</span>
+                      <span className="font-semibold tabular-nums">
+                        {fmtMoney(b.revenuePotential)}
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
+
         </div>
       </div>
     </DashboardLayout>
