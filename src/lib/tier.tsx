@@ -49,21 +49,16 @@ export const TIER_QUOTAS: Record<
 type Ctx = {
   tier: Tier;
   theme: Theme;
-  setTier: (t: Tier) => void;
+  tierLoading: boolean;
+  /** Paket değişimi sunucuda doğrulanır; yalnızca moderatör/admin yapabilir. */
+  setTier: (t: Tier, targetUserId?: string) => Promise<{ ok: boolean; error?: string }>;
+  refreshTier: () => Promise<void>;
   setTheme: (t: Theme) => void;
   saveTheme: () => void;
 };
 
 const TierContext = createContext<Ctx | null>(null);
 
-function readTier(): Tier {
-  if (typeof window === "undefined") return "free";
-  try {
-    const v = localStorage.getItem(TIER_KEY);
-    if (v === "free" || v === "pro" || v === "proPlus") return v;
-  } catch {}
-  return "free";
-}
 function readTheme(fallback: Theme): Theme {
   if (typeof window === "undefined") return fallback;
   try {
@@ -76,13 +71,34 @@ function readTheme(fallback: Theme): Theme {
 export function TierProvider({ children }: { children: ReactNode }) {
   const [tier, setTierState] = useState<Tier>("free");
   const [theme, setThemeState] = useState<Theme>("white");
+  const [tierLoading, setTierLoading] = useState(true);
+
+  const refreshTier = useCallback(async () => {
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) {
+        setTierState("free");
+        return;
+      }
+      const res = await getMyTier();
+      setTierState(res.tier);
+    } catch {
+      setTierState("free");
+    } finally {
+      setTierLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    const t = readTier();
-    const th = readTheme(defaultThemeForTier(t));
-    setTierState(t);
-    setThemeState(th);
-  }, []);
+    setThemeState(readTheme("white"));
+    void refreshTier();
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
+        void refreshTier();
+      }
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [refreshTier]);
 
   useEffect(() => {
     if (typeof document === "undefined") return;
@@ -91,13 +107,26 @@ export function TierProvider({ children }: { children: ReactNode }) {
     root.classList.add(`theme-${theme}`);
   }, [theme]);
 
-  const setTier = (t: Tier) => {
-    setTierState(t);
-    try { localStorage.setItem(TIER_KEY, t); } catch {}
-    const nextTheme = defaultThemeForTier(t);
-    setThemeState(nextTheme);
-    try { localStorage.setItem(THEME_KEY, nextTheme); } catch {}
-  };
+  const setTier = useCallback(
+    async (t: Tier, targetUserId?: string) => {
+      try {
+        const { data } = await supabase.auth.getUser();
+        const uid = targetUserId ?? data.user?.id;
+        if (!uid) return { ok: false, error: "Oturum bulunamadı." };
+        await setUserTier({ data: { userId: uid, tier: t } });
+        if (!targetUserId || targetUserId === data.user?.id) {
+          setTierState(t);
+          const nextTheme = defaultThemeForTier(t);
+          setThemeState(nextTheme);
+          try { localStorage.setItem(THEME_KEY, nextTheme); } catch {}
+        }
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: e instanceof Error ? e.message : "Bu işlem için yetkiniz yok." };
+      }
+    },
+    [],
+  );
 
   const setTheme = (t: Theme) => setThemeState(t);
   const saveTheme = () => {
@@ -105,7 +134,7 @@ export function TierProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <TierContext.Provider value={{ tier, theme, setTier, setTheme, saveTheme }}>
+    <TierContext.Provider value={{ tier, theme, tierLoading, setTier, refreshTier, setTheme, saveTheme }}>
       {children}
     </TierContext.Provider>
   );
@@ -121,24 +150,3 @@ export function tierLabel(t: Tier): string {
   return t === "free" ? "Free" : t === "pro" ? "Pro" : "Pro Plus";
 }
 
-/** Discover aylık kullanım sayacı — takvim ayına göre localStorage'da tutulur */
-export function useDiscoverUsage() {
-  const monthKey = () => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-  };
-  const storageKey = `clyapp.discover.usage.${monthKey()}`;
-  const read = (): number => {
-    if (typeof window === "undefined") return 0;
-    try {
-      return Number(localStorage.getItem(storageKey) ?? "0") || 0;
-    } catch { return 0; }
-  };
-  const bump = () => {
-    if (typeof window === "undefined") return 0;
-    const next = read() + 1;
-    try { localStorage.setItem(storageKey, String(next)); } catch {}
-    return next;
-  };
-  return { read, bump };
-}
