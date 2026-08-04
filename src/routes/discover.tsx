@@ -5,7 +5,7 @@ import { useI18n } from "@/lib/i18n";
 import { useServerFn } from "@tanstack/react-start";
 import { searchNearbyBusinesses, type RadarPlace } from "@/lib/radar.functions";
 import { useEffect, useRef, useState, useCallback } from "react";
-import { Compass, Loader2, TrendingUp, MapPin, Building2, Sparkles, Lock, Crown } from "lucide-react";
+import { Compass, Loader2, TrendingUp, MapPin, Building2, Sparkles, Lock, Crown, Globe, Phone, Star, ExternalLink, Globe2 } from "lucide-react";
 import { useTier, TIER_QUOTAS } from "@/lib/tier";
 import { consumeDiscoverView, getDiscoverStatus, type DiscoverStatus } from "@/lib/tier.functions";
 
@@ -29,6 +29,17 @@ const CITIES: Array<{ name: string; lat: number; lng: number; trend: number }> =
   { name: "Konya", lat: 37.8746, lng: 32.4932, trend: 58 },
   { name: "Gaziantep", lat: 37.0662, lng: 37.3833, trend: 69 },
 ];
+
+/** Yurt dışı keşif noktaları — Pro ve Pro Plus üyeler için. */
+const WORLD_CITIES: Array<{ name: string; country: string; flag: string; lat: number; lng: number }> = [
+  { name: "London", country: "UK", flag: "🇬🇧", lat: 51.5074, lng: -0.1278 },
+  { name: "Berlin", country: "DE", flag: "🇩🇪", lat: 52.52, lng: 13.405 },
+  { name: "Amsterdam", country: "NL", flag: "🇳🇱", lat: 52.3676, lng: 4.9041 },
+  { name: "Dubai", country: "AE", flag: "🇦🇪", lat: 25.2048, lng: 55.2708 },
+  { name: "New York", country: "US", flag: "🇺🇸", lat: 40.7128, lng: -74.006 },
+  { name: "Paris", country: "FR", flag: "🇫🇷", lat: 48.8566, lng: 2.3522 },
+];
+
 
 const SECTORS: Array<{ key: string; tr: string; en: string; growth: number }> = [
   { key: "restaurant", tr: "Restoran & Kafe", en: "Restaurants & Cafés", growth: 34 },
@@ -129,6 +140,8 @@ function DiscoverInner({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeCity, setActiveCity] = useState("İstanbul");
+  const [selected, setSelected] = useState<RadarPlace | null>(null);
+
   const fetchNearby = useServerFn(searchNearbyBusinesses);
   const consumeQuota = useServerFn(consumeDiscoverView);
 
@@ -177,6 +190,7 @@ function DiscoverInner({
     }
     setError(null);
     setPlaces([]);
+    setSelected(null);
     markersRef.current.forEach((m) => m.setMap(null));
     markersRef.current = [];
     setLoading(true);
@@ -199,8 +213,8 @@ function DiscoverInner({
       setPlaces(shown);
 
       if (g && map) {
-        markersRef.current = shown.map((p) =>
-          new g.maps.Marker({
+        markersRef.current = shown.map((p) => {
+          const marker = new g.maps.Marker({
             position: { lat: p.lat, lng: p.lng }, map, title: p.name,
             icon: {
               path: g.maps.SymbolPath.CIRCLE,
@@ -208,8 +222,14 @@ function DiscoverInner({
               fillColor: colorFor(p.adNeed), fillOpacity: 0.85,
               strokeColor: "#0b1020", strokeWeight: 2,
             },
-          })
-        );
+          });
+          marker.addListener("click", () => {
+            setSelected(p);
+            map.panTo({ lat: p.lat, lng: p.lng });
+            if ((map.getZoom() ?? 12) < 15) map.setZoom(15);
+          });
+          return marker;
+        });
       }
     } catch (e: any) {
       setError(String(e?.message ?? e));
@@ -218,10 +238,11 @@ function DiscoverInner({
     }
   }, [fetchNearby, consumeQuota, onConsume, t]);
 
-  const onCityClick = (city: typeof CITIES[number]) => {
+  const onCityClick = (city: { name: string; lat: number; lng: number }) => {
     setActiveCity(city.name);
     scanAt({ lat: city.lat, lng: city.lng });
   };
+
 
   return (
     <DashboardLayout
@@ -303,7 +324,30 @@ function DiscoverInner({
           </div>
         </section>
       )}
-
+      {/* Yurt dışı keşif — Pro ve Pro Plus */}
+      <section className="mb-6">
+        <SectionTitle
+          icon={<Globe2 className="h-4 w-4" />}
+          title={lang === "tr" ? "Yurt Dışı Keşif" : "International Discovery"}
+          hint={lang === "tr" ? "Global şehirlerdeki işletmeleri tarayın" : "Scan businesses in global cities"}
+        />
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+          {WORLD_CITIES.map((c) => (
+            <button
+              key={c.name}
+              onClick={() => onCityClick(c)}
+              disabled={remaining <= 0}
+              className={`rounded-2xl glass p-3 text-left border transition hover:border-primary/40 disabled:opacity-40 disabled:cursor-not-allowed ${
+                activeCity === c.name ? "border-primary/60 bg-primary/5" : "border-border"
+              }`}
+            >
+              <span className="text-lg leading-none">{c.flag}</span>
+              <p className="mt-1.5 font-semibold text-sm truncate">{c.name}</p>
+              <p className="text-[11px] text-muted-foreground">{c.country}</p>
+            </button>
+          ))}
+        </div>
+      </section>
 
       <section>
         <SectionTitle
@@ -315,6 +359,7 @@ function DiscoverInner({
           <div className="xl:col-span-2 rounded-2xl glass p-3">
             <div ref={mapRef} className="w-full h-[500px] rounded-xl overflow-hidden bg-[oklch(0.16_0.02_260)]" />
             {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
+            {selected && <PlaceDetail place={selected} tier={tier} lang={lang} onClose={() => setSelected(null)} />}
           </div>
           <div className="rounded-2xl glass p-3 max-h-[500px] overflow-auto">
             {remaining <= 0 && (
@@ -338,7 +383,13 @@ function DiscoverInner({
             )}
             <ul className="space-y-2">
               {[...places].sort((a, b) => b.adNeed - a.adNeed).map((p) => (
-                <li key={p.id} className="p-3 rounded-xl border border-border bg-white/[0.03]">
+                <li
+                  key={p.id}
+                  onClick={() => setSelected(p)}
+                  className={`p-3 rounded-xl border cursor-pointer transition ${
+                    selected?.id === p.id ? "border-primary/60 bg-primary/5" : "border-border bg-white/[0.03] hover:border-primary/30"
+                  }`}
+                >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-medium text-sm truncate">{p.name}</p>
@@ -361,9 +412,96 @@ function DiscoverInner({
           </div>
         </div>
       </section>
+
     </DashboardLayout>
   );
 }
+
+/** Seçilen işletmenin bilgi kartı. Pro kısmi, Pro Plus tam görünüm alır. */
+function PlaceDetail({
+  place: p,
+  tier,
+  lang,
+  onClose,
+}: {
+  place: RadarPlace;
+  tier: "free" | "pro" | "proPlus";
+  lang: "tr" | "en";
+  onClose: () => void;
+}) {
+  const full = tier === "proPlus";
+  const tr = lang === "tr";
+  return (
+    <div className="mt-3 rounded-xl border border-border bg-white/[0.03] p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-semibold text-sm truncate">{p.name}</p>
+          <p className="text-[11px] text-muted-foreground capitalize">{p.primaryType?.replace(/_/g, " ")}</p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <span
+            className="px-2 py-1 rounded-full text-[11px] font-bold tabular-nums"
+            style={{
+              background: `color-mix(in oklab, ${colorFor(p.adNeed)} 25%, transparent)`,
+              color: colorFor(p.adNeed),
+              border: `1.5px solid ${colorFor(p.adNeed)}`,
+            }}
+          >
+            {p.adNeed}%
+          </span>
+          <button onClick={onClose} className="text-xs text-muted-foreground hover:text-foreground px-1.5">✕</button>
+        </div>
+      </div>
+
+      <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+        <div className="flex items-start gap-2 p-2 rounded-lg bg-white/[0.03] border border-border">
+          <Star className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+          <span>{p.rating !== undefined ? `${p.rating.toFixed(1)}★ (${p.userRatingCount ?? 0})` : "—"}</span>
+        </div>
+        <div className="flex items-start gap-2 p-2 rounded-lg bg-white/[0.03] border border-border min-w-0">
+          <Globe className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+          {p.website ? (
+            full ? (
+              <a href={p.website} target="_blank" rel="noreferrer" className="text-primary hover:underline truncate inline-flex items-center gap-1">
+                {p.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            ) : (
+              <span>{tr ? "Web sitesi var" : "Has a website"}</span>
+            )
+          ) : (
+            <span className="text-amber-500">{tr ? "Web sitesi yok" : "No website"}</span>
+          )}
+        </div>
+        {full && p.address && (
+          <div className="flex items-start gap-2 p-2 rounded-lg bg-white/[0.03] border border-border sm:col-span-2">
+            <MapPin className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+            <span>{p.address}</span>
+          </div>
+        )}
+        {full && p.phone && (
+          <div className="flex items-start gap-2 p-2 rounded-lg bg-white/[0.03] border border-border">
+            <Phone className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+            <a href={`tel:${p.phone}`} className="text-primary hover:underline">{p.phone}</a>
+          </div>
+        )}
+      </div>
+
+      <p className="mt-3 text-[11px] text-muted-foreground">
+        <span className="font-semibold text-foreground">{tr ? "Radar notu: " : "Radar note: "}</span>
+        {p.reason}
+      </p>
+
+      {!full && (
+        <p className="mt-2 inline-flex items-center gap-1 text-[11px] text-primary">
+          <Crown className="h-3 w-3" />
+          {tr ? "Adres, telefon ve tam detay için Pro Plus" : "Address, phone and full detail on Pro Plus"}
+        </p>
+      )}
+    </div>
+  );
+}
+
 
 function SectionTitle({ icon, title, hint }: { icon: React.ReactNode; title: string; hint?: string }) {
   return (

@@ -16,6 +16,7 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as LogsRouteImport } from './routes/logs'
 import { Route as KvkkRouteImport } from './routes/kvkk'
 import { Route as DiscoverRouteImport } from './routes/discover'
+import { Route as ClywebbRouteImport } from './routes/clywebb'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as IndexRouteImport } from './routes/index'
@@ -57,6 +58,11 @@ const DiscoverRoute = DiscoverRouteImport.update({
   path: '/discover',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClywebbRoute = ClywebbRouteImport.update({
+  id: '/clywebb',
+  path: '/clywebb',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -88,6 +94,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
+  '/clywebb': typeof ClywebbRoute
   '/discover': typeof DiscoverRoute
   '/kvkk': typeof KvkkRoute
   '/logs': typeof LogsRoute
@@ -102,6 +109,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
+  '/clywebb': typeof ClywebbRoute
   '/discover': typeof DiscoverRoute
   '/kvkk': typeof KvkkRoute
   '/logs': typeof LogsRoute
@@ -117,6 +125,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
+  '/clywebb': typeof ClywebbRoute
   '/discover': typeof DiscoverRoute
   '/kvkk': typeof KvkkRoute
   '/logs': typeof LogsRoute
@@ -133,6 +142,7 @@ export interface FileRouteTypes {
     | '/'
     | '/analytics'
     | '/auth'
+    | '/clywebb'
     | '/discover'
     | '/kvkk'
     | '/logs'
@@ -147,6 +157,7 @@ export interface FileRouteTypes {
     | '/'
     | '/analytics'
     | '/auth'
+    | '/clywebb'
     | '/discover'
     | '/kvkk'
     | '/logs'
@@ -161,6 +172,7 @@ export interface FileRouteTypes {
     | '/'
     | '/analytics'
     | '/auth'
+    | '/clywebb'
     | '/discover'
     | '/kvkk'
     | '/logs'
@@ -176,6 +188,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AnalyticsRoute: typeof AnalyticsRoute
   AuthRoute: typeof AuthRoute
+  ClywebbRoute: typeof ClywebbRoute
   DiscoverRoute: typeof DiscoverRoute
   KvkkRoute: typeof KvkkRoute
   LogsRoute: typeof LogsRoute
@@ -238,6 +251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DiscoverRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/clywebb': {
+      id: '/clywebb'
+      path: '/clywebb'
+      fullPath: '/clywebb'
+      preLoaderRoute: typeof ClywebbRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -280,6 +300,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AnalyticsRoute: AnalyticsRoute,
   AuthRoute: AuthRoute,
+  ClywebbRoute: ClywebbRoute,
   DiscoverRoute: DiscoverRoute,
   KvkkRoute: KvkkRoute,
   LogsRoute: LogsRoute,

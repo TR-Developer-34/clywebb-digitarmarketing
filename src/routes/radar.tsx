@@ -139,16 +139,18 @@ function RadarPage() {
     if ((map.getZoom() ?? 13) < 16) map.setZoom(16);
     const marker = markerByIdRef.current.get(p.id);
     if (infoRef.current && marker) {
+      const sub = tier === "free" ? "" : escapeHtml(p.primaryType ?? "");
       infoRef.current.setContent(
         `<div style="color:#0b1020;font-family:system-ui;padding:2px 4px;min-width:180px">
           <div style="font-weight:700;font-size:13px">${escapeHtml(p.name)}</div>
-          <div style="font-size:11px;opacity:.7">${escapeHtml(p.primaryType ?? "")}</div>
+          ${sub ? `<div style="font-size:11px;opacity:.7">${sub}</div>` : ""}
           <div style="margin-top:6px;font-size:12px"><b>${p.adNeed}%</b> ${lang === "tr" ? "reklam ihtiyacı" : "ad need"}</div>
          </div>`
       );
       infoRef.current.open({ map, anchor: marker });
     }
-  }, [lang]);
+  }, [lang, tier]);
+
 
   const locateAndScan = useCallback(() => {
     setError(null);
@@ -356,36 +358,51 @@ function RadarPage() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="font-medium text-sm truncate">{p.name}</p>
-                        <p className="text-[11px] text-muted-foreground truncate">
-                          {p.primaryType?.replace(/_/g, " ") ?? ""}
-                        </p>
-                        <div className="mt-1.5 flex items-center gap-2 text-[11px] text-muted-foreground">
-                          {p.rating !== undefined && (
-                            <span className="inline-flex items-center gap-0.5">
-                              <Star className="h-3 w-3" /> {p.rating.toFixed(1)}
-                              {p.userRatingCount ? ` (${p.userRatingCount})` : ""}
-                            </span>
-                          )}
-                          {p.website ? (
-                            <span className="inline-flex items-center gap-0.5">
-                              <Globe className="h-3 w-3" />{" "}
-                              {lang === "tr" ? "web var" : "site"}
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-0.5 text-amber-400">
-                              <Globe className="h-3 w-3" />{" "}
-                              {lang === "tr" ? "web yok" : "no site"}
-                            </span>
-                          )}
-                          {p.phone && (
-                            <span className="inline-flex items-center gap-0.5">
-                              <Phone className="h-3 w-3" />
-                            </span>
-                          )}
-                        </div>
+                        {tier === "free" ? (
+                          <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                            <Lock className="h-3 w-3" />
+                            {lang === "tr" ? "Detaylar Pro planında" : "Details on Pro"}
+                          </p>
+                        ) : (
+                          <>
+                            <p className="text-[11px] text-muted-foreground truncate">
+                              {p.primaryType?.replace(/_/g, " ") ?? ""}
+                            </p>
+                            <div className="mt-1.5 flex items-center gap-2 text-[11px] text-muted-foreground">
+                              {p.rating !== undefined && (
+                                <span className="inline-flex items-center gap-0.5">
+                                  <Star className="h-3 w-3" /> {p.rating.toFixed(1)}
+                                  {p.userRatingCount ? ` (${p.userRatingCount})` : ""}
+                                </span>
+                              )}
+                              {p.website ? (
+                                <span className="inline-flex items-center gap-0.5">
+                                  <Globe className="h-3 w-3" />{" "}
+                                  {lang === "tr" ? "web var" : "site"}
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-0.5 text-amber-400">
+                                  <Globe className="h-3 w-3" />{" "}
+                                  {lang === "tr" ? "web yok" : "no site"}
+                                </span>
+                              )}
+                              {p.phone && (
+                                <span className="inline-flex items-center gap-0.5">
+                                  <Phone className="h-3 w-3" />
+                                </span>
+                              )}
+                              {tier === "proPlus" && p.address && (
+                                <span className="inline-flex items-center gap-0.5 truncate max-w-[10rem]">
+                                  <MapPin className="h-3 w-3" /> {p.address}
+                                </span>
+                              )}
+                            </div>
+                          </>
+                        )}
                       </div>
                       <NeedBadge score={p.adNeed} />
                     </div>
+
                   </li>
                 ))}
             </ul>
@@ -616,8 +633,43 @@ function BusinessDetailModal({
             <InfoRow icon={<Star className="h-4 w-4" />} label={lang === "tr" ? "Puan / Yorum" : "Rating / Reviews"}>
               {p.rating !== undefined ? `${p.rating.toFixed(1)}★ (${p.userRatingCount ?? 0})` : "—"}
             </InfoRow>
+            {tier === "proPlus" && (
+              <>
+                <InfoRow icon={<MapPin className="h-4 w-4" />} label={lang === "tr" ? "Koordinat" : "Coordinates"}>
+                  {p.lat.toFixed(5)}, {p.lng.toFixed(5)}
+                </InfoRow>
+                <InfoRow icon={<ExternalLink className="h-4 w-4" />} label={lang === "tr" ? "Google Haritalar" : "Google Maps"}>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name)}&query_place_id=${encodeURIComponent(p.id)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-primary hover:underline inline-flex items-center gap-1"
+                  >
+                    {lang === "tr" ? "Haritada aç" : "Open in Maps"}
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </InfoRow>
+              </>
+            )}
           </div>
           )}
+
+          {isFree && (
+            <div className="rounded-xl border border-dashed border-primary/30 p-4 flex items-start gap-3">
+              <Lock className="h-5 w-5 text-primary shrink-0" />
+              <div>
+                <p className="text-sm font-semibold">
+                  {lang === "tr" ? "İşletme detayları kilitli" : "Business details locked"}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {lang === "tr"
+                    ? "Ücretsiz planda yalnızca işletme adını ve reklam ihtiyacı skorunu görürsünüz. Adres, telefon, web sitesi ve yorum verileri Pro planda açılır."
+                    : "On the free plan you only see the business name and ad-need score. Address, phone, website and review data unlock on Pro."}
+                </p>
+              </div>
+            </div>
+          )}
+
 
           {/* Score breakdown */}
           <div className="rounded-xl bg-white/[0.03] border border-border p-4">

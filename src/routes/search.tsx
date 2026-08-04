@@ -3,16 +3,39 @@ import { DashboardLayout } from "@/components/dashboard-layout";
 import { Badge, ScoreRing } from "@/components/ui-bits";
 import { businesses, cities, industries } from "@/lib/mock-data";
 import { useI18n, fmtMoney, tCity, tIndustry } from "@/lib/i18n";
-import { Search, MapPin, SlidersHorizontal, Star, Globe, RotateCcw, ArrowDownUp, X, Download } from "lucide-react";
+import {
+  Search,
+  MapPin,
+  SlidersHorizontal,
+  Star,
+  Globe,
+  RotateCcw,
+  ArrowDownUp,
+  X,
+  Download,
+  LayoutGrid,
+  Rows3,
+  Zap,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 
 type SortKey = "score" | "revenue" | "reviews" | "name";
+type ViewMode = "grid" | "table";
+type Preset = "noSite" | "hot" | "bigDeal" | "fresh";
 
 export const Route = createFileRoute("/search")({
   head: () => ({
     meta: [
-      { title: "Business Search — ClyApp" },
-      { name: "description", content: "Find high-intent businesses across Türkiye with AI scoring, filters, and a live map." },
+      { title: "İşletme Ara — ClyApp" },
+      {
+        name: "description",
+        content:
+          "Türkiye genelinde yüksek potansiyelli işletmeleri yapay zekâ skoru, hızlı filtreler ve canlı harita ile bulun.",
+      },
+      { property: "og:title", content: "İşletme Ara — ClyApp" },
+      { property: "og:description", content: "AI skoru, filtreler ve harita ile işletme keşfi." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: SearchPage,
@@ -20,12 +43,16 @@ export const Route = createFileRoute("/search")({
 
 function SearchPage() {
   const { t, lang } = useI18n();
+  const tr = lang === "tr";
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("All cities");
   const [industry, setIndustry] = useState("All industries");
   const [minScore, setMinScore] = useState(0);
   const [sortKey, setSortKey] = useState<SortKey>("score");
   const [website, setWebsite] = useState<"any" | "missing" | "outdated" | "modern">("any");
+  const [minRevenue, setMinRevenue] = useState(0);
+  const [onlyNew, setOnlyNew] = useState(false);
+  const [view, setView] = useState<ViewMode>("grid");
 
   const cityLabel = (c: string) => (c === "All cities" ? t("search.allCities") : tCity(t, c));
   const industryLabel = (i: string) =>
@@ -34,7 +61,29 @@ function SearchPage() {
   const resetFilters = () => {
     setQuery(""); setCity("All cities"); setIndustry("All industries");
     setMinScore(0); setSortKey("score"); setWebsite("any");
+    setMinRevenue(0); setOnlyNew(false);
   };
+
+  const presetActive = (p: Preset) =>
+    p === "noSite" ? website === "missing"
+      : p === "hot" ? minScore >= 80
+        : p === "bigDeal" ? minRevenue >= 50000
+          : onlyNew;
+
+  const togglePreset = (p: Preset) => {
+    if (p === "noSite") setWebsite(website === "missing" ? "any" : "missing");
+    else if (p === "hot") setMinScore(minScore >= 80 ? 0 : 80);
+    else if (p === "bigDeal") setMinRevenue(minRevenue >= 50000 ? 0 : 50000);
+    else setOnlyNew(!onlyNew);
+  };
+
+  const presetLabel = (p: Preset) =>
+    ({
+      noSite: tr ? "Web sitesi yok" : "No website",
+      hot: tr ? "Skor 80+" : "Score 80+",
+      bigDeal: tr ? "Yüksek gelir" : "High revenue",
+      fresh: tr ? "Yeni fırsatlar" : "New opportunities",
+    }[p]);
 
   const results = useMemo(() => {
     const filtered = businesses.filter(
@@ -43,6 +92,8 @@ function SearchPage() {
         (city === "All cities" || b.city === city) &&
         (industry === "All industries" || b.industry === industry) &&
         (website === "any" || b.website === website) &&
+        b.revenuePotential >= minRevenue &&
+        (!onlyNew || b.status === "new") &&
         b.score >= minScore
     );
     const sorted = [...filtered];
@@ -51,21 +102,28 @@ function SearchPage() {
     else if (sortKey === "reviews") sorted.sort((a, b) => b.reviews - a.reviews);
     else sorted.sort((a, b) => a.name.localeCompare(b.name));
     return sorted;
-  }, [query, city, industry, minScore, sortKey, website]);
+  }, [query, city, industry, minScore, sortKey, website, minRevenue, onlyNew]);
 
   const sortLabel = (k: SortKey) => ({
-    score: lang === "tr" ? "Skor (yüksek → düşük)" : "Score (high → low)",
-    revenue: lang === "tr" ? "Potansiyel gelir" : "Revenue potential",
-    reviews: lang === "tr" ? "Yorum puanı" : "Review rating",
-    name: lang === "tr" ? "İsme göre (A → Z)" : "Name (A → Z)",
+    score: tr ? "Skor (yüksek → düşük)" : "Score (high → low)",
+    revenue: tr ? "Potansiyel gelir" : "Revenue potential",
+    reviews: tr ? "Yorum puanı" : "Review rating",
+    name: tr ? "İsme göre (A → Z)" : "Name (A → Z)",
   }[k]);
 
   const websiteLabel = (v: typeof website) => ({
-    any: lang === "tr" ? "Web sitesi (hepsi)" : "Website (any)",
-    missing: lang === "tr" ? "Web sitesi yok" : "Missing website",
-    outdated: lang === "tr" ? "Eski web sitesi" : "Outdated website",
-    modern: lang === "tr" ? "Modern web sitesi" : "Modern website",
+    any: tr ? "Web sitesi (hepsi)" : "Website (any)",
+    missing: tr ? "Web sitesi yok" : "Missing website",
+    outdated: tr ? "Eski web sitesi" : "Outdated website",
+    modern: tr ? "Modern web sitesi" : "Modern website",
   }[v]);
+
+  const siteStatusLabel = (v: "missing" | "outdated" | "modern") => ({
+    missing: tr ? "site yok" : "no site",
+    outdated: tr ? "eski site" : "outdated",
+    modern: tr ? "modern site" : "modern",
+  }[v]);
+
 
   return (
     <DashboardLayout
@@ -103,6 +161,27 @@ function SearchPage() {
             </div>
           </div>
 
+          {/* Hızlı filtreler */}
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 text-[11px] uppercase tracking-wider text-muted-foreground mr-1">
+              <Zap className="h-3.5 w-3.5 text-primary" />
+              {tr ? "Hızlı filtreler" : "Quick filters"}
+            </span>
+            {(["noSite", "hot", "bigDeal", "fresh"] as Preset[]).map((p) => (
+              <button
+                key={p}
+                onClick={() => togglePreset(p)}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition ${
+                  presetActive(p)
+                    ? "bg-primary/15 text-primary border-primary/40"
+                    : "border-border text-muted-foreground hover:border-primary/30"
+                }`}
+              >
+                {presetLabel(p)}
+              </button>
+            ))}
+          </div>
+
           <div className="mt-4 flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -117,12 +196,30 @@ function SearchPage() {
               className="flex-1 max-w-xs accent-[color:var(--color-primary)]"
             />
             <span className="text-sm font-semibold tabular-nums w-10">{minScore}</span>
+
+            <div className="inline-flex rounded-lg border border-border overflow-hidden">
+              <button
+                onClick={() => setView("grid")}
+                aria-label={tr ? "Kart görünümü" : "Card view"}
+                className={`px-2 py-1.5 ${view === "grid" ? "bg-primary/15 text-primary" : "text-muted-foreground"}`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+              </button>
+              <button
+                onClick={() => setView("table")}
+                aria-label={tr ? "Tablo görünümü" : "Table view"}
+                className={`px-2 py-1.5 ${view === "table" ? "bg-primary/15 text-primary" : "text-muted-foreground"}`}
+              >
+                <Rows3 className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
             <button
               onClick={resetFilters}
               className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-border hover:border-primary/40"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              {lang === "tr" ? "Filtreleri sıfırla" : "Reset filters"}
+              {tr ? "Filtreleri sıfırla" : "Reset filters"}
             </button>
             <button
               onClick={() => exportResultsCsv(results, lang)}
@@ -139,7 +236,7 @@ function SearchPage() {
           </div>
 
           {/* Active filter chips */}
-          {(query || city !== "All cities" || industry !== "All industries" || website !== "any" || minScore > 0) && (
+          {(query || city !== "All cities" || industry !== "All industries" || website !== "any" || minScore > 0 || minRevenue > 0 || onlyNew) && (
             <div className="mt-3 flex flex-wrap gap-1.5">
               {query && (
                 <FilterChip label={`"${query}"`} onClear={() => setQuery("")} />
@@ -156,6 +253,12 @@ function SearchPage() {
               {minScore > 0 && (
                 <FilterChip label={`≥ ${minScore}`} onClear={() => setMinScore(0)} />
               )}
+              {minRevenue > 0 && (
+                <FilterChip label={`≥ ${fmtMoney(minRevenue)}`} onClear={() => setMinRevenue(0)} />
+              )}
+              {onlyNew && (
+                <FilterChip label={tr ? "Yeni fırsatlar" : "New opportunities"} onClear={() => setOnlyNew(false)} />
+              )}
             </div>
           )}
         </div>
@@ -163,17 +266,17 @@ function SearchPage() {
         {/* Quick stats */}
         {results.length > 0 && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <QuickStat label={lang === "tr" ? "Sonuç" : "Results"} value={String(results.length)} />
+            <QuickStat label={tr ? "Sonuç" : "Results"} value={String(results.length)} />
             <QuickStat
-              label={lang === "tr" ? "Ort. skor" : "Avg. score"}
+              label={tr ? "Ort. skor" : "Avg. score"}
               value={String(Math.round(results.reduce((s, b) => s + b.score, 0) / results.length))}
             />
             <QuickStat
-              label={lang === "tr" ? "En yüksek skor" : "Top score"}
+              label={tr ? "En yüksek skor" : "Top score"}
               value={String(Math.max(...results.map((b) => b.score)))}
             />
             <QuickStat
-              label={lang === "tr" ? "Toplam potansiyel" : "Total potential"}
+              label={tr ? "Toplam potansiyel" : "Total potential"}
               value={fmtMoney(results.reduce((s, b) => s + b.revenuePotential, 0))}
             />
           </div>
@@ -183,56 +286,96 @@ function SearchPage() {
         <div className="grid grid-cols-1 xl:grid-cols-5 gap-4 lg:gap-6">
           <MapPanel />
 
-          <div className="xl:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-3 lg:gap-4">
-            {results.map((b) => (
-              <Link
-                key={b.id}
-                to="/business/$id"
-                params={{ id: b.id }}
-                className="group rounded-2xl glass p-4 lg:p-5 hover:border-primary/40 transition-all"
-              >
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-                  <div className="min-w-0">
-                    <p className="text-xs text-muted-foreground">{tIndustry(t, b.industry)}</p>
-                    <h3 className="mt-0.5 font-semibold truncate group-hover:text-primary transition">
-                      {b.name}
-                    </h3>
-                    <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-                      <MapPin className="h-3 w-3" />
-                      {b.district}, {tCity(t, b.city)}
-                    </p>
-                  </div>
-                  <ScoreRing score={b.score} size={56} />
-                </div>
-
-                <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-                  <Mini icon={<Globe className="h-3.5 w-3.5" />} label={b.website} />
-                  <Mini icon={<Star className="h-3.5 w-3.5" />} label={`${b.reviews} ★`} />
-                  <Mini label={`${b.social}% ${t("search.socialSuffix")}`} />
-                </div>
-
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {b.needs.slice(0, 3).map((n) => (
-                    <Badge key={n} variant="primary">
-                      {n}
-                    </Badge>
-                  ))}
-                </div>
-
-                <div className="mt-4 pt-4 border-t border-border flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">{t("search.revenuePotential")}</span>
-                  <span className="font-semibold tabular-nums">
-                    {fmtMoney(b.revenuePotential)}
-                  </span>
-                </div>
-              </Link>
-            ))}
+          <div className="xl:col-span-3">
             {results.length === 0 && (
-              <div className="md:col-span-2 text-center py-16 text-muted-foreground rounded-2xl glass">
+              <div className="text-center py-16 text-muted-foreground rounded-2xl glass">
                 {t("search.empty")}
               </div>
             )}
+
+            {results.length > 0 && view === "table" && (
+              <div className="rounded-2xl glass overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground border-b border-border">
+                      <th className="px-4 py-3">{tr ? "İşletme" : "Business"}</th>
+                      <th className="px-4 py-3">{tr ? "Şehir" : "City"}</th>
+                      <th className="px-4 py-3">{tr ? "Site" : "Site"}</th>
+                      <th className="px-4 py-3 text-right">{tr ? "Skor" : "Score"}</th>
+                      <th className="px-4 py-3 text-right">{tr ? "Potansiyel" : "Potential"}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {results.map((b) => (
+                      <tr key={b.id} className="border-b border-border last:border-0 hover:bg-primary/5">
+                        <td className="px-4 py-3">
+                          <Link to="/business/$id" params={{ id: b.id }} className="font-medium hover:text-primary">
+                            {b.name}
+                          </Link>
+                          <div className="text-[11px] text-muted-foreground">{tIndustry(t, b.industry)}</div>
+                        </td>
+                        <td className="px-4 py-3 text-xs text-muted-foreground">
+                          {b.district}, {tCity(t, b.city)}
+                        </td>
+                        <td className="px-4 py-3 text-xs">{siteStatusLabel(b.website)}</td>
+                        <td className="px-4 py-3 text-right font-semibold tabular-nums">{b.score}</td>
+                        <td className="px-4 py-3 text-right tabular-nums">{fmtMoney(b.revenuePotential)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {results.length > 0 && view === "grid" && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lg:gap-4">
+                {results.map((b) => (
+                  <Link
+                    key={b.id}
+                    to="/business/$id"
+                    params={{ id: b.id }}
+                    className="group rounded-2xl glass p-4 lg:p-5 hover:border-primary/40 transition-all"
+                  >
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+                      <div className="min-w-0">
+                        <p className="text-xs text-muted-foreground">{tIndustry(t, b.industry)}</p>
+                        <h3 className="mt-0.5 font-semibold truncate group-hover:text-primary transition">
+                          {b.name}
+                        </h3>
+                        <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+                          <MapPin className="h-3 w-3" />
+                          {b.district}, {tCity(t, b.city)}
+                        </p>
+                      </div>
+                      <ScoreRing score={b.score} size={56} />
+                    </div>
+
+                    <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+                      <Mini icon={<Globe className="h-3.5 w-3.5" />} label={siteStatusLabel(b.website)} />
+                      <Mini icon={<Star className="h-3.5 w-3.5" />} label={`${b.reviews} ★`} />
+                      <Mini label={`${b.social}% ${t("search.socialSuffix")}`} />
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {b.needs.slice(0, 3).map((n) => (
+                        <Badge key={n} variant="primary">
+                          {n}
+                        </Badge>
+                      ))}
+                    </div>
+
+                    <div className="mt-4 pt-4 border-t border-border flex items-center justify-between text-xs">
+                      <span className="text-muted-foreground">{t("search.revenuePotential")}</span>
+                      <span className="font-semibold tabular-nums">
+                        {fmtMoney(b.revenuePotential)}
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
+
         </div>
       </div>
     </DashboardLayout>
