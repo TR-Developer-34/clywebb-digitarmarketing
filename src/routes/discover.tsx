@@ -5,7 +5,7 @@ import { useI18n } from "@/lib/i18n";
 import { useServerFn } from "@tanstack/react-start";
 import { searchNearbyBusinesses, type RadarPlace } from "@/lib/radar.functions";
 import { useEffect, useRef, useState, useCallback } from "react";
-import { Compass, Loader2, TrendingUp, MapPin, Building2, Sparkles, Lock, Crown } from "lucide-react";
+import { Compass, Loader2, TrendingUp, MapPin, Building2, Sparkles, Lock, Crown, Globe, Phone, Star, ExternalLink, Globe2 } from "lucide-react";
 import { useTier, TIER_QUOTAS } from "@/lib/tier";
 import { consumeDiscoverView, getDiscoverStatus, type DiscoverStatus } from "@/lib/tier.functions";
 
