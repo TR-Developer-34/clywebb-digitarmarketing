@@ -631,8 +631,43 @@ function BusinessDetailModal({
             <InfoRow icon={<Star className="h-4 w-4" />} label={lang === "tr" ? "Puan / Yorum" : "Rating / Reviews"}>
               {p.rating !== undefined ? `${p.rating.toFixed(1)}★ (${p.userRatingCount ?? 0})` : "—"}
             </InfoRow>
+            {tier === "proPlus" && (
+              <>
+                <InfoRow icon={<MapPin className="h-4 w-4" />} label={lang === "tr" ? "Koordinat" : "Coordinates"}>
+                  {p.lat.toFixed(5)}, {p.lng.toFixed(5)}
+                </InfoRow>
+                <InfoRow icon={<ExternalLink className="h-4 w-4" />} label={lang === "tr" ? "Google Haritalar" : "Google Maps"}>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name)}&query_place_id=${encodeURIComponent(p.id)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-primary hover:underline inline-flex items-center gap-1"
+                  >
+                    {lang === "tr" ? "Haritada aç" : "Open in Maps"}
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </InfoRow>
+              </>
+            )}
           </div>
           )}
+
+          {isFree && (
+            <div className="rounded-xl border border-dashed border-primary/30 p-4 flex items-start gap-3">
+              <Lock className="h-5 w-5 text-primary shrink-0" />
+              <div>
+                <p className="text-sm font-semibold">
+                  {lang === "tr" ? "İşletme detayları kilitli" : "Business details locked"}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {lang === "tr"
+                    ? "Ücretsiz planda yalnızca işletme adını ve reklam ihtiyacı skorunu görürsünüz. Adres, telefon, web sitesi ve yorum verileri Pro planda açılır."
+                    : "On the free plan you only see the business name and ad-need score. Address, phone, website and review data unlock on Pro."}
+                </p>
+              </div>
+            </div>
+          )}
+
 
           {/* Score breakdown */}
           <div className="rounded-xl bg-white/[0.03] border border-border p-4">
