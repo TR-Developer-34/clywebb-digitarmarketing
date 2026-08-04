@@ -324,7 +324,30 @@ function DiscoverInner({
           </div>
         </section>
       )}
-
+      {/* Yurt dışı keşif — Pro ve Pro Plus */}
+      <section className="mb-6">
+        <SectionTitle
+          icon={<Globe2 className="h-4 w-4" />}
+          title={lang === "tr" ? "Yurt Dışı Keşif" : "International Discovery"}
+          hint={lang === "tr" ? "Global şehirlerdeki işletmeleri tarayın" : "Scan businesses in global cities"}
+        />
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+          {WORLD_CITIES.map((c) => (
+            <button
+              key={c.name}
+              onClick={() => onCityClick(c)}
+              disabled={remaining <= 0}
+              className={`rounded-2xl glass p-3 text-left border transition hover:border-primary/40 disabled:opacity-40 disabled:cursor-not-allowed ${
+                activeCity === c.name ? "border-primary/60 bg-primary/5" : "border-border"
+              }`}
+            >
+              <span className="text-lg leading-none">{c.flag}</span>
+              <p className="mt-1.5 font-semibold text-sm truncate">{c.name}</p>
+              <p className="text-[11px] text-muted-foreground">{c.country}</p>
+            </button>
+          ))}
+        </div>
+      </section>
 
       <section>
         <SectionTitle
@@ -336,6 +359,7 @@ function DiscoverInner({
           <div className="xl:col-span-2 rounded-2xl glass p-3">
             <div ref={mapRef} className="w-full h-[500px] rounded-xl overflow-hidden bg-[oklch(0.16_0.02_260)]" />
             {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
+            {selected && <PlaceDetail place={selected} tier={tier} lang={lang} onClose={() => setSelected(null)} />}
           </div>
           <div className="rounded-2xl glass p-3 max-h-[500px] overflow-auto">
             {remaining <= 0 && (
@@ -359,7 +383,13 @@ function DiscoverInner({
             )}
             <ul className="space-y-2">
               {[...places].sort((a, b) => b.adNeed - a.adNeed).map((p) => (
-                <li key={p.id} className="p-3 rounded-xl border border-border bg-white/[0.03]">
+                <li
+                  key={p.id}
+                  onClick={() => setSelected(p)}
+                  className={`p-3 rounded-xl border cursor-pointer transition ${
+                    selected?.id === p.id ? "border-primary/60 bg-primary/5" : "border-border bg-white/[0.03] hover:border-primary/30"
+                  }`}
+                >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-medium text-sm truncate">{p.name}</p>
@@ -382,6 +412,7 @@ function DiscoverInner({
           </div>
         </div>
       </section>
+
     </DashboardLayout>
   );
 }
