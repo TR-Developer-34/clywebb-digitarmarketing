@@ -1,10 +1,12 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
+import { getMyTier, setUserTier } from "@/lib/tier.functions";
+import { supabase } from "@/integrations/supabase/client";
 
 export type Tier = "free" | "pro" | "proPlus";
 export type Theme = "white" | "navy" | "space";
 
-const TIER_KEY = "clyapp.tier.v1";
 const THEME_KEY = "clyapp.theme.v1";
+
 
 
 export const defaultThemeForTier = (t: Tier): Theme =>
