@@ -4,8 +4,10 @@
  * recommendation templates. Results are upserted into `public.ai_cache`
  * so browser requests never wait on the AI gateway.
  *
- * Auth: the pg_cron job sends the project's anon apikey header. The
- * endpoint additionally rejects requests missing that header.
+ * Auth: the pg_cron job sends a private shared secret in the
+ * `x-refresh-secret` header. The secret lives in `public.private_config`,
+ * which only the service role can read, so the public anon key alone
+ * cannot trigger this endpoint.
  */
 import { createFileRoute } from "@tanstack/react-router";
 
