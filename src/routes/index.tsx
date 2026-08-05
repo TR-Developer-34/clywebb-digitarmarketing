@@ -1,11 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { StatCard, Badge } from "@/components/ui-bits";
+import { TierBadge } from "@/components/tier-badge";
 import { businesses, growthSeries } from "@/lib/mock-data";
 import { useI18n, fmtMoney, fmtNum, tIndustry, tCity } from "@/lib/i18n";
 import { getRealisticCosts } from "@/lib/costs.functions";
+import { getDiscoverStatus } from "@/lib/tier.functions";
+import { useTier, TIER_QUOTAS } from "@/lib/tier";
+import { useAuth } from "@/lib/auth";
 import {
   Building2,
   Sparkles,
@@ -16,7 +21,11 @@ import {
   Plus,
   Calculator,
   RefreshCw,
+  Radar,
+  Compass,
+  Lock,
 } from "lucide-react";
+
 import {
   AreaChart,
   Area,
@@ -125,13 +134,59 @@ export const Route = createFileRoute("/")({
   component: Overview,
 });
 
+function QuotaBar({ used, limit }: { used: number; limit: number }) {
+  const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
+  return (
+    <span className="mt-2 block h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+      <span
+        className="block h-full rounded-full bg-gradient-to-r from-primary to-chart-3 transition-all"
+        style={{ width: `${pct}%` }}
+      />
+    </span>
+  );
+}
+
 function Overview() {
   const { t } = useI18n();
+  const { user, profile } = useAuth();
+  const { tier, tierLoading } = useTier();
+  const quotas = TIER_QUOTAS[tier];
+
+  const fetchDiscover = useServerFn(getDiscoverStatus);
+  const { data: discover } = useQuery({
+    queryKey: ["discover-status", user?.id ?? "anon"],
+    queryFn: () => fetchDiscover(),
+    enabled: Boolean(user),
+    staleTime: 60_000,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+  });
+
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 30_000);
+    return () => clearInterval(id);
+  }, []);
+
   const newOpps = businesses.filter((b) => b.score >= 80).length;
   const totalRevenue = businesses.reduce((a, b) => a + b.revenuePotential, 0);
   const conversion = ((businesses.filter((b) => ["won", "proposal"].includes(b.status)).length /
     businesses.length) *
     100).toFixed(1);
+
+  const scanMultiplier = tier === "proPlus" ? 1 : tier === "pro" ? 0.45 : 0.12;
+  const displayName =
+    profile?.full_name?.split(" ")[0] ?? user?.email?.split("@")[0] ?? t("ov.guest");
+
+  const discoverUsed = discover?.used ?? 0;
+  const discoverLimit = discover?.limit ?? quotas.discoverMonthlyViews;
+
+  const quickActions = [
+    { to: "/radar" as const, title: t("ov.qRadar"), sub: t("ov.qRadarSub"), icon: <Radar className="h-4 w-4" />, locked: false },
+    { to: "/search" as const, title: t("ov.qSearch"), sub: t("ov.qSearchSub"), icon: <SearchIcon className="h-4 w-4" />, locked: false },
+    { to: "/discover" as const, title: t("ov.qDiscover"), sub: t("ov.qDiscoverSub"), icon: <Compass className="h-4 w-4" />, locked: !quotas.discoverAllowed },
+    { to: "/analytics" as const, title: t("ov.qAnalytics"), sub: t("ov.qAnalyticsSub"), icon: <TrendingUp className="h-4 w-4" />, locked: false },
+  ];
 
   return (
     <DashboardLayout
@@ -147,18 +202,40 @@ function Overview() {
       }
     >
       <div className="space-y-6">
+        {/* Tier-aware greeting */}
+        <div className="rounded-2xl glass p-5 lg:p-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-lg lg:text-xl font-bold truncate">
+                {t("ov.hello")}, {displayName}
+              </h2>
+              {!tierLoading && <TierBadge tier={tier} size="sm" />}
+            </div>
+            <p className="text-xs text-muted-foreground mt-1">{t("ov.welcome")}</p>
+          </div>
+          <div className="text-right">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-primary">
+              <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+              {t("ov.livePanel")}
+            </span>
+            <p className="text-[11px] text-muted-foreground mt-0.5">
+              {t("ov.lastUpdate")}: {now.toLocaleTimeString()}
+            </p>
+          </div>
+        </div>
+
         {/* Hero stat row */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
           <StatCard
             label={t("stat.analyzed")}
-            value={fmtNum(12840)}
+            value={fmtNum(Math.round(12840 * scanMultiplier))}
             delta="+18.4%"
             icon={<Building2 className="h-5 w-5" />}
             accent
           />
           <StatCard
             label={t("stat.opportunities")}
-            value={fmtNum(newOpps * 31)}
+            value={fmtNum(Math.round(newOpps * 31 * scanMultiplier))}
             delta="+24.1%"
             icon={<Sparkles className="h-5 w-5" />}
           />
@@ -170,11 +247,103 @@ function Overview() {
           />
           <StatCard
             label={t("stat.revenue")}
-            value={fmtMoney(totalRevenue * 14)}
+            value={fmtMoney(Math.round(totalRevenue * 14 * scanMultiplier))}
             delta="+11.7%"
             icon={<Wallet className="h-5 w-5" />}
           />
         </div>
+
+        {/* Quotas — real-time, tier based */}
+        <section className="rounded-2xl glass p-5 lg:p-6">
+          <div className="mb-4">
+            <h3 className="text-base font-semibold">{t("ov.quotaTitle")}</h3>
+            <p className="text-xs text-muted-foreground">{t("ov.quotaSub")}</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="p-4 rounded-xl bg-white/[0.03] border border-border">
+              <p className="text-xs text-muted-foreground">{t("ov.scans")}</p>
+              <p className="mt-1 text-xl font-bold tabular-nums">
+                {quotas.monthlyScans === "unlimited" ? t("ov.unlimited") : fmtNum(quotas.monthlyScans)}
+              </p>
+              {quotas.monthlyScans !== "unlimited" && <QuotaBar used={0} limit={quotas.monthlyScans} />}
+            </div>
+            <div className="p-4 rounded-xl bg-white/[0.03] border border-border">
+              <p className="text-xs text-muted-foreground">{t("ov.discover")}</p>
+              {quotas.discoverAllowed ? (
+                <>
+                  <p className="mt-1 text-xl font-bold tabular-nums">
+                    {Math.max(0, discoverLimit - discoverUsed)}/{discoverLimit}{" "}
+                    <span className="text-xs font-medium text-muted-foreground">{t("ov.remaining")}</span>
+                  </p>
+                  <QuotaBar used={discoverUsed} limit={discoverLimit} />
+                </>
+              ) : (
+                <p className="mt-1 text-sm font-semibold text-muted-foreground">{t("ov.noDiscover")}</p>
+              )}
+            </div>
+            <div className="p-4 rounded-xl bg-white/[0.03] border border-border">
+              <p className="text-xs text-muted-foreground">{t("ov.radar")}</p>
+              <p className="mt-1 text-xl font-bold tabular-nums">
+                {(quotas.radarRadiusM / 1000).toLocaleString()} km
+              </p>
+              <QuotaBar used={quotas.radarRadiusM} limit={8000} />
+            </div>
+          </div>
+        </section>
+
+        {/* Quick actions */}
+        <section className="rounded-2xl glass p-5 lg:p-6">
+          <h3 className="text-base font-semibold mb-4">{t("ov.quick")}</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {quickActions.map((a) =>
+              a.locked ? (
+                <div
+                  key={a.to}
+                  className="p-4 rounded-xl bg-white/[0.02] border border-border opacity-60"
+                >
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <Lock className="h-4 w-4" />
+                    <p className="text-sm font-semibold">{a.title}</p>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">{t("ov.noDiscover")}</p>
+                </div>
+              ) : (
+                <Link
+                  key={a.to}
+                  to={a.to}
+                  className="p-4 rounded-xl bg-white/[0.03] border border-border hover:border-primary/40 transition group"
+                >
+                  <div className="flex items-center gap-2 text-primary">
+                    {a.icon}
+                    <p className="text-sm font-semibold text-foreground group-hover:text-primary transition">
+                      {a.title}
+                    </p>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">{a.sub}</p>
+                </Link>
+              ),
+            )}
+          </div>
+        </section>
+
+        {/* Upgrade nudge */}
+        {tier !== "proPlus" && (
+          <div className="rounded-2xl p-5 border border-primary/30 bg-gradient-to-r from-primary/[0.08] to-transparent flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold">{t("ov.upgradeTitle")}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {tier === "free" ? t("ov.upgradeFree") : t("ov.upgradePro")}
+              </p>
+            </div>
+            <Link
+              to="/profile"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-chart-3 text-primary-foreground hover:opacity-90"
+            >
+              {t("ov.upgradeCta")} <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
+        )}
+
 
         {/* Chart + AI insights */}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 lg:gap-6">
@@ -234,25 +403,51 @@ function Overview() {
                 <Sparkles className="h-4 w-4 text-primary" />
                 <h3 className="text-base font-semibold">{t("ai.insights")}</h3>
               </div>
-              <p className="text-xs text-muted-foreground mb-4">{t("ai.insightsSub")}</p>
-              <div className="space-y-3">
-                {[
-                  { key: "i1", tagVariant: "primary" as const },
-                  { key: "i2", tagVariant: "primary" as const },
-                  { key: "i3", tagVariant: "primary" as const },
-                ].map((i) => (
-                  <div
-                    key={i.key}
-                    className="p-3 rounded-xl bg-white/[0.03] border border-border hover:border-primary/30 transition"
+              <p className="text-xs text-muted-foreground mb-4">
+                {tier === "free"
+                  ? t("ov.aiLockedFree")
+                  : tier === "pro"
+                    ? t("ov.aiPartialPro")
+                    : t("ai.insightsSub")}
+              </p>
+              {tier === "free" ? (
+                <div className="p-4 rounded-xl bg-white/[0.03] border border-border text-center">
+                  <Lock className="h-5 w-5 mx-auto text-muted-foreground" />
+                  <p className="text-xs text-muted-foreground mt-2">{t("ov.upgradeFree")}</p>
+                  <Link
+                    to="/profile"
+                    className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary"
                   >
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <p className="text-sm font-semibold">{t(`ai.${i.key}.title`)}</p>
-                      <Badge variant={i.tagVariant}>{t(`ai.${i.key}.tag`)}</Badge>
-                    </div>
-                    <p className="text-xs text-muted-foreground leading-relaxed">{t(`ai.${i.key}.body`)}</p>
-                  </div>
-                ))}
-              </div>
+                    {t("ov.upgradeCta")} <ArrowUpRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {[
+                    { key: "i1", tagVariant: "primary" as const },
+                    { key: "i2", tagVariant: "primary" as const },
+                    { key: "i3", tagVariant: "primary" as const },
+                  ]
+                    .slice(0, tier === "pro" ? 2 : 3)
+                    .map((i) => (
+                      <div
+                        key={i.key}
+                        className="p-3 rounded-xl bg-white/[0.03] border border-border hover:border-primary/30 transition"
+                      >
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <p className="text-sm font-semibold">{t(`ai.${i.key}.title`)}</p>
+                          <Badge variant={i.tagVariant}>{t(`ai.${i.key}.tag`)}</Badge>
+                        </div>
+                        <p className="text-xs text-muted-foreground leading-relaxed">
+                          {tier === "pro"
+                            ? `${t(`ai.${i.key}.body`).slice(0, 90)}…`
+                            : t(`ai.${i.key}.body`)}
+                        </p>
+                      </div>
+                    ))}
+                </div>
+              )}
+
             </div>
           </div>
         </div>
