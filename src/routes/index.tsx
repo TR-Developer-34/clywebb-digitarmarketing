@@ -403,25 +403,51 @@ function Overview() {
                 <Sparkles className="h-4 w-4 text-primary" />
                 <h3 className="text-base font-semibold">{t("ai.insights")}</h3>
               </div>
-              <p className="text-xs text-muted-foreground mb-4">{t("ai.insightsSub")}</p>
-              <div className="space-y-3">
-                {[
-                  { key: "i1", tagVariant: "primary" as const },
-                  { key: "i2", tagVariant: "primary" as const },
-                  { key: "i3", tagVariant: "primary" as const },
-                ].map((i) => (
-                  <div
-                    key={i.key}
-                    className="p-3 rounded-xl bg-white/[0.03] border border-border hover:border-primary/30 transition"
+              <p className="text-xs text-muted-foreground mb-4">
+                {tier === "free"
+                  ? t("ov.aiLockedFree")
+                  : tier === "pro"
+                    ? t("ov.aiPartialPro")
+                    : t("ai.insightsSub")}
+              </p>
+              {tier === "free" ? (
+                <div className="p-4 rounded-xl bg-white/[0.03] border border-border text-center">
+                  <Lock className="h-5 w-5 mx-auto text-muted-foreground" />
+                  <p className="text-xs text-muted-foreground mt-2">{t("ov.upgradeFree")}</p>
+                  <Link
+                    to="/profile"
+                    className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary"
                   >
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <p className="text-sm font-semibold">{t(`ai.${i.key}.title`)}</p>
-                      <Badge variant={i.tagVariant}>{t(`ai.${i.key}.tag`)}</Badge>
-                    </div>
-                    <p className="text-xs text-muted-foreground leading-relaxed">{t(`ai.${i.key}.body`)}</p>
-                  </div>
-                ))}
-              </div>
+                    {t("ov.upgradeCta")} <ArrowUpRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {[
+                    { key: "i1", tagVariant: "primary" as const },
+                    { key: "i2", tagVariant: "primary" as const },
+                    { key: "i3", tagVariant: "primary" as const },
+                  ]
+                    .slice(0, tier === "pro" ? 2 : 3)
+                    .map((i) => (
+                      <div
+                        key={i.key}
+                        className="p-3 rounded-xl bg-white/[0.03] border border-border hover:border-primary/30 transition"
+                      >
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <p className="text-sm font-semibold">{t(`ai.${i.key}.title`)}</p>
+                          <Badge variant={i.tagVariant}>{t(`ai.${i.key}.tag`)}</Badge>
+                        </div>
+                        <p className="text-xs text-muted-foreground leading-relaxed">
+                          {tier === "pro"
+                            ? `${t(`ai.${i.key}.body`).slice(0, 90)}…`
+                            : t(`ai.${i.key}.body`)}
+                        </p>
+                      </div>
+                    ))}
+                </div>
+              )}
+
             </div>
           </div>
         </div>
