@@ -253,7 +253,10 @@ function Overview() {
           />
         </div>
 
-        {/* Quotas — real-time, tier based */}
+        {/* Metric bar: funnel + 30-day trend + AI summary */}
+        <MetricBar tier={tier} />
+
+
         <section className="rounded-2xl glass p-5 lg:p-6">
           <div className="mb-4">
             <h3 className="text-base font-semibold">{t("ov.quotaTitle")}</h3>
