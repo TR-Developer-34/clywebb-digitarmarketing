@@ -5,7 +5,26 @@ export type Lang = "tr" | "en";
 type Dict = Record<string, string>;
 
 const tr: Dict = {
+  "mb.title": "Performans Özeti",
+  "mb.sub": "Dönüşüm hunisi, son 30 günlük fırsat trendi ve yapay zekâ özeti",
+  "mb.funnel": "Dönüşüm Hunisi",
+  "mb.f.scanned": "Taranan işletme",
+  "mb.f.opportunity": "Fırsat (skor 70+)",
+  "mb.f.contacted": "İletişime geçilen",
+  "mb.f.proposal": "Teklif gönderilen",
+  "mb.f.won": "Kazanılan müşteri",
+  "mb.trend": "Son 30 Gün Fırsat Trendi",
+  "mb.trendSub": "Günlük yeni yüksek skorlu işletme sayısı",
+  "mb.trendTotal": "30 günlük toplam",
+  "mb.trendAvg": "Günlük ortalama",
+  "mb.trendChange": "Önceki 15 güne göre",
+  "mb.ai": "AI Özeti",
+  "mb.aiLocked": "AI özeti Pro ve Pro Plus paketlerinde açılır.",
+  "mb.step": "adım",
+  "mb.ofPrev": "önceki adımın",
+  "mb.aiFree": "Free pakette yalnızca temel metrikler gösterilir.",
   "ov.hello": "Merhaba",
+
   "ov.guest": "Misafir",
   "ov.welcome": "Panelinize hoş geldiniz",
   "ov.livePanel": "Canlı Panel",
