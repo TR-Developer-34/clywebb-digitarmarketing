@@ -336,7 +336,11 @@ function SearchPage() {
                     key={b.id}
                     to="/business/$id"
                     params={{ id: b.id }}
-                    className="group rounded-2xl glass p-4 lg:p-5 hover:border-primary/40 transition-all"
+                    onMouseEnter={() => setSelectedId(b.id)}
+                    className={`group rounded-2xl glass p-4 lg:p-5 transition-all ${
+                      selectedId === b.id ? "border-primary/60" : "hover:border-primary/40"
+                    }`}
+
                   >
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
                       <div className="min-w-0">
