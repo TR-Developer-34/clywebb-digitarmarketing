@@ -53,6 +53,8 @@ function SearchPage() {
   const [minRevenue, setMinRevenue] = useState(0);
   const [onlyNew, setOnlyNew] = useState(false);
   const [view, setView] = useState<ViewMode>("grid");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
 
   const cityLabel = (c: string) => (c === "All cities" ? t("search.allCities") : tCity(t, c));
   const industryLabel = (i: string) =>
