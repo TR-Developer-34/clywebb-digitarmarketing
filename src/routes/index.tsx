@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { StatCard, Badge } from "@/components/ui-bits";
 import { TierBadge } from "@/components/tier-badge";
+import { MetricBar } from "@/components/metric-bar";
+
 import { businesses, growthSeries } from "@/lib/mock-data";
 import { useI18n, fmtMoney, fmtNum, tIndustry, tCity } from "@/lib/i18n";
 import { getRealisticCosts } from "@/lib/costs.functions";
@@ -253,7 +255,10 @@ function Overview() {
           />
         </div>
 
-        {/* Quotas — real-time, tier based */}
+        {/* Metric bar: funnel + 30-day trend + AI summary */}
+        <MetricBar tier={tier} />
+
+
         <section className="rounded-2xl glass p-5 lg:p-6">
           <div className="mb-4">
             <h3 className="text-base font-semibold">{t("ov.quotaTitle")}</h3>

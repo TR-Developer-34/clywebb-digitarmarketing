@@ -5,7 +5,26 @@ export type Lang = "tr" | "en";
 type Dict = Record<string, string>;
 
 const tr: Dict = {
+  "mb.title": "Performans Özeti",
+  "mb.sub": "Dönüşüm hunisi, son 30 günlük fırsat trendi ve yapay zekâ özeti",
+  "mb.funnel": "Dönüşüm Hunisi",
+  "mb.f.scanned": "Taranan işletme",
+  "mb.f.opportunity": "Fırsat (skor 70+)",
+  "mb.f.contacted": "İletişime geçilen",
+  "mb.f.proposal": "Teklif gönderilen",
+  "mb.f.won": "Kazanılan müşteri",
+  "mb.trend": "Son 30 Gün Fırsat Trendi",
+  "mb.trendSub": "Günlük yeni yüksek skorlu işletme sayısı",
+  "mb.trendTotal": "30 günlük toplam",
+  "mb.trendAvg": "Günlük ortalama",
+  "mb.trendChange": "Önceki 15 güne göre",
+  "mb.ai": "AI Özeti",
+  "mb.aiLocked": "AI özeti Pro ve Pro Plus paketlerinde açılır.",
+  "mb.step": "adım",
+  "mb.ofPrev": "önceki adımın",
+  "mb.aiFree": "Free pakette yalnızca temel metrikler gösterilir.",
   "ov.hello": "Merhaba",
+
   "ov.guest": "Misafir",
   "ov.welcome": "Panelinize hoş geldiniz",
   "ov.livePanel": "Canlı Panel",
@@ -313,7 +332,26 @@ const tr: Dict = {
 };
 
 const en: Dict = {
+  "mb.title": "Performance snapshot",
+  "mb.sub": "Conversion funnel, last 30-day opportunity trend and AI summary",
+  "mb.funnel": "Conversion funnel",
+  "mb.f.scanned": "Businesses scanned",
+  "mb.f.opportunity": "Opportunities (score 70+)",
+  "mb.f.contacted": "Contacted",
+  "mb.f.proposal": "Proposals sent",
+  "mb.f.won": "Customers won",
+  "mb.trend": "Last 30 days opportunity trend",
+  "mb.trendSub": "New high-scoring businesses per day",
+  "mb.trendTotal": "30-day total",
+  "mb.trendAvg": "Daily average",
+  "mb.trendChange": "vs. previous 15 days",
+  "mb.ai": "AI summary",
+  "mb.aiLocked": "The AI summary unlocks on Pro and Pro Plus.",
+  "mb.step": "step",
+  "mb.ofPrev": "of previous step",
+  "mb.aiFree": "Free plan shows core metrics only.",
   "ov.hello": "Hello",
+
   "ov.guest": "Guest",
   "ov.welcome": "Welcome to your dashboard",
   "ov.livePanel": "Live panel",
