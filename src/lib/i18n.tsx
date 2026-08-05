@@ -332,7 +332,26 @@ const tr: Dict = {
 };
 
 const en: Dict = {
+  "mb.title": "Performance snapshot",
+  "mb.sub": "Conversion funnel, last 30-day opportunity trend and AI summary",
+  "mb.funnel": "Conversion funnel",
+  "mb.f.scanned": "Businesses scanned",
+  "mb.f.opportunity": "Opportunities (score 70+)",
+  "mb.f.contacted": "Contacted",
+  "mb.f.proposal": "Proposals sent",
+  "mb.f.won": "Customers won",
+  "mb.trend": "Last 30 days opportunity trend",
+  "mb.trendSub": "New high-scoring businesses per day",
+  "mb.trendTotal": "30-day total",
+  "mb.trendAvg": "Daily average",
+  "mb.trendChange": "vs. previous 15 days",
+  "mb.ai": "AI summary",
+  "mb.aiLocked": "The AI summary unlocks on Pro and Pro Plus.",
+  "mb.step": "step",
+  "mb.ofPrev": "of previous step",
+  "mb.aiFree": "Free plan shows core metrics only.",
   "ov.hello": "Hello",
+
   "ov.guest": "Guest",
   "ov.welcome": "Welcome to your dashboard",
   "ov.livePanel": "Live panel",
