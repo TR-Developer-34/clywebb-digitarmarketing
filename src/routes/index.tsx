@@ -1,11 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { StatCard, Badge } from "@/components/ui-bits";
+import { TierBadge } from "@/components/tier-badge";
 import { businesses, growthSeries } from "@/lib/mock-data";
 import { useI18n, fmtMoney, fmtNum, tIndustry, tCity } from "@/lib/i18n";
 import { getRealisticCosts } from "@/lib/costs.functions";
+import { getDiscoverStatus } from "@/lib/tier.functions";
+import { useTier, TIER_QUOTAS } from "@/lib/tier";
+import { useAuth } from "@/lib/auth";
 import {
   Building2,
   Sparkles,
@@ -16,7 +21,11 @@ import {
   Plus,
   Calculator,
   RefreshCw,
+  Radar,
+  Compass,
+  Lock,
 } from "lucide-react";
+
 import {
   AreaChart,
   Area,
