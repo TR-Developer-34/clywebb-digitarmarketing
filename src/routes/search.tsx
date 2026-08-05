@@ -284,7 +284,7 @@ function SearchPage() {
 
         {/* Map + results */}
         <div className="grid grid-cols-1 xl:grid-cols-5 gap-4 lg:gap-6">
-          <MapPanel />
+          <MapPanel results={results} selectedId={selectedId} onSelect={setSelectedId} />
 
           <div className="xl:col-span-3">
             {results.length === 0 && (
