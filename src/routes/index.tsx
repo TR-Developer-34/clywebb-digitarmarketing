@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { StatCard, Badge } from "@/components/ui-bits";
 import { TierBadge } from "@/components/tier-badge";
+import { MetricBar } from "@/components/metric-bar";
+
 import { businesses, growthSeries } from "@/lib/mock-data";
 import { useI18n, fmtMoney, fmtNum, tIndustry, tCity } from "@/lib/i18n";
 import { getRealisticCosts } from "@/lib/costs.functions";
