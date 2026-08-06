@@ -5,6 +5,18 @@ export type Lang = "tr" | "en";
 type Dict = Record<string, string>;
 
 const tr: Dict = {
+  "mb.city": "Şehir",
+  "mb.allCities": "Tüm şehirler",
+  "mb.breakdown": "Dönem Kırılımı",
+  "mb.breakdownSub": "Bir sütuna tıklayarak dönemi seçin, nedenini AI açıklasın",
+  "mb.daily": "Gün gün",
+  "mb.weekly": "Hafta hafta",
+  "mb.whyLocked": "Dönem nedeni açıklaması Pro ve Pro Plus paketlerinde açılır.",
+  "mb.signals": "Özetin Dayandığı Sinyaller",
+  "mb.signalsSub": "Seçili şehir ve filtrelere göre hesaplanır",
+  "mb.sig.reviews": "Yorum sağlığı",
+  "mb.sig.social": "Sosyal sinyal",
+  "mb.sig.web": "Zayıf web sitesi oranı",
   "mb.title": "Performans Özeti",
   "mb.sub": "Dönüşüm hunisi, son 30 günlük fırsat trendi ve yapay zekâ özeti",
   "mb.funnel": "Dönüşüm Hunisi",
@@ -332,6 +344,18 @@ const tr: Dict = {
 };
 
 const en: Dict = {
+  "mb.city": "City",
+  "mb.allCities": "All cities",
+  "mb.breakdown": "Period breakdown",
+  "mb.breakdownSub": "Click a bar to select a period and let AI explain why",
+  "mb.daily": "Day by day",
+  "mb.weekly": "Week by week",
+  "mb.whyLocked": "Period explanations unlock on Pro and Pro Plus.",
+  "mb.signals": "Signals behind the summary",
+  "mb.signalsSub": "Computed from the selected city and filters",
+  "mb.sig.reviews": "Review health",
+  "mb.sig.social": "Social signal",
+  "mb.sig.web": "Weak website share",
   "mb.title": "Performance snapshot",
   "mb.sub": "Conversion funnel, last 30-day opportunity trend and AI summary",
   "mb.funnel": "Conversion funnel",
