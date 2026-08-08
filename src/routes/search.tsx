@@ -26,13 +26,13 @@ type Preset = "noSite" | "hot" | "bigDeal" | "fresh";
 export const Route = createFileRoute("/search")({
   head: () => ({
     meta: [
-      { title: "İşletme Ara — ClyApp" },
+      { title: "İşletme Ara — ClyWebb" },
       {
         name: "description",
         content:
           "Türkiye genelinde yüksek potansiyelli işletmeleri yapay zekâ skoru, hızlı filtreler ve canlı harita ile bulun.",
       },
-      { property: "og:title", content: "İşletme Ara — ClyApp" },
+      { property: "og:title", content: "İşletme Ara — ClyWebb" },
       { property: "og:description", content: "AI skoru, filtreler ve harita ile işletme keşfi." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -635,7 +635,7 @@ function MapPanel({
             <span className="px-2 py-1 rounded-md bg-background/60 backdrop-blur">
               {results.length} {t("search.pinned")}
             </span>
-            <span className="px-2 py-1 rounded-md bg-background/60 backdrop-blur">© ClyApp</span>
+            <span className="px-2 py-1 rounded-md bg-background/60 backdrop-blur">© ClyWebb</span>
           </div>
         )}
       </div>
@@ -721,7 +721,7 @@ function exportResultsCsv(rows: typeof businesses, lang: "tr" | "en") {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `clyapp-search-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `clywebb-search-${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
   URL.revokeObjectURL(url);
   void lang;

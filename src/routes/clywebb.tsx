@@ -19,7 +19,7 @@ export const Route = createFileRoute("/clywebb")({
       {
         name: "description",
         content:
-          "ClyWebb; web tasarımı, yerel SEO ve reklam yönetimiyle KOBİ'leri dijitalde büyütür. ClyApp radarıyla desteklenen veri odaklı dijital ajans.",
+          "ClyWebb; web tasarımı, yerel SEO ve reklam yönetimiyle KOBİ'leri dijitalde büyütür. ClyWebb radarıyla desteklenen veri odaklı dijital ajans.",
       },
       { property: "og:title", content: "ClyWebb — Dijital Büyüme Stüdyosu" },
       {
@@ -61,7 +61,7 @@ function ClyWebbLanding() {
     },
     {
       icon: RadarIcon,
-      title: tr ? "ClyApp Radar Erişimi" : "ClyApp Radar Access",
+      title: tr ? "ClyWebb Radar Erişimi" : "ClyWebb Radar Access",
       body: tr
         ? "Çevrenizdeki işletmeleri tarayın, rakip analizini yapay zekâ ile çıkarın."
         : "Scan nearby businesses and get AI competitor analysis.",
@@ -126,7 +126,7 @@ function ClyWebbLanding() {
               to="/"
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium border border-border hover:border-primary/40"
             >
-              <LayoutDashboard className="h-4 w-4" /> ClyApp
+              <LayoutDashboard className="h-4 w-4" /> ClyWebb
             </Link>
             <Link
               to="/auth"
@@ -156,8 +156,8 @@ function ClyWebbLanding() {
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-sm sm:text-base text-muted-foreground leading-relaxed">
             {tr
-              ? "ClyWebb; web sitesi, yerel SEO ve reklam yönetimini tek çatı altında toplar. ClyApp radarının yapay zekâ analizleriyle hangi işin gerçekten gelir getireceğini önceden görürsünüz."
-              : "ClyWebb combines websites, local SEO and ads management. Powered by ClyApp radar's AI analysis, you see which work actually drives revenue — before you pay for it."}
+              ? "ClyWebb; web sitesi, yerel SEO ve reklam yönetimini tek çatı altında toplar. ClyWebb radarının yapay zekâ analizleriyle hangi işin gerçekten gelir getireceğini önceden görürsünüz."
+              : "ClyWebb combines websites, local SEO and ads management. Powered by ClyWebb radar's AI analysis, you see which work actually drives revenue — before you pay for it."}
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
@@ -290,10 +290,10 @@ function ClyWebbLanding() {
 
       <footer className="border-t border-border">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
-          <span>© {new Date().getFullYear()} ClyWebb — {tr ? "ClyApp ürünüdür" : "a ClyApp product"}</span>
+          <span>© {new Date().getFullYear()} ClyWebb — {tr ? "ClyWebb ürünüdür" : "a ClyWebb product"}</span>
           <div className="flex items-center gap-4">
             <Link to="/kvkk" className="hover:text-foreground">{tr ? "KVKK & Gizlilik" : "Privacy"}</Link>
-            <Link to="/" className="hover:text-foreground">ClyApp</Link>
+            <Link to="/" className="hover:text-foreground">ClyWebb</Link>
           </div>
         </div>
       </footer>

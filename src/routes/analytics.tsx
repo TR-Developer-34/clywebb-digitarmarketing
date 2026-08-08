@@ -24,13 +24,13 @@ import {
 export const Route = createFileRoute("/analytics")({
   head: () => ({
     meta: [
-      { title: "Analitik — ClyApp" },
+      { title: "Analitik — ClyWebb" },
       {
         name: "description",
         content:
           "Tarama, potansiyel müşteri ve kazanılan iş metrikleri; sektör dağılımı ve yapay zekâ destekli büyüme tahmini.",
       },
-      { property: "og:title", content: "Analitik — ClyApp" },
+      { property: "og:title", content: "Analitik — ClyWebb" },
       { property: "og:description", content: "Büyüme metrikleri, dönüşüm hunisi ve AI tahminleri." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -303,7 +303,7 @@ function exportAnalyticsCsv(rows: Array<{ m: string; scanned: number; leads?: nu
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `clyapp-analytics-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `clywebb-analytics-${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
   URL.revokeObjectURL(url);
 }

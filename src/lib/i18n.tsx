@@ -703,7 +703,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("clyapp.lang") as Lang | null;
+      const saved = localStorage.getItem("clywebb.lang") as Lang | null;
       if (saved === "tr" || saved === "en") {
         setLangState(saved);
         _currentLang = saved;
@@ -721,7 +721,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     setLangState(l);
     _currentLang = l;
     try {
-      localStorage.setItem("clyapp.lang", l);
+      localStorage.setItem("clywebb.lang", l);
     } catch {
       // ignore
     }

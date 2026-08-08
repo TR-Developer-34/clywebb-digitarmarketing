@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 export type Tier = "free" | "pro" | "proPlus";
 export type Theme = "white" | "navy" | "space";
 
-const THEME_KEY = "clyapp.theme.v1";
+const THEME_KEY = "clywebb.theme.v1";
 
 
 

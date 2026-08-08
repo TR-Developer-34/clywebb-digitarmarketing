@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Radar } from "lucide-react";
 
-const KEY = "clyapp.splash.seen.v1";
+const KEY = "clywebb.splash.seen.v1";
 
 /** Uygulama açılış ekranı — oturum başına bir kez gösterilir. */
 export function SplashScreen() {
@@ -39,7 +39,7 @@ export function SplashScreen() {
           <Radar className="h-8 w-8" />
         </span>
       </div>
-      <h1 className="mt-6 text-2xl font-bold tracking-tight text-foreground">ClyApp</h1>
+      <h1 className="mt-6 text-2xl font-bold tracking-tight text-foreground">ClyWebb</h1>
       <p className="mt-1.5 text-xs text-muted-foreground">Radar · CRM · Dijital fırsat motoru</p>
       <div className="mt-5 h-1 w-40 overflow-hidden rounded-full bg-border">
         <div className="h-full w-1/2 animate-[splashbar_1.4s_ease-in-out_infinite] rounded-full bg-primary" />

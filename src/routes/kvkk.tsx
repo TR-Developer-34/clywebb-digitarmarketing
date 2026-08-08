@@ -6,11 +6,11 @@ import { ShieldCheck, Mail, FileText, Lock, UserCheck, Globe2 } from "lucide-rea
 export const Route = createFileRoute("/kvkk")({
   head: () => ({
     meta: [
-      { title: "KVKK & Gizlilik — ClyApp" },
+      { title: "KVKK & Gizlilik — ClyWebb" },
       {
         name: "description",
         content:
-          "ClyApp KVKK aydınlatma metni, kişisel verilerin işlenmesi ve kullanıcı hakları hakkında bilgi.",
+          "ClyWebb KVKK aydınlatma metni, kişisel verilerin işlenmesi ve kullanıcı hakları hakkında bilgi.",
       },
     ],
   }),
@@ -38,8 +38,8 @@ function KvkkPage() {
               </h2>
               <p className="text-muted-foreground mt-1">
                 {TR
-                  ? "ClyApp olarak, 6698 sayılı KVKK kapsamında veri sorumlusu sıfatıyla hareket ediyoruz."
-                  : "ClyApp acts as a data controller under Türkiye's Law No. 6698 on the Protection of Personal Data."}
+                  ? "ClyWebb olarak, 6698 sayılı KVKK kapsamında veri sorumlusu sıfatıyla hareket ediyoruz."
+                  : "ClyWebb acts as a data controller under Türkiye's Law No. 6698 on the Protection of Personal Data."}
               </p>
             </div>
           </header>
@@ -114,8 +114,8 @@ function KvkkPage() {
             title={TR ? "7. Başvuru" : "7. Contact for Requests"}
             body={
               TR
-                ? "Haklarınızı kullanmak için kvkk@clyapp.com adresine kimliğinizi doğrulayan bir e-posta gönderebilirsiniz. Talepleriniz en geç 30 gün içinde ücretsiz olarak yanıtlanır."
-                : "To exercise your rights, email kvkk@clyapp.com with proof of identity. Requests are answered free of charge within 30 days."
+                ? "Haklarınızı kullanmak için kvkk@clywebb.com adresine kimliğinizi doğrulayan bir e-posta gönderebilirsiniz. Talepleriniz en geç 30 gün içinde ücretsiz olarak yanıtlanır."
+                : "To exercise your rights, email kvkk@clywebb.com with proof of identity. Requests are answered free of charge within 30 days."
             }
           />
 
@@ -124,10 +124,10 @@ function KvkkPage() {
               {TR ? "Son güncelleme: 10 Haziran 2026" : "Last updated: June 10, 2026"}
             </span>
             <a
-              href="mailto:kvkk@clyapp.com"
+              href="mailto:kvkk@clywebb.com"
               className="inline-flex items-center gap-1.5 text-primary hover:opacity-80"
             >
-              <Mail className="h-3.5 w-3.5" /> kvkk@clyapp.com
+              <Mail className="h-3.5 w-3.5" /> kvkk@clywebb.com
             </a>
           </div>
         </article>
@@ -184,7 +184,7 @@ function KvkkPage() {
                   : "We delete all account data within 30 days."}
               </p>
               <a
-                href="mailto:kvkk@clyapp.com?subject=KVKK%20Silme%20Talebi"
+                href="mailto:kvkk@clywebb.com?subject=KVKK%20Silme%20Talebi"
                 className="mt-3 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-background text-foreground text-xs font-semibold hover:bg-background/90"
               >
                 <Mail className="h-3.5 w-3.5" /> {TR ? "Talep gönder" : "Send request"}

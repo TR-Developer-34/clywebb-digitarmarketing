@@ -14,7 +14,7 @@ import {
 export const Route = createFileRoute("/profile")({
   head: () => ({
     meta: [
-      { title: "Profil — ClyApp" },
+      { title: "Profil — ClyWebb" },
       { name: "description", content: "Hesap, şirket bilgileri, bildirim ve uygulama ayarları, KVKK ve gizlilik." },
     ],
   }),
@@ -132,7 +132,7 @@ function ProfilePage() {
                 <p className="mt-1 text-xs text-muted-foreground">
                   {lang === "tr"
                     ? "Bu hesap moderatör olarak işaretlenmiştir. Tüm taramalar, analitik ve içerik moderasyon yetkilerine erişiminiz var."
-                    : "This account is flagged as a ClyApp maker. You have access to all scans, analytics, and content moderation."}
+                    : "This account is flagged as a ClyWebb maker. You have access to all scans, analytics, and content moderation."}
                 </p>
               </div>
             </Section>
@@ -242,7 +242,7 @@ function Toggle({ label, defaultOn, storageKey }: { label: string; defaultOn?: b
   useEffect(() => {
     if (!storageKey) return;
     try {
-      const v = localStorage.getItem(`clyapp.${storageKey}`);
+      const v = localStorage.getItem(`clywebb.${storageKey}`);
       if (v !== null) setOn(v === "1");
     } catch {}
   }, [storageKey]);
@@ -250,7 +250,7 @@ function Toggle({ label, defaultOn, storageKey }: { label: string; defaultOn?: b
     const next = !on;
     setOn(next);
     if (storageKey) {
-      try { localStorage.setItem(`clyapp.${storageKey}`, next ? "1" : "0"); } catch {}
+      try { localStorage.setItem(`clywebb.${storageKey}`, next ? "1" : "0"); } catch {}
     }
   };
   return (
@@ -391,10 +391,10 @@ function BillingSection() {
   const { t, lang } = useI18n();
   const { tier } = useTier();
   const plan = tier === "free"
-    ? { name: "ClyApp Free", price: "₺0" }
+    ? { name: "ClyWebb Free", price: "₺0" }
     : tier === "pro"
-      ? { name: "ClyApp Pro", price: "₺500" }
-      : { name: "ClyApp Pro Plus", price: "₺1.500" };
+      ? { name: "ClyWebb Pro", price: "₺500" }
+      : { name: "ClyWebb Pro Plus", price: "₺1.500" };
   return (
     <Section icon={<CreditCard className="h-4 w-4" />} title={t("profile.billing")}>
       <div className="flex items-center justify-between p-4 rounded-xl bg-white/[0.03] border border-border">

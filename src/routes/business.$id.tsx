@@ -21,7 +21,7 @@ export const Route = createFileRoute("/business/$id")({
     const b = businesses.find((x) => x.id === params.id);
     return {
       meta: [
-        { title: `${b?.name ?? "Business"} — ClyApp` },
+        { title: `${b?.name ?? "Business"} — ClyWebb` },
         { name: "description", content: b ? `AI opportunity analysis for ${b.name} in ${b.city}.` : "Business detail" },
       ],
     };

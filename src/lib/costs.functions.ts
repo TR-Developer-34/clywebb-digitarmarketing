@@ -17,7 +17,7 @@ export type CostBreakdown = {
 };
 
 /**
- * AI-calculated realistic monthly operating cost for running ClyApp
+ * AI-calculated realistic monthly operating cost for running ClyWebb
  * (Türkiye, 2026 prices). Falls back to a sensible static estimate if the
  * AI gateway is unavailable so the UI never breaks.
  */
