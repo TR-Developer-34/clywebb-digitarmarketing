@@ -16,7 +16,7 @@ export type Business = {
   lng: number;
 };
 
-export const businesses: Business[] = [
+const seedBusinesses: Business[] = [
   {
     id: "b-001",
     name: "Anatolia Coffee Roasters",
