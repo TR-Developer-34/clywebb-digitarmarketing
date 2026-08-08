@@ -14,6 +14,8 @@ export type Business = {
   needs: string[];
   lat: number;
   lng: number;
+  email?: string;
+  phone?: string;
 };
 
 const seedBusinesses: Business[] = [
