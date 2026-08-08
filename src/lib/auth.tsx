@@ -1,50 +1,22 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { recordAccess } from "@/lib/access-log.functions";
 
 /**
- * Records the current sign-in / sign-up event with the visitor's IP and
- * approximate city/country for security auditing. Free service ipapi.co
- * is used; failure here MUST NOT block authentication.
+ * Giriş/kayıt olayını sunucuya bildirir. IP ve konum sunucu tarafında,
+ * gerçek istek başlıklarından çözülür — istemci verisine güvenilmez.
+ * Buradaki hata asla kimlik doğrulamayı engellememelidir.
  */
-async function recordAccessLog(userId: string, action: "sign_in" | "sign_up") {
+async function recordAccessLog(_userId: string, action: "sign_in" | "sign_up") {
   if (typeof window === "undefined") return;
-  let geo: {
-    ip?: string; country?: string; region?: string; city?: string;
-    latitude?: number; longitude?: number;
-  } = {};
   try {
-    const r = await fetch("https://ipapi.co/json/", { cache: "no-store" });
-    if (r.ok) {
-      const j = await r.json();
-      geo = {
-        ip: j.ip,
-        country: j.country_name,
-        region: j.region,
-        city: j.city,
-        latitude: typeof j.latitude === "number" ? j.latitude : undefined,
-        longitude: typeof j.longitude === "number" ? j.longitude : undefined,
-      };
-    }
+    await recordAccess({ data: { action, userAgent: navigator.userAgent } });
   } catch {
-    // ignore — log row still gets inserted with user_agent only
-  }
-  try {
-    await supabase.from("access_logs").insert({
-      user_id: userId,
-      action,
-      ip_address: geo.ip ?? null,
-      country: geo.country ?? null,
-      region: geo.region ?? null,
-      city: geo.city ?? null,
-      latitude: geo.latitude ?? null,
-      longitude: geo.longitude ?? null,
-      user_agent: navigator.userAgent,
-    });
-  } catch {
-    // never throw from logging
+    // loglama asla hata fırlatmaz
   }
 }
+
 
 export type AppRole = "admin" | "moderator" | "user" | "beta";
 

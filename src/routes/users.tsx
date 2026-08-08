@@ -12,7 +12,7 @@ import { ShieldCheck, Sparkles, User as UserIcon, Search as SearchIcon, RefreshC
 export const Route = createFileRoute("/users")({
   head: () => ({
     meta: [
-      { title: "Kullanıcı Yönetimi — ClyApp" },
+      { title: "Kullanıcı Yönetimi — ClyWebb" },
       { name: "description", content: "Moderatörler için kullanıcı listesi, rol atama ve beta yetkilendirmesi." },
       { name: "robots", content: "noindex" },
     ],

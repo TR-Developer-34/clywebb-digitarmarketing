@@ -119,13 +119,13 @@ function AiCostsSection() {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ClyApp — AI Business Intelligence Dashboard" },
+      { title: "ClyWebb — AI Business Intelligence Dashboard" },
       {
         name: "description",
         content:
-          "ClyApp uses AI to discover high-intent businesses across Türkiye and turn them into qualified leads.",
+          "ClyWebb uses AI to discover high-intent businesses across Türkiye and turn them into qualified leads.",
       },
-      { property: "og:title", content: "ClyApp — AI Business Intelligence" },
+      { property: "og:title", content: "ClyWebb — AI Business Intelligence" },
       {
         property: "og:description",
         content:

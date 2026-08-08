@@ -6,8 +6,6 @@ import {
   Compass,
   BarChart3,
   Sparkles,
-  Bell,
-  Settings,
   Menu,
   X,
   ShieldCheck,
@@ -15,6 +13,8 @@ import {
   LogIn,
   LogOut,
   ClipboardList,
+  KanbanSquare,
+  Megaphone,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -22,6 +22,7 @@ import { useI18n, type Lang } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { useTier } from "@/lib/tier";
 import { TierBadge } from "@/components/tier-badge";
+import { AnnouncementsBell } from "@/components/announcements-bell";
 
 export function DashboardLayout({
   children,
@@ -93,13 +94,9 @@ export function DashboardLayout({
               {actions}
               <TierPill />
               <LangSwitch lang={lang} setLang={setLang} />
-              <button className="p-2 rounded-lg hover:bg-white/5 relative" aria-label="Notifications">
-                <Bell className="h-5 w-5" />
-                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-primary glow-primary" />
-              </button>
-              <button className="p-2 rounded-lg hover:bg-white/5 hidden sm:inline-flex" aria-label="Settings">
-                <Settings className="h-5 w-5" />
-              </button>
+              <AnnouncementsBell />
+
+
               <AuthMenu />
               <div className="h-9 w-9 rounded-full bg-gradient-to-br from-primary to-chart-3 grid place-items-center text-sm font-semibold text-primary-foreground">
                 <UserInitials />
@@ -191,12 +188,14 @@ function SidebarInner({
     { to: "/radar", label: t("nav.radar"), icon: Radar },
     { to: "/discover", label: t("nav.discover"), icon: Compass, badge: showProTag ? "Pro" : undefined },
     { to: "/analytics", label: t("nav.analytics"), icon: BarChart3 },
+    { to: "/crm", label: "CRM", icon: KanbanSquare },
     { to: "/profile", label: t("nav.profile"), icon: UserCircle2 },
     { to: "/kvkk", label: t("kvkk.nav"), icon: ShieldCheck },
     ...(isModerator
       ? [
           { to: "/users", label: "Kullanıcılar", icon: UserCircle2 },
           { to: "/logs", label: t("nav.logs"), icon: ClipboardList },
+          { to: "/announcements", label: lang === "tr" ? "Duyurular" : "Announcements", icon: Megaphone },
         ]
       : []),
   ] as Array<{ to: string; label: string; icon: any; exact?: boolean; badge?: string }>;
@@ -210,7 +209,7 @@ function SidebarInner({
           </div>
           <div className="leading-tight">
             <div className="text-lg font-bold tracking-tight">
-              Cly<span className="gradient-text">App</span>
+              Cly<span className="gradient-text">Webb</span>
             </div>
             <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
               {t("brand.tagline")}

@@ -12,7 +12,7 @@ import { consumeDiscoverView, getDiscoverStatus, type DiscoverStatus } from "@/l
 export const Route = createFileRoute("/discover")({
   head: () => ({
     meta: [
-      { title: "Keşfet — ClyApp" },
+      { title: "Keşfet — ClyWebb" },
       { name: "description", content: "Türkiye genelinde trend şehirler, sektörler ve harita üzerinde serbest işletme keşfi." },
     ],
   }),

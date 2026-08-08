@@ -8,8 +8,8 @@ import { Sparkles, Loader2, Mail, Lock, User as UserIcon } from "lucide-react";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Giriş — ClyApp" },
-      { name: "description", content: "ClyApp hesabınıza giriş yapın veya yeni bir hesap oluşturun." },
+      { title: "Giriş — ClyWebb" },
+      { name: "description", content: "ClyWebb hesabınıza giriş yapın veya yeni bir hesap oluşturun." },
     ],
   }),
   component: AuthPage,
@@ -49,8 +49,10 @@ function AuthPage() {
             <Sparkles className="h-5 w-5 text-primary-foreground" />
           </div>
           <div className="text-2xl font-bold tracking-tight">
-            Cly<span className="gradient-text">App</span>
+            Cly<span className="gradient-text">Studio</span>
+            <span className="text-muted-foreground font-light">.io</span>
           </div>
+
         </Link>
 
         <div className="rounded-2xl glass-strong p-6 lg:p-8">

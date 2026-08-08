@@ -4,6 +4,7 @@ import { Badge, ScoreRing } from "@/components/ui-bits";
 import { businesses, cities, industries } from "@/lib/mock-data";
 import { useI18n, fmtMoney, tCity, tIndustry } from "@/lib/i18n";
 import {
+  Mail as MailIcon,
   Search,
   MapPin,
   SlidersHorizontal,
@@ -26,13 +27,13 @@ type Preset = "noSite" | "hot" | "bigDeal" | "fresh";
 export const Route = createFileRoute("/search")({
   head: () => ({
     meta: [
-      { title: "İşletme Ara — ClyApp" },
+      { title: "İşletme Ara — ClyWebb" },
       {
         name: "description",
         content:
           "Türkiye genelinde yüksek potansiyelli işletmeleri yapay zekâ skoru, hızlı filtreler ve canlı harita ile bulun.",
       },
-      { property: "og:title", content: "İşletme Ara — ClyApp" },
+      { property: "og:title", content: "İşletme Ara — ClyWebb" },
       { property: "og:description", content: "AI skoru, filtreler ve harita ile işletme keşfi." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -635,7 +636,7 @@ function MapPanel({
             <span className="px-2 py-1 rounded-md bg-background/60 backdrop-blur">
               {results.length} {t("search.pinned")}
             </span>
-            <span className="px-2 py-1 rounded-md bg-background/60 backdrop-blur">© ClyApp</span>
+            <span className="px-2 py-1 rounded-md bg-background/60 backdrop-blur">© ClyWebb</span>
           </div>
         )}
       </div>
@@ -721,8 +722,19 @@ function exportResultsCsv(rows: typeof businesses, lang: "tr" | "en") {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `clyapp-search-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `clywebb-search-${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
   URL.revokeObjectURL(url);
   void lang;
+}
+
+/** Seçilen işletmenin e-posta adresine hazır tanıtım maili açar. */
+function outreachMailto(b: { name: string; email?: string }, tr: boolean) {
+  const subject = tr
+    ? `${b.name} için dijital büyüme önerisi`
+    : `Digital growth proposal for ${b.name}`;
+  const body = tr
+    ? `Merhaba ${b.name} ekibi,\n\nİşletmenizi ClyWebb radarında inceledik ve web, yerel SEO ve reklam tarafında hızlı kazanç fırsatları tespit ettik.\n\nKısa bir görüşme için uygun bir zaman paylaşabilir misiniz?\n\nSevgiler,\nClyWebb`
+    : `Hello ${b.name} team,\n\nWe reviewed your business on the ClyWebb radar and found a few quick wins across web, local SEO and ads.\n\nWould you be open to a short call?\n\nBest,\nClyWebb`;
+  return `mailto:${b.email ?? ""}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }

@@ -14,7 +14,7 @@ import { Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/radar")({
   head: () => ({
     meta: [
-      { title: "Radar — ClyApp" },
+      { title: "Radar — ClyWebb" },
       {
         name: "description",
         content:
