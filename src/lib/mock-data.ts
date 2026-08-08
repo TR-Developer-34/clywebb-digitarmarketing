@@ -147,6 +147,131 @@ const seedBusinesses: Business[] = [
   },
 ];
 
+/* ------------------------------------------------------------------ *
+ * Genişletilmiş işletme havuzu — deterministik üretim (SSR uyumlu).
+ * Arama alanında çok daha fazla işletmeye ulaşılabilmesi için.
+ * ------------------------------------------------------------------ */
+
+const CITY_GEO: Record<string, { lat: number; lng: number; districts: string[] }> = {
+  Istanbul: { lat: 41.01, lng: 28.98, districts: ["Kadıköy", "Beşiktaş", "Şişli", "Bakırköy", "Üsküdar", "Ataşehir", "Beyoğlu", "Maltepe"] },
+  Ankara: { lat: 39.93, lng: 32.86, districts: ["Çankaya", "Keçiören", "Yenimahalle", "Etimesgut", "Mamak"] },
+  "İzmir": { lat: 38.42, lng: 27.14, districts: ["Alsancak", "Karşıyaka", "Bornova", "Buca", "Konak"] },
+  Antalya: { lat: 36.9, lng: 30.7, districts: ["Muratpaşa", "Konyaaltı", "Kepez", "Lara"] },
+  Bursa: { lat: 40.19, lng: 29.06, districts: ["Osmangazi", "Nilüfer", "Yıldırım"] },
+  Konya: { lat: 37.87, lng: 32.49, districts: ["Selçuklu", "Meram", "Karatay"] },
+  "Nevşehir": { lat: 38.62, lng: 34.71, districts: ["Ürgüp", "Göreme", "Avanos"] },
+  Adana: { lat: 37.0, lng: 35.32, districts: ["Seyhan", "Çukurova", "Yüreğir"] },
+  Gaziantep: { lat: 37.07, lng: 37.38, districts: ["Şahinbey", "Şehitkamil"] },
+  Trabzon: { lat: 41.0, lng: 39.72, districts: ["Ortahisar", "Akçaabat"] },
+  Eskisehir: { lat: 39.78, lng: 30.52, districts: ["Odunpazarı", "Tepebaşı"] },
+  Mugla: { lat: 37.21, lng: 28.36, districts: ["Bodrum", "Fethiye", "Marmaris"] },
+};
+
+const INDUSTRY_POOL = [
+  "F&B", "Healthcare", "Hospitality", "Travel", "Automotive", "Manufacturing",
+  "Retail", "Beauty", "Fitness", "Education", "Real Estate", "Professional Services",
+];
+
+const NAME_PREFIX = [
+  "Anadolu", "Marmara", "Ege", "Akdeniz", "Karadeniz", "Nova", "Prime", "Vega",
+  "Atlas", "Orkide", "Zümrüt", "Safir", "Lotus", "Meridyen", "Kervan", "Panorama",
+  "Bereket", "Vizyon", "Delta", "Anka",
+];
+
+const NAME_SUFFIX: Record<string, string[]> = {
+  "F&B": ["Kahve", "Restoran", "Fırın", "Bistro", "Lokanta"],
+  Healthcare: ["Diş Kliniği", "Tıp Merkezi", "Poliklinik", "Göz Merkezi"],
+  Hospitality: ["Otel", "Konak", "Suites", "Resort"],
+  Travel: ["Turizm", "Seyahat", "Tur"],
+  Automotive: ["Oto Servis", "Motors", "Lastik"],
+  Manufacturing: ["Endüstri", "Makine", "Metal"],
+  Retail: ["Mağaza", "Market", "Butik"],
+  Beauty: ["Güzellik", "Kuaför", "Spa"],
+  Fitness: ["Spor Salonu", "Fitness", "Pilates"],
+  Education: ["Akademi", "Kurs Merkezi", "Etüt"],
+  "Real Estate": ["Emlak", "Gayrimenkul", "Yapı"],
+  "Professional Services": ["Danışmanlık", "Hukuk Bürosu", "Mali Müşavirlik"],
+};
+
+const NEEDS_POOL = [
+  "Web Design", "SEO", "Google Ads", "Social Media", "Branding", "E-commerce",
+  "Content", "Automation", "CRM", "Local SEO", "Photography", "Reputation",
+];
+
+const STATUSES: Business["status"][] = ["new", "contacted", "qualified", "proposal", "won", "lost"];
+const SITES: Business["website"][] = ["missing", "outdated", "modern"];
+
+/** Deterministik pseudo-random (SSR/CSR aynı sonucu üretir). */
+function rnd(seed: number) {
+  const x = Math.sin(seed * 12.9898) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+const slug = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g")
+    .replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c")
+    .replace(/[^a-z0-9]+/g, "");
+
+function generateBusinesses(count: number): Business[] {
+  const cityNames = Object.keys(CITY_GEO);
+  const out: Business[] = [];
+  for (let i = 0; i < count; i++) {
+    const s = i + 1;
+    const city = cityNames[Math.floor(rnd(s * 3.1) * cityNames.length)]!;
+    const geo = CITY_GEO[city]!;
+    const district = geo.districts[Math.floor(rnd(s * 5.7) * geo.districts.length)]!;
+    const industry = INDUSTRY_POOL[Math.floor(rnd(s * 7.3) * INDUSTRY_POOL.length)]!;
+    const prefix = NAME_PREFIX[Math.floor(rnd(s * 11.9) * NAME_PREFIX.length)]!;
+    const sufList = NAME_SUFFIX[industry]!;
+    const suffix = sufList[Math.floor(rnd(s * 13.7) * sufList.length)]!;
+    const name = `${prefix} ${suffix}`;
+    const website = SITES[Math.floor(rnd(s * 17.3) * SITES.length)]!;
+    const reviewCount = Math.round(12 + rnd(s * 19.1) * 900);
+    const reviews = Math.round((3.2 + rnd(s * 23.3) * 1.8) * 10) / 10;
+    const social = Math.round(8 + rnd(s * 29.7) * 88);
+    const base = website === "missing" ? 82 : website === "outdated" ? 70 : 55;
+    const score = Math.max(38, Math.min(98, Math.round(base + (rnd(s * 31.1) * 22 - 9) + (reviews < 4 ? 6 : -3))));
+    const revenuePotential = Math.round((9000 + rnd(s * 37.9) * 96000) / 500) * 500;
+    const needs = [
+      NEEDS_POOL[Math.floor(rnd(s * 41.3) * NEEDS_POOL.length)]!,
+      NEEDS_POOL[Math.floor(rnd(s * 43.7) * NEEDS_POOL.length)]!,
+      NEEDS_POOL[Math.floor(rnd(s * 47.1) * NEEDS_POOL.length)]!,
+    ].filter((v, idx, arr) => arr.indexOf(v) === idx);
+
+    out.push({
+      id: `g-${String(s).padStart(3, "0")}`,
+      name: `${name} ${city === "Istanbul" ? district : city}`,
+      industry,
+      city,
+      district,
+      score,
+      website,
+      social,
+      reviews,
+      reviewCount,
+      revenuePotential,
+      status: STATUSES[Math.floor(rnd(s * 53.3) * STATUSES.length)]!,
+      needs,
+      lat: Math.round((geo.lat + (rnd(s * 59.1) - 0.5) * 0.22) * 1000) / 1000,
+      lng: Math.round((geo.lng + (rnd(s * 61.7) - 0.5) * 0.28) * 1000) / 1000,
+      email: `info@${slug(name)}.com.tr`,
+      phone: `+90 ${Math.floor(500 + rnd(s * 67.3) * 45)} ${Math.floor(100 + rnd(s * 71.9) * 899)} ${Math.floor(10 + rnd(s * 73.1) * 89)} ${Math.floor(10 + rnd(s * 79.3) * 89)}`,
+    });
+  }
+  return out;
+}
+
+export const businesses: Business[] = [
+  ...seedBusinesses.map((b) => ({
+    ...b,
+    email: b.email ?? `info@${slug(b.name)}.com`,
+    phone: b.phone ?? "+90 212 000 00 00",
+  })),
+  ...generateBusinesses(240),
+];
+
 export const cities = ["All cities", "Istanbul", "İzmir", "Ankara", "Antalya", "Bursa", "Konya", "Nevşehir"];
 export const industries = ["All industries", "F&B", "Healthcare", "Hospitality", "Travel", "Automotive", "Manufacturing"];
 
