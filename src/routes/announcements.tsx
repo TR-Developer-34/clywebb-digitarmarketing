@@ -81,7 +81,7 @@ function AnnouncementsPage() {
       body: form.body.trim(),
       level: form.level,
       published: form.published,
-      created_by: user.id,
+      author_id: user.id,
     });
     setSaving(false);
     if (err) {
