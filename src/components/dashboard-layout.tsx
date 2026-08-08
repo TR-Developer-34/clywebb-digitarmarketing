@@ -210,7 +210,7 @@ function SidebarInner({
           </div>
           <div className="leading-tight">
             <div className="text-lg font-bold tracking-tight">
-              Cly<span className="gradient-text">App</span>
+              Cly<span className="gradient-text">Webb</span>
             </div>
             <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
               {t("brand.tagline")}
