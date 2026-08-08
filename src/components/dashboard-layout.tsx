@@ -93,11 +93,8 @@ export function DashboardLayout({
               {actions}
               <TierPill />
               <LangSwitch lang={lang} setLang={setLang} />
-              <button className="p-2 rounded-lg hover:bg-white/5 relative" aria-label="Notifications">
-                <Bell className="h-5 w-5" />
-                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-primary glow-primary" />
-              </button>
               <AnnouncementsBell />
+
 
               <AuthMenu />
               <div className="h-9 w-9 rounded-full bg-gradient-to-br from-primary to-chart-3 grid place-items-center text-sm font-semibold text-primary-foreground">
