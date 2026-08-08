@@ -4,6 +4,7 @@ import { Badge, ScoreRing } from "@/components/ui-bits";
 import { businesses, cities, industries } from "@/lib/mock-data";
 import { useI18n, fmtMoney, tCity, tIndustry } from "@/lib/i18n";
 import {
+  Mail as MailIcon,
   Search,
   MapPin,
   SlidersHorizontal,
