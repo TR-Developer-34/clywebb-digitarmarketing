@@ -1,4 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Badge, ScoreRing } from "@/components/ui-bits";
 import { businesses, type Business } from "@/lib/mock-data";
@@ -108,11 +111,23 @@ function BusinessDetail() {
                   </span>
                 </div>
                 <div className="mt-5 flex flex-wrap gap-2">
-                  <button className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-primary to-chart-3 text-primary-foreground hover:opacity-90">
+                  <a
+                    href={mailtoFor(b, lang)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-primary to-chart-3 text-primary-foreground hover:opacity-90"
+                  >
                     <Mail className="h-4 w-4" /> {t("detail.startOutreach")}
-                  </button>
-                  <button className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-white/5 border border-border hover:bg-white/10">
-                    <Phone className="h-4 w-4" /> {t("detail.addToCrm")}
+                  </a>
+                  <button
+                    onClick={() => void addToCrm(b)}
+                    disabled={crmState !== "idle"}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-white/5 border border-border hover:bg-white/10 disabled:opacity-60"
+                  >
+                    <Phone className="h-4 w-4" />
+                    {crmState === "saved"
+                      ? lang === "tr"
+                        ? "CRM'e eklendi"
+                        : "Added to CRM"
+                      : t("detail.addToCrm")}
                   </button>
                 </div>
               </div>
@@ -277,4 +292,18 @@ function Row({ icon, text }: { icon: React.ReactNode; text: string }) {
       <span className="truncate">{text}</span>
     </div>
   );
+}
+
+/** İşletmenin e-posta adresine hazır bir tanıtım maili açar. */
+function mailtoFor(b: Business, lang: "tr" | "en") {
+  const to = b.email ?? "";
+  const subject =
+    lang === "tr"
+      ? `${b.name} için dijital büyüme önerisi`
+      : `Digital growth proposal for ${b.name}`;
+  const body =
+    lang === "tr"
+      ? `Merhaba ${b.name} ekibi,\n\nİşletmenizi ClyWebb radarında inceledik. Web sitesi, yerel SEO ve reklam tarafında hızlı kazanç sağlayacak birkaç fırsat tespit ettik.\n\nKısa bir görüşme için uygun olduğunuz bir zaman paylaşabilir misiniz?\n\nSevgiler,\nClyWebb`
+      : `Hello ${b.name} team,\n\nWe reviewed your business on the ClyWebb radar and spotted a few quick wins across your website, local SEO and ads.\n\nWould you be open to a short call this week?\n\nBest,\nClyWebb`;
+  return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
