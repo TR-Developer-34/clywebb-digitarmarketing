@@ -82,7 +82,7 @@ function BusinessDetail() {
       phone: biz.phone ?? null,
       city: biz.city,
       industry: biz.industry,
-      value: biz.potential ?? 0,
+      value: biz.revenuePotential ?? 0,
       status: "new",
     });
     setCrmState(error ? "idle" : "saved");
