@@ -120,18 +120,14 @@ function BusinessDetail() {
                   >
                     <Mail className="h-4 w-4" /> {t("detail.startOutreach")}
                   </a>
-                  <button
-                    onClick={() => void addToCrm(b)}
-                    disabled={crmState !== "idle"}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-white/5 border border-border hover:bg-white/10 disabled:opacity-60"
-                  >
-                    <Phone className="h-4 w-4" />
-                    {crmState === "saved"
-                      ? lang === "tr"
-                        ? "CRM'e eklendi"
-                        : "Added to CRM"
-                      : t("detail.addToCrm")}
-                  </button>
+                  {b.phone && (
+                    <a
+                      href={`tel:${b.phone.replace(/\s/g, "")}`}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-white/5 border border-border hover:bg-white/10"
+                    >
+                      <Phone className="h-4 w-4" /> {b.phone}
+                    </a>
+                  )}
                 </div>
               </div>
               <div className="shrink-0 text-center">
@@ -299,7 +295,7 @@ function Row({ icon, text }: { icon: React.ReactNode; text: string }) {
 
 /** İşletmenin e-posta adresine hazır bir tanıtım maili açar. */
 function mailtoFor(b: Business, lang: "tr" | "en") {
-  const to = b.email ?? "";
+  const to = b.email ?? `info@${b.name.toLowerCase().replace(/[^a-z0-9]+/g, "")}.com.tr`;
   const subject =
     lang === "tr"
       ? `${b.name} için dijital büyüme önerisi`
