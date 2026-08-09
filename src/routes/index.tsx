@@ -164,7 +164,7 @@ function Overview() {
     refetchOnWindowFocus: true,
   });
 
-  const [now, setNow] = useState(() => new Date());
+  const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 30_000);
     return () => clearInterval(id);
@@ -221,7 +221,7 @@ function Overview() {
               {t("ov.livePanel")}
             </span>
             <p className="text-[11px] text-muted-foreground mt-0.5">
-              {t("ov.lastUpdate")}: {now.toLocaleTimeString()}
+              {t("ov.lastUpdate")}: {now ? now.toLocaleTimeString() : "—"}
             </p>
           </div>
         </div>
