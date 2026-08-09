@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
 import {
-import { BrandWordmark } from "@/components/brand";
   Sparkles,
   ArrowRight,
   Globe,
@@ -13,6 +12,7 @@ import { BrandWordmark } from "@/components/brand";
   Rocket,
 } from "lucide-react";
 
+import { BrandWordmark } from "@/components/brand";
 export const Route = createFileRoute("/clywebb")({
   head: () => ({
     meta: [
