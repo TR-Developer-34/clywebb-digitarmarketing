@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { BrandWordmark } from "./brand";
-import { BrandWordmark } from "./brand";
 
 const KEY = "clywebb.splash.seen.v2";
 
