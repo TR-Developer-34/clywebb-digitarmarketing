@@ -4,6 +4,7 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { lovable } from "@/integrations/lovable";
 import { Sparkles, Loader2, Mail, Lock, User as UserIcon } from "lucide-react";
+import { BrandWordmark } from "@/components/brand";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -48,10 +49,8 @@ function AuthPage() {
           <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-chart-3 grid place-items-center shadow-[var(--shadow-glow)]">
             <Sparkles className="h-5 w-5 text-primary-foreground" />
           </div>
-          <div className="text-2xl font-bold tracking-tight">
-            Cly<span className="gradient-text">Studio</span>
-            <span className="text-muted-foreground font-light">.io</span>
-          </div>
+          <BrandWordmark name="Studio" className="text-2xl" />
+
 
         </Link>
 

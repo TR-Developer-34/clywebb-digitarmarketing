@@ -13,7 +13,6 @@ import {
   LogIn,
   LogOut,
   ClipboardList,
-  KanbanSquare,
   Megaphone,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -23,6 +22,7 @@ import { useAuth } from "@/lib/auth";
 import { useTier } from "@/lib/tier";
 import { TierBadge } from "@/components/tier-badge";
 import { AnnouncementsBell } from "@/components/announcements-bell";
+import { BrandWordmark } from "@/components/brand";
 
 export function DashboardLayout({
   children,
@@ -188,7 +188,7 @@ function SidebarInner({
     { to: "/radar", label: t("nav.radar"), icon: Radar },
     { to: "/discover", label: t("nav.discover"), icon: Compass, badge: showProTag ? "Pro" : undefined },
     { to: "/analytics", label: t("nav.analytics"), icon: BarChart3 },
-    { to: "/crm", label: "CRM", icon: KanbanSquare },
+    
     { to: "/profile", label: t("nav.profile"), icon: UserCircle2 },
     { to: "/kvkk", label: t("kvkk.nav"), icon: ShieldCheck },
     ...(isModerator
@@ -208,9 +208,7 @@ function SidebarInner({
             <Sparkles className="h-5 w-5 text-primary-foreground" />
           </div>
           <div className="leading-tight">
-            <div className="text-lg font-bold tracking-tight">
-              Cly<span className="gradient-text">Webb</span>
-            </div>
+            <BrandWordmark className="text-lg" />
             <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
               {t("brand.tagline")}
             </div>
