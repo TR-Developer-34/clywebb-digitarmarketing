@@ -577,7 +577,6 @@ function Overview() {
                   t("pricing.f.radar8"),
                   t("pricing.f.discover12"),
                   t("pricing.f.aiFull"),
-                  t("pricing.f.crmSync"),
                   t("pricing.f.api"),
                   t("pricing.f.dedicated"),
                 ],

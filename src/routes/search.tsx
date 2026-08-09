@@ -736,5 +736,6 @@ function outreachMailto(b: { name: string; email?: string }, tr: boolean) {
   const body = tr
     ? `Merhaba ${b.name} ekibi,\n\nİşletmenizi ClyWebb radarında inceledik ve web, yerel SEO ve reklam tarafında hızlı kazanç fırsatları tespit ettik.\n\nKısa bir görüşme için uygun bir zaman paylaşabilir misiniz?\n\nSevgiler,\nClyWebb`
     : `Hello ${b.name} team,\n\nWe reviewed your business on the ClyWebb radar and found a few quick wins across web, local SEO and ads.\n\nWould you be open to a short call?\n\nBest,\nClyWebb`;
-  return `mailto:${b.email ?? ""}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const to = b.email ?? `info@${b.name.toLowerCase().replace(/[^a-z0-9]+/g, "")}.com.tr`;
+  return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
