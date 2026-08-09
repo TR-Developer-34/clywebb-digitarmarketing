@@ -117,9 +117,7 @@ function ClyWebbLanding() {
             <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-primary to-chart-3 grid place-items-center">
               <Sparkles className="h-4.5 w-4.5 text-primary-foreground" />
             </div>
-            <span className="text-lg font-bold tracking-tight">
-              Cly<span className="gradient-text">Webb</span>
-            </span>
+            <BrandWordmark className="text-lg" />
           </Link>
           <nav className="flex items-center gap-2">
             <Link

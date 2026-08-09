@@ -46,8 +46,7 @@ export function SplashScreen() {
         <span className="absolute h-28 w-28 rounded-full border border-primary/30" />
 
         <h1 className="relative text-4xl sm:text-5xl font-bold tracking-tight animate-[splashin_.9s_cubic-bezier(.2,.8,.2,1)_both]">
-          Cly<span className="gradient-text">Webb</span>
-          <span className="text-muted-foreground font-light">.io</span>
+          <BrandWordmark className="text-4xl sm:text-5xl" />
         </h1>
       </div>
 
