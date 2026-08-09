@@ -40,14 +40,18 @@ import {
 
 function AiCostsSection() {
   const { t } = useI18n();
+  const { session } = useAuth();
   const fetchCosts = useServerFn(getRealisticCosts);
   const { data, isLoading, isFetching, refetch } = useQuery({
     queryKey: ["realistic-costs"],
     queryFn: () => fetchCosts(),
+    enabled: !!session,
+    retry: false,
     staleTime: 6 * 60 * 60 * 1000, // 6 saatte bir yenile
     refetchInterval: 6 * 60 * 60 * 1000,
     refetchOnWindowFocus: false,
   });
+
 
   return (
     <section aria-labelledby="costs-title" className="rounded-2xl glass p-5 lg:p-6 relative overflow-hidden">
