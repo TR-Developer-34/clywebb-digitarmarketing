@@ -69,24 +69,8 @@ function BusinessDetail() {
   const StatusIcon = websiteStatus.icon;
   const { t, lang } = useI18n();
   const websiteLabel = t(websiteStatus.key);
-  const { user } = useAuth();
-  const [crmState, setCrmState] = useState<"idle" | "saving" | "saved">("idle");
 
-  const addToCrm = async (biz: Business) => {
-    if (!user) return;
-    setCrmState("saving");
-    const { error } = await supabase.from("crm_leads").insert({
-      user_id: user.id,
-      business_name: biz.name,
-      contact_email: biz.email ?? null,
-      phone: biz.phone ?? null,
-      city: biz.city,
-      industry: biz.industry,
-      value: biz.revenuePotential ?? 0,
-      status: "new",
-    });
-    setCrmState(error ? "idle" : "saved");
-  };
+
 
 
   return (
