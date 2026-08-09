@@ -72,7 +72,7 @@ function AiCostsSection() {
         <button
           type="button"
           onClick={() => refetch()}
-          disabled={isFetching}
+          disabled={isFetching || !session}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] hover:bg-white/[0.08] border border-border disabled:opacity-50"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? "animate-spin" : ""}`} />
