@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
 import {
+import { BrandWordmark } from "@/components/brand";
   Sparkles,
   ArrowRight,
   Globe,

@@ -4,6 +4,7 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { lovable } from "@/integrations/lovable";
 import { Sparkles, Loader2, Mail, Lock, User as UserIcon } from "lucide-react";
+import { BrandWordmark } from "@/components/brand";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({

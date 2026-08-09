@@ -13,7 +13,6 @@ import {
   LogIn,
   LogOut,
   ClipboardList,
-  KanbanSquare,
   Megaphone,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -23,6 +22,7 @@ import { useAuth } from "@/lib/auth";
 import { useTier } from "@/lib/tier";
 import { TierBadge } from "@/components/tier-badge";
 import { AnnouncementsBell } from "@/components/announcements-bell";
+import { BrandWordmark } from "@/components/brand";
 
 export function DashboardLayout({
   children,
