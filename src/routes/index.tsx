@@ -543,78 +543,101 @@ function Overview() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
             {[
               {
-                key: "free",
+                key: "free" as const,
+                tier: "free" as const,
                 name: t("pricing.free"),
                 price: 0,
                 tagline: t("pricing.freeTag"),
                 features: [
-                  t("pricing.f.scans10"),
-                  t("pricing.f.radar1"),
-                  t("pricing.f.discoverNo"),
-                  t("pricing.f.emailSupport"),
+                  { label: t("pricing.f.scans10"), ok: true },
+                  { label: t("pricing.f.radar1"), ok: true },
+                  { label: t("pricing.f.discoverNo"), ok: false },
+                  { label: t("pricing.f.aiNo"), ok: false },
+                  { label: t("pricing.f.exportNo"), ok: false },
+                  { label: t("pricing.f.apiNo"), ok: false },
+                  { label: t("pricing.f.emailSupport"), ok: true },
                 ],
               },
               {
-                key: "pro",
+                key: "pro" as const,
+                tier: "pro" as const,
                 name: t("pricing.pro"),
                 price: 500,
                 highlight: true,
                 tagline: t("pricing.proTag"),
                 features: [
-                  t("pricing.f.scans200"),
-                  t("pricing.f.radar5"),
-                  t("pricing.f.discover8"),
-                  t("pricing.f.aiPartial"),
-                  t("pricing.f.export"),
-                  t("pricing.f.prioritySupport"),
+                  { label: t("pricing.f.scans200"), ok: true },
+                  { label: t("pricing.f.radar5"), ok: true },
+                  { label: t("pricing.f.discover8"), ok: true },
+                  { label: t("pricing.f.aiPartial"), ok: true },
+                  { label: t("pricing.f.export"), ok: true },
+                  { label: t("pricing.f.apiNo"), ok: false },
+                  { label: t("pricing.f.prioritySupport"), ok: true },
                 ],
               },
               {
-                key: "proplus",
+                key: "proplus" as const,
+                tier: "proPlus" as const,
                 name: t("pricing.proPlus"),
                 price: 1500,
                 tagline: t("pricing.proPlusTag"),
                 features: [
-                  t("pricing.f.scans400"),
-                  t("pricing.f.radar8"),
-                  t("pricing.f.discover12"),
-                  t("pricing.f.aiFull"),
-                  t("pricing.f.api"),
-                  t("pricing.f.dedicated"),
+                  { label: t("pricing.f.scans400"), ok: true },
+                  { label: t("pricing.f.radar8"), ok: true },
+                  { label: t("pricing.f.discover12"), ok: true },
+                  { label: t("pricing.f.aiFull"), ok: true },
+                  { label: t("pricing.f.export"), ok: true },
+                  { label: t("pricing.f.api"), ok: true },
+                  { label: t("pricing.f.dedicated"), ok: true },
                 ],
               },
             ].map((tier) => (
               <div
                 key={tier.key}
-                className={`relative rounded-2xl p-5 lg:p-6 flex flex-col ${
+                className={`relative h-full rounded-2xl p-5 lg:p-6 flex flex-col ${
                   tier.highlight
                     ? "border border-primary/50 bg-gradient-to-b from-primary/[0.08] to-transparent"
                     : "glass"
                 }`}
               >
-                {tier.highlight && (
-                  <span className="absolute -top-2 right-4 text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full bg-primary text-primary-foreground">
-                    {t("pricing.popular")}
-                  </span>
-                )}
-                <div className="flex items-baseline justify-between">
+                <span
+                  className={`absolute -top-2 right-4 text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full ${
+                    tier.highlight
+                      ? "bg-primary text-primary-foreground"
+                      : "invisible"
+                  }`}
+                >
+                  {t("pricing.popular")}
+                </span>
+                <div className="flex items-center justify-between gap-2 min-h-6">
                   <h4 className="text-sm font-semibold">{tier.name}</h4>
+                  <TierBadge tier={tier.tier} size="sm" showLabel={false} />
                 </div>
-                <p className="text-xs text-muted-foreground mt-1">{tier.tagline}</p>
+                <p className="text-xs text-muted-foreground mt-1 min-h-9">{tier.tagline}</p>
                 <div className="mt-4 flex items-baseline gap-1">
                   <span className="text-3xl font-bold tabular-nums">
                     {fmtMoney(tier.price)}
                   </span>
                   <span className="text-xs text-muted-foreground">/{t("pricing.month")}</span>
                 </div>
-                <ul className="mt-4 space-y-2 text-xs text-muted-foreground flex-1">
+                <ul className="mt-4 space-y-2 text-xs flex-1">
                   {tier.features.map((f) => (
-                    <li key={f} className="flex gap-2">
-                      <span className="mt-0.5 h-3.5 w-3.5 rounded-full bg-primary/15 text-primary grid place-items-center text-[10px] font-bold">✓</span>
-                      <span className="text-foreground/80">{f}</span>
+                    <li key={f.label} className="flex gap-2 items-start">
+                      <span
+                        className={`mt-0.5 h-3.5 w-3.5 shrink-0 rounded-full grid place-items-center text-[10px] font-bold ${
+                          f.ok
+                            ? "bg-primary/15 text-primary"
+                            : "bg-muted text-muted-foreground"
+                        }`}
+                      >
+                        {f.ok ? "✓" : "–"}
+                      </span>
+                      <span className={f.ok ? "text-foreground/80" : "text-muted-foreground line-through decoration-muted-foreground/40"}>
+                        {f.label}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -631,6 +654,7 @@ function Overview() {
               </div>
             ))}
           </div>
+
         </section>
 
         {/* CTA strip */}
