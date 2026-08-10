@@ -642,7 +642,8 @@ function Overview() {
                   ))}
                 </ul>
                 <Link
-                  to="/auth"
+                  to="/plans/$tier"
+                  params={{ tier: tier.key }}
                   className={`mt-5 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold transition ${
                     tier.highlight
                       ? "bg-gradient-to-r from-primary to-chart-3 text-primary-foreground hover:opacity-90"
