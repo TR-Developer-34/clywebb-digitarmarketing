@@ -626,9 +626,21 @@ function Overview() {
                 </div>
                 <p className="text-xs text-muted-foreground mt-1 min-h-9">{tier.tagline}</p>
                 <div className="mt-4 flex items-baseline gap-1">
-                  <span className="text-3xl font-bold tabular-nums">
-                    {fmtMoney(tier.price)}
-                  </span>
+                  <UITooltipProvider delayDuration={150}>
+                    <UITooltip>
+                      <UITooltipTrigger asChild>
+                        <span className="inline-flex items-baseline gap-1 cursor-help">
+                          <span className="text-3xl font-bold tabular-nums">
+                            {fmtMoney(tier.price)}
+                          </span>
+                          <Info className="h-3.5 w-3.5 text-muted-foreground/60 self-center" />
+                        </span>
+                      </UITooltipTrigger>
+                      <UITooltipContent side="bottom" className="max-w-[220px] leading-relaxed">
+                        {t("pricing.tt.price")}
+                      </UITooltipContent>
+                    </UITooltip>
+                  </UITooltipProvider>
                   <span className="text-xs text-muted-foreground">/{t("pricing.month")}</span>
                 </div>
                 <ul className="mt-4 space-y-2 text-xs flex-1">
