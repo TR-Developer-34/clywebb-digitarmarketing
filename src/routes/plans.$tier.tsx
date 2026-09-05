@@ -57,16 +57,18 @@ function PlanDetailPage() {
         ? t("pricing.proTag")
         : t("pricing.proPlusTag");
 
-  const rows: { label: string; value: string; ok: boolean }[] = [
+  const rows: { label: string; value: string; ok: boolean; tt?: string }[] = [
     {
       label: TR ? "Aylık işletme taraması" : "Monthly business scans",
       value: String(q.monthlyScans),
       ok: true,
+      tt: "pricing.tt.scans",
     },
     {
       label: TR ? "Radar yarıçapı" : "Radar radius",
       value: `${q.radarRadiusM / 1000} km`,
       ok: true,
+      tt: "pricing.tt.radar",
     },
     {
       label: TR ? "Serbest gezinme" : "Free roaming",
@@ -78,6 +80,7 @@ function PlanDetailPage() {
           ? "Yok"
           : "Not included",
       ok: q.discoverAllowed,
+      tt: q.discoverAllowed ? "pricing.tt.discover" : "pricing.tt.discoverNo",
     },
     {
       label: TR ? "AI önerileri" : "AI recommendations",
@@ -90,16 +93,19 @@ function PlanDetailPage() {
             ? t("pricing.f.aiPartial")
             : t("pricing.f.aiFull"),
       ok: planTier !== "free",
+      tt: planTier === "free" ? "pricing.tt.aiNo" : planTier === "pro" ? "pricing.tt.aiPartial" : "pricing.tt.aiFull",
     },
     {
       label: TR ? "CSV / Excel dışa aktarım" : "CSV / Excel export",
       value: planTier === "free" ? (TR ? "Yok" : "Not included") : TR ? "Var" : "Included",
       ok: planTier !== "free",
+      tt: planTier !== "free" ? "pricing.tt.export" : "pricing.tt.exportNo",
     },
     {
       label: TR ? "API erişimi" : "API access",
       value: planTier === "proPlus" ? (TR ? "Var" : "Included") : TR ? "Yok" : "Not included",
       ok: planTier === "proPlus",
+      tt: planTier === "proPlus" ? "pricing.tt.api" : "pricing.tt.apiNo",
     },
     {
       label: TR ? "Destek" : "Support",
@@ -110,6 +116,7 @@ function PlanDetailPage() {
             ? t("pricing.f.prioritySupport")
             : t("pricing.f.dedicated"),
       ok: true,
+      tt: "pricing.tt.support",
     },
   ];
 
