@@ -625,20 +625,7 @@ function Overview() {
                 </div>
                 <ul className="mt-4 space-y-2 text-xs flex-1">
                   {tier.features.map((f) => (
-                    <li key={f.label} className="flex gap-2 items-start">
-                      <span
-                        className={`mt-0.5 h-3.5 w-3.5 shrink-0 rounded-full grid place-items-center text-[10px] font-bold ${
-                          f.ok
-                            ? "bg-primary/15 text-primary"
-                            : "bg-muted text-muted-foreground"
-                        }`}
-                      >
-                        {f.ok ? "✓" : "–"}
-                      </span>
-                      <span className={f.ok ? "text-foreground/80" : "text-muted-foreground line-through decoration-muted-foreground/40"}>
-                        {f.label}
-                      </span>
-                    </li>
+                    <FeatureRow key={f.label} label={f.label} ok={f.ok} tooltipKey={f.tt} />
                   ))}
                 </ul>
                 <Link
