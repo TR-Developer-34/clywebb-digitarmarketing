@@ -805,7 +805,7 @@ function Overview() {
                         { val: row.free, ok: row.okFree, tt: row.ttFree },
                         { val: row.pro, ok: row.okPro, tt: row.ttPro },
                         { val: row.proPlus, ok: row.okPlus, tt: row.ttPlus },
-                      ] as const).map((cell, i) => (
+                      ]).map((cell: { val: string; ok: boolean; tt?: string }, i: number) => (
                         <td
                           key={i}
                           className={`px-4 py-3 text-center text-xs font-medium tabular-nums ${
