@@ -5,7 +5,14 @@ import { FeatureRow } from "@/components/ui-bits";
 import { useI18n, fmtMoney } from "@/lib/i18n";
 import { useTier, TIER_QUOTAS, type Tier } from "@/lib/tier";
 import { useAuth } from "@/lib/auth";
-import { Check, Minus, ArrowLeft, ShieldCheck, Sparkles } from "lucide-react";
+import { Check, Minus, ArrowLeft, ShieldCheck, Sparkles, Info } from "lucide-react";
+import {
+  Tooltip as UITooltip,
+  TooltipTrigger as UITooltipTrigger,
+  TooltipContent as UITooltipContent,
+  TooltipProvider as UITooltipProvider,
+} from "@/components/ui/tooltip";
+import { useI18n } from "@/lib/i18n";
 
 const SLUGS: Record<string, Tier> = {
   free: "free",
