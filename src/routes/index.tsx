@@ -766,7 +766,19 @@ function Overview() {
                       proPlus: fmtMoney(1500),
                       okFree: true, okPro: true, okPlus: true,
                     },
-                  ] as const).map((row) => (
+                  ]).map((row: {
+                    label: string;
+                    tt: string;
+                    free: string;
+                    pro: string;
+                    proPlus: string;
+                    okFree: boolean;
+                    okPro: boolean;
+                    okPlus: boolean;
+                    ttFree?: string;
+                    ttPro?: string;
+                    ttPlus?: string;
+                  }) => (
                     <tr key={row.label} className="border-b border-border/40 last:border-0">
                       <td className="px-4 py-3 text-left">
                         <span className="flex items-center gap-1.5 text-foreground/80 text-xs">
