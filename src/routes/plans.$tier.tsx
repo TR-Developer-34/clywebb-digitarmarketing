@@ -150,7 +150,19 @@ function PlanDetailPage() {
               <h2 className="text-xl font-bold">{name}</h2>
             </div>
             <div className="flex items-baseline gap-1">
-              <span className="text-3xl font-bold tabular-nums">{fmtMoney(PRICE[planTier])}</span>
+              <UITooltipProvider delayDuration={150}>
+                <UITooltip>
+                  <UITooltipTrigger asChild>
+                    <span className="inline-flex items-baseline gap-1 cursor-help">
+                      <span className="text-3xl font-bold tabular-nums">{fmtMoney(PRICE[planTier])}</span>
+                      <Info className="h-3.5 w-3.5 text-muted-foreground/60 self-center" />
+                    </span>
+                  </UITooltipTrigger>
+                  <UITooltipContent side="bottom" className="max-w-[220px] leading-relaxed">
+                    {t("pricing.tt.price")}
+                  </UITooltipContent>
+                </UITooltip>
+              </UITooltipProvider>
               <span className="text-xs text-muted-foreground">/{t("pricing.month")}</span>
             </div>
           </div>
