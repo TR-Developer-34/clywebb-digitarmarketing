@@ -162,6 +162,24 @@ function PlanDetailPage() {
                     {r.ok ? <Check className="h-3 w-3" /> : <Minus className="h-3 w-3" />}
                   </span>
                   {r.label}
+                  {r.tt && (
+                    <UITooltipProvider delayDuration={150}>
+                      <UITooltip>
+                        <UITooltipTrigger asChild>
+                          <button
+                            type="button"
+                            aria-label={t("a11y.info")}
+                            className="text-muted-foreground/60 hover:text-foreground transition"
+                          >
+                            <Info className="h-3.5 w-3.5" />
+                          </button>
+                        </UITooltipTrigger>
+                        <UITooltipContent side="right" className="max-w-[220px] leading-relaxed">
+                          {t(r.tt!)}
+                        </UITooltipContent>
+                      </UITooltip>
+                    </UITooltipProvider>
+                  )}
                 </span>
                 <span
                   className={`text-right font-medium tabular-nums ${
