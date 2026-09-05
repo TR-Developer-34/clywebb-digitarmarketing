@@ -124,7 +124,7 @@ export function FeatureRow({
   tooltipKey?: string;
 }) {
   const { t } = useI18n();
-  const hasTip = !!tooltipKey && tooltipKey in (t as unknown as Record<string, string>) ? true : !!tooltipKey;
+  const hasTip = !!tooltipKey;
   return (
     <li className="flex gap-2 items-start">
       <span
