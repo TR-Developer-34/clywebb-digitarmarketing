@@ -10,7 +10,7 @@ import {
   TooltipContent as UITooltipContent,
   TooltipProvider as UITooltipProvider,
 } from "@/components/ui/tooltip";
-import { Info } from "lucide-react";
+
 import { TierBadge } from "@/components/tier-badge";
 import { MetricBar } from "@/components/metric-bar";
 
@@ -33,6 +33,7 @@ import {
   Radar,
   Compass,
   Lock,
+  Info,
 } from "lucide-react";
 
 import {
