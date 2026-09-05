@@ -112,3 +112,50 @@ export function Badge({
     </span>
   );
 }
+
+/** Fiyat/özellik satırı — üzerine gelince açıklayıcı tooltip gösterir */
+export function FeatureRow({
+  label,
+  ok,
+  tooltipKey,
+}: {
+  label: string;
+  ok: boolean;
+  tooltipKey?: string;
+}) {
+  const { t } = useI18n();
+  const hasTip = !!tooltipKey && tooltipKey in (t as unknown as Record<string, string>) ? true : !!tooltipKey;
+  return (
+    <li className="flex gap-2 items-start">
+      <span
+        className={cn(
+          "mt-0.5 h-3.5 w-3.5 shrink-0 rounded-full grid place-items-center text-[10px] font-bold",
+          ok ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"
+        )}
+      >
+        {ok ? "✓" : "–"}
+      </span>
+      <span className={cn("flex-1", ok ? "text-foreground/80" : "text-muted-foreground line-through decoration-muted-foreground/40")}>
+        {label}
+      </span>
+      {hasTip && (
+        <TooltipProvider delayDuration={150}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                aria-label={t("a11y.info")}
+                className="mt-0.5 text-muted-foreground/60 hover:text-foreground transition"
+              >
+                <Info className="h-3.5 w-3.5" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="left" className="max-w-[220px] leading-relaxed">
+              {t(tooltipKey!)}
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      )}
+    </li>
+  );
+}
