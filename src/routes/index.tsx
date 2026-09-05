@@ -663,6 +663,170 @@ function Overview() {
             ))}
           </div>
 
+          {/* Feature comparison table */}
+          <div className="rounded-2xl glass overflow-hidden">
+            <div className="px-5 pt-5 pb-3">
+              <h4 className="text-sm font-semibold">{t("pricing.compareTitle")}</h4>
+              <p className="text-xs text-muted-foreground">{t("pricing.compareSub")}</p>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-y border-border/60 bg-white/[0.02]">
+                    <th className="text-left font-medium text-muted-foreground text-xs uppercase tracking-wider px-4 py-3">
+                      {t("pricing.compare.feature")}
+                    </th>
+                    <th className="text-center px-4 py-3">
+                      <div className="flex flex-col items-center gap-1">
+                        <TierBadge tier="free" size="sm" showLabel={false} />
+                        <span className="text-xs font-semibold">{t("pricing.free")}</span>
+                      </div>
+                    </th>
+                    <th className="text-center px-4 py-3 bg-primary/[0.04]">
+                      <div className="flex flex-col items-center gap-1">
+                        <TierBadge tier="pro" size="sm" showLabel={false} />
+                        <span className="text-xs font-semibold">{t("pricing.pro")}</span>
+                      </div>
+                    </th>
+                    <th className="text-center px-4 py-3">
+                      <div className="flex flex-col items-center gap-1">
+                        <TierBadge tier="proPlus" size="sm" showLabel={false} />
+                        <span className="text-xs font-semibold">{t("pricing.proPlus")}</span>
+                      </div>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {([
+                    {
+                      label: t("pricing.cf.scans"),
+                      tt: "pricing.tt.scans",
+                      free: String(TIER_QUOTAS.free.monthlyScans),
+                      pro: String(TIER_QUOTAS.pro.monthlyScans),
+                      proPlus: String(TIER_QUOTAS.proPlus.monthlyScans),
+                      okFree: true, okPro: true, okPlus: true,
+                    },
+                    {
+                      label: t("pricing.cf.radar"),
+                      tt: "pricing.tt.radar",
+                      free: `${TIER_QUOTAS.free.radarRadiusM / 1000} km`,
+                      pro: `${TIER_QUOTAS.pro.radarRadiusM / 1000} km`,
+                      proPlus: `${TIER_QUOTAS.proPlus.radarRadiusM / 1000} km`,
+                      okFree: true, okPro: true, okPlus: true,
+                    },
+                    {
+                      label: t("pricing.cf.discover"),
+                      tt: "pricing.tt.discover",
+                      free: t("pricing.cf.none"),
+                      pro: `${TIER_QUOTAS.pro.discoverMonthlyViews}/${t("pricing.month")}`,
+                      proPlus: `${TIER_QUOTAS.proPlus.discoverMonthlyViews}/${t("pricing.month")}`,
+                      okFree: false, okPro: true, okPlus: true,
+                      ttFree: "pricing.tt.discoverNo",
+                    },
+                    {
+                      label: t("pricing.cf.ai"),
+                      tt: "pricing.tt.ai",
+                      free: t("pricing.cf.none"),
+                      pro: t("pricing.f.aiPartial"),
+                      proPlus: t("pricing.f.aiFull"),
+                      okFree: false, okPro: true, okPlus: true,
+                      ttFree: "pricing.tt.aiNo", ttPro: "pricing.tt.aiPartial", ttPlus: "pricing.tt.aiFull",
+                    },
+                    {
+                      label: t("pricing.cf.export"),
+                      tt: "pricing.tt.export",
+                      free: t("pricing.cf.none"),
+                      pro: "✓",
+                      proPlus: "✓",
+                      okFree: false, okPro: true, okPlus: true,
+                      ttFree: "pricing.tt.exportNo",
+                    },
+                    {
+                      label: t("pricing.cf.api"),
+                      tt: "pricing.tt.api",
+                      free: t("pricing.cf.none"),
+                      pro: t("pricing.cf.none"),
+                      proPlus: "✓",
+                      okFree: false, okPro: false, okPlus: true,
+                      ttFree: "pricing.tt.apiNo", ttPro: "pricing.tt.apiNo",
+                    },
+                    {
+                      label: t("pricing.cf.support"),
+                      tt: "pricing.tt.support",
+                      free: t("pricing.f.emailSupport"),
+                      pro: t("pricing.f.prioritySupport"),
+                      proPlus: t("pricing.f.dedicated"),
+                      okFree: true, okPro: true, okPlus: true,
+                    },
+                    {
+                      label: t("pricing.cf.price"),
+                      tt: "pricing.tt.price",
+                      free: fmtMoney(0),
+                      pro: fmtMoney(500),
+                      proPlus: fmtMoney(1500),
+                      okFree: true, okPro: true, okPlus: true,
+                    },
+                  ] as const).map((row) => (
+                    <tr key={row.label} className="border-b border-border/40 last:border-0">
+                      <td className="px-4 py-3 text-left">
+                        <span className="flex items-center gap-1.5 text-foreground/80 text-xs">
+                          {row.label}
+                          <UITooltipProvider delayDuration={150}>
+                            <UITooltip>
+                              <UITooltipTrigger asChild>
+                                <button
+                                  type="button"
+                                  aria-label={t("a11y.info")}
+                                  className="text-muted-foreground/60 hover:text-foreground transition"
+                                >
+                                  <Info className="h-3 w-3" />
+                                </button>
+                              </UITooltipTrigger>
+                              <UITooltipContent side="right" className="max-w-[220px] leading-relaxed">
+                                {t(row.tt)}
+                              </UITooltipContent>
+                            </UITooltip>
+                          </UITooltipProvider>
+                        </span>
+                      </td>
+                      {([
+                        { val: row.free, ok: row.okFree, tt: row.ttFree },
+                        { val: row.pro, ok: row.okPro, tt: row.ttPro },
+                        { val: row.proPlus, ok: row.okPlus, tt: row.ttPlus },
+                      ] as const).map((cell, i) => (
+                        <td
+                          key={i}
+                          className={`px-4 py-3 text-center text-xs font-medium tabular-nums ${
+                            i === 1 ? "bg-primary/[0.04]" : ""
+                          } ${cell.ok ? "" : "text-muted-foreground"}`}
+                        >
+                          {cell.tt ? (
+                            <UITooltipProvider delayDuration={150}>
+                              <UITooltip>
+                                <UITooltipTrigger asChild>
+                                  <span className={`inline-flex items-center gap-1 cursor-help ${cell.ok ? "text-foreground/80" : "text-muted-foreground"}`}>
+                                    <span className={cell.ok ? "" : "line-through"}>{cell.val}</span>
+                                  </span>
+                                </UITooltipTrigger>
+                                <UITooltipContent side="top" className="max-w-[220px] leading-relaxed">
+                                  {t(cell.tt)}
+                                </UITooltipContent>
+                              </UITooltip>
+                            </UITooltipProvider>
+                          ) : (
+                            <span className={cell.ok ? "text-foreground/80" : "text-muted-foreground line-through"}>
+                              {cell.val}
+                            </span>
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
         </section>
 
         {/* CTA strip */}
