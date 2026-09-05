@@ -1,10 +1,18 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { TierBadge } from "@/components/tier-badge";
+
 import { useI18n, fmtMoney } from "@/lib/i18n";
 import { useTier, TIER_QUOTAS, type Tier } from "@/lib/tier";
 import { useAuth } from "@/lib/auth";
-import { Check, Minus, ArrowLeft, ShieldCheck, Sparkles } from "lucide-react";
+import { Check, Minus, ArrowLeft, ShieldCheck, Sparkles, Info } from "lucide-react";
+import {
+  Tooltip as UITooltip,
+  TooltipTrigger as UITooltipTrigger,
+  TooltipContent as UITooltipContent,
+  TooltipProvider as UITooltipProvider,
+} from "@/components/ui/tooltip";
+
 
 const SLUGS: Record<string, Tier> = {
   free: "free",
@@ -56,16 +64,18 @@ function PlanDetailPage() {
         ? t("pricing.proTag")
         : t("pricing.proPlusTag");
 
-  const rows: { label: string; value: string; ok: boolean }[] = [
+  const rows: { label: string; value: string; ok: boolean; tt?: string }[] = [
     {
       label: TR ? "Aylık işletme taraması" : "Monthly business scans",
       value: String(q.monthlyScans),
       ok: true,
+      tt: "pricing.tt.scans",
     },
     {
       label: TR ? "Radar yarıçapı" : "Radar radius",
       value: `${q.radarRadiusM / 1000} km`,
       ok: true,
+      tt: "pricing.tt.radar",
     },
     {
       label: TR ? "Serbest gezinme" : "Free roaming",
@@ -77,6 +87,7 @@ function PlanDetailPage() {
           ? "Yok"
           : "Not included",
       ok: q.discoverAllowed,
+      tt: q.discoverAllowed ? "pricing.tt.discover" : "pricing.tt.discoverNo",
     },
     {
       label: TR ? "AI önerileri" : "AI recommendations",
@@ -89,16 +100,19 @@ function PlanDetailPage() {
             ? t("pricing.f.aiPartial")
             : t("pricing.f.aiFull"),
       ok: planTier !== "free",
+      tt: planTier === "free" ? "pricing.tt.aiNo" : planTier === "pro" ? "pricing.tt.aiPartial" : "pricing.tt.aiFull",
     },
     {
       label: TR ? "CSV / Excel dışa aktarım" : "CSV / Excel export",
       value: planTier === "free" ? (TR ? "Yok" : "Not included") : TR ? "Var" : "Included",
       ok: planTier !== "free",
+      tt: planTier !== "free" ? "pricing.tt.export" : "pricing.tt.exportNo",
     },
     {
       label: TR ? "API erişimi" : "API access",
       value: planTier === "proPlus" ? (TR ? "Var" : "Included") : TR ? "Yok" : "Not included",
       ok: planTier === "proPlus",
+      tt: planTier === "proPlus" ? "pricing.tt.api" : "pricing.tt.apiNo",
     },
     {
       label: TR ? "Destek" : "Support",
@@ -109,6 +123,7 @@ function PlanDetailPage() {
             ? t("pricing.f.prioritySupport")
             : t("pricing.f.dedicated"),
       ok: true,
+      tt: "pricing.tt.support",
     },
   ];
 
@@ -135,7 +150,19 @@ function PlanDetailPage() {
               <h2 className="text-xl font-bold">{name}</h2>
             </div>
             <div className="flex items-baseline gap-1">
-              <span className="text-3xl font-bold tabular-nums">{fmtMoney(PRICE[planTier])}</span>
+              <UITooltipProvider delayDuration={150}>
+                <UITooltip>
+                  <UITooltipTrigger asChild>
+                    <span className="inline-flex items-baseline gap-1 cursor-help">
+                      <span className="text-3xl font-bold tabular-nums">{fmtMoney(PRICE[planTier])}</span>
+                      <Info className="h-3.5 w-3.5 text-muted-foreground/60 self-center" />
+                    </span>
+                  </UITooltipTrigger>
+                  <UITooltipContent side="bottom" className="max-w-[220px] leading-relaxed">
+                    {t("pricing.tt.price")}
+                  </UITooltipContent>
+                </UITooltip>
+              </UITooltipProvider>
               <span className="text-xs text-muted-foreground">/{t("pricing.month")}</span>
             </div>
           </div>
@@ -154,6 +181,24 @@ function PlanDetailPage() {
                     {r.ok ? <Check className="h-3 w-3" /> : <Minus className="h-3 w-3" />}
                   </span>
                   {r.label}
+                  {r.tt && (
+                    <UITooltipProvider delayDuration={150}>
+                      <UITooltip>
+                        <UITooltipTrigger asChild>
+                          <button
+                            type="button"
+                            aria-label={t("a11y.info")}
+                            className="text-muted-foreground/60 hover:text-foreground transition"
+                          >
+                            <Info className="h-3.5 w-3.5" />
+                          </button>
+                        </UITooltipTrigger>
+                        <UITooltipContent side="right" className="max-w-[220px] leading-relaxed">
+                          {t(r.tt!)}
+                        </UITooltipContent>
+                      </UITooltip>
+                    </UITooltipProvider>
+                  )}
                 </span>
                 <span
                   className={`text-right font-medium tabular-nums ${

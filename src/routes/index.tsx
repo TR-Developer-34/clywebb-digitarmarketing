@@ -3,7 +3,14 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/dashboard-layout";
-import { StatCard, Badge } from "@/components/ui-bits";
+import { StatCard, Badge, FeatureRow } from "@/components/ui-bits";
+import {
+  Tooltip as UITooltip,
+  TooltipTrigger as UITooltipTrigger,
+  TooltipContent as UITooltipContent,
+  TooltipProvider as UITooltipProvider,
+} from "@/components/ui/tooltip";
+
 import { TierBadge } from "@/components/tier-badge";
 import { MetricBar } from "@/components/metric-bar";
 
@@ -26,6 +33,7 @@ import {
   Radar,
   Compass,
   Lock,
+  Info,
 } from "lucide-react";
 
 import {
@@ -552,13 +560,13 @@ function Overview() {
                 price: 0,
                 tagline: t("pricing.freeTag"),
                 features: [
-                  { label: t("pricing.f.scans10"), ok: true },
-                  { label: t("pricing.f.radar1"), ok: true },
-                  { label: t("pricing.f.discoverNo"), ok: false },
-                  { label: t("pricing.f.aiNo"), ok: false },
-                  { label: t("pricing.f.exportNo"), ok: false },
-                  { label: t("pricing.f.apiNo"), ok: false },
-                  { label: t("pricing.f.emailSupport"), ok: true },
+                  { label: t("pricing.f.scans10"), ok: true, tt: "pricing.tt.scans" },
+                  { label: t("pricing.f.radar1"), ok: true, tt: "pricing.tt.radar" },
+                  { label: t("pricing.f.discoverNo"), ok: false, tt: "pricing.tt.discoverNo" },
+                  { label: t("pricing.f.aiNo"), ok: false, tt: "pricing.tt.aiNo" },
+                  { label: t("pricing.f.exportNo"), ok: false, tt: "pricing.tt.exportNo" },
+                  { label: t("pricing.f.apiNo"), ok: false, tt: "pricing.tt.apiNo" },
+                  { label: t("pricing.f.emailSupport"), ok: true, tt: "pricing.tt.support" },
                 ],
               },
               {
@@ -569,13 +577,13 @@ function Overview() {
                 highlight: true,
                 tagline: t("pricing.proTag"),
                 features: [
-                  { label: t("pricing.f.scans200"), ok: true },
-                  { label: t("pricing.f.radar5"), ok: true },
-                  { label: t("pricing.f.discover8"), ok: true },
-                  { label: t("pricing.f.aiPartial"), ok: true },
-                  { label: t("pricing.f.export"), ok: true },
-                  { label: t("pricing.f.apiNo"), ok: false },
-                  { label: t("pricing.f.prioritySupport"), ok: true },
+                  { label: t("pricing.f.scans200"), ok: true, tt: "pricing.tt.scans" },
+                  { label: t("pricing.f.radar5"), ok: true, tt: "pricing.tt.radar" },
+                  { label: t("pricing.f.discover8"), ok: true, tt: "pricing.tt.discover" },
+                  { label: t("pricing.f.aiPartial"), ok: true, tt: "pricing.tt.aiPartial" },
+                  { label: t("pricing.f.export"), ok: true, tt: "pricing.tt.export" },
+                  { label: t("pricing.f.apiNo"), ok: false, tt: "pricing.tt.apiNo" },
+                  { label: t("pricing.f.prioritySupport"), ok: true, tt: "pricing.tt.support" },
                 ],
               },
               {
@@ -585,13 +593,13 @@ function Overview() {
                 price: 1500,
                 tagline: t("pricing.proPlusTag"),
                 features: [
-                  { label: t("pricing.f.scans400"), ok: true },
-                  { label: t("pricing.f.radar8"), ok: true },
-                  { label: t("pricing.f.discover12"), ok: true },
-                  { label: t("pricing.f.aiFull"), ok: true },
-                  { label: t("pricing.f.export"), ok: true },
-                  { label: t("pricing.f.api"), ok: true },
-                  { label: t("pricing.f.dedicated"), ok: true },
+                  { label: t("pricing.f.scans400"), ok: true, tt: "pricing.tt.scans" },
+                  { label: t("pricing.f.radar8"), ok: true, tt: "pricing.tt.radar" },
+                  { label: t("pricing.f.discover12"), ok: true, tt: "pricing.tt.discover" },
+                  { label: t("pricing.f.aiFull"), ok: true, tt: "pricing.tt.aiFull" },
+                  { label: t("pricing.f.export"), ok: true, tt: "pricing.tt.export" },
+                  { label: t("pricing.f.api"), ok: true, tt: "pricing.tt.api" },
+                  { label: t("pricing.f.dedicated"), ok: true, tt: "pricing.tt.support" },
                 ],
               },
             ].map((tier) => (
@@ -618,27 +626,26 @@ function Overview() {
                 </div>
                 <p className="text-xs text-muted-foreground mt-1 min-h-9">{tier.tagline}</p>
                 <div className="mt-4 flex items-baseline gap-1">
-                  <span className="text-3xl font-bold tabular-nums">
-                    {fmtMoney(tier.price)}
-                  </span>
+                  <UITooltipProvider delayDuration={150}>
+                    <UITooltip>
+                      <UITooltipTrigger asChild>
+                        <span className="inline-flex items-baseline gap-1 cursor-help">
+                          <span className="text-3xl font-bold tabular-nums">
+                            {fmtMoney(tier.price)}
+                          </span>
+                          <Info className="h-3.5 w-3.5 text-muted-foreground/60 self-center" />
+                        </span>
+                      </UITooltipTrigger>
+                      <UITooltipContent side="bottom" className="max-w-[220px] leading-relaxed">
+                        {t("pricing.tt.price")}
+                      </UITooltipContent>
+                    </UITooltip>
+                  </UITooltipProvider>
                   <span className="text-xs text-muted-foreground">/{t("pricing.month")}</span>
                 </div>
                 <ul className="mt-4 space-y-2 text-xs flex-1">
                   {tier.features.map((f) => (
-                    <li key={f.label} className="flex gap-2 items-start">
-                      <span
-                        className={`mt-0.5 h-3.5 w-3.5 shrink-0 rounded-full grid place-items-center text-[10px] font-bold ${
-                          f.ok
-                            ? "bg-primary/15 text-primary"
-                            : "bg-muted text-muted-foreground"
-                        }`}
-                      >
-                        {f.ok ? "✓" : "–"}
-                      </span>
-                      <span className={f.ok ? "text-foreground/80" : "text-muted-foreground line-through decoration-muted-foreground/40"}>
-                        {f.label}
-                      </span>
-                    </li>
+                    <FeatureRow key={f.label} label={f.label} ok={f.ok} tooltipKey={f.tt} />
                   ))}
                 </ul>
                 <Link
