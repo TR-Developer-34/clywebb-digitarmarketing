@@ -4,6 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { StatCard, Badge, FeatureRow } from "@/components/ui-bits";
+import {
+  Tooltip as UITooltip,
+  TooltipTrigger as UITooltipTrigger,
+  TooltipContent as UITooltipContent,
+  TooltipProvider as UITooltipProvider,
+} from "@/components/ui/tooltip";
+import { Info } from "lucide-react";
 import { TierBadge } from "@/components/tier-badge";
 import { MetricBar } from "@/components/metric-bar";
 
