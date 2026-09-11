@@ -23,6 +23,7 @@ import { useTier } from "@/lib/tier";
 import { TierBadge } from "@/components/tier-badge";
 import { AnnouncementsBell } from "@/components/announcements-bell";
 import { BrandWordmark } from "@/components/brand";
+import { UsageMeter } from "@/components/usage-meter";
 
 export function DashboardLayout({
   children,
@@ -92,6 +93,7 @@ export function DashboardLayout({
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {actions}
+              <UsageMeter />
               <TierPill />
               <LangSwitch lang={lang} setLang={setLang} />
               <AnnouncementsBell />
@@ -261,6 +263,8 @@ function SidebarInner({
           ))}
         </div>
       </div>
+
+      <UsageMeter variant="block" />
 
       <div className="m-3 p-4 rounded-2xl glass relative overflow-hidden">
         <div
