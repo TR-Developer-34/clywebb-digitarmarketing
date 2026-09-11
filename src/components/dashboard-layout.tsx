@@ -46,7 +46,7 @@ export function DashboardLayout({
   return (
     <div className="min-h-screen flex w-full">
       {/* Sidebar — desktop */}
-      <aside className="hidden lg:flex w-64 shrink-0 flex-col glass-strong border-r border-border/60 sticky top-0 h-screen">
+      <aside className="hidden lg:flex w-64 shrink-0 flex-col glass-strong border-r border-border/60 sticky top-0 h-screen overflow-y-auto">
         <SidebarInner isActive={isActive} />
       </aside>
 
@@ -57,7 +57,7 @@ export function DashboardLayout({
             className="absolute inset-0 bg-background/70 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="absolute left-0 top-0 h-full w-72 glass-strong border-r border-border flex flex-col animate-in slide-in-from-left">
+          <aside className="absolute left-0 top-0 h-full w-72 glass-strong border-r border-border flex flex-col overflow-y-auto animate-in slide-in-from-left">
             <div className="flex items-center justify-end p-3">
               <button
                 onClick={() => setMobileOpen(false)}
