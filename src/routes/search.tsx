@@ -17,10 +17,15 @@ import {
   LayoutGrid,
   Rows3,
   Zap,
+  ChevronDown,
+  Users,
+  TrendingUp,
+  Building2,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 
-type SortKey = "score" | "revenue" | "reviews" | "name";
+type SortKey = "score" | "revenue" | "reviews" | "name" | "employees" | "growth" | "recent";
+type RuleKey = "verified" | "adsActive" | "hasEcommerce" | "chain" | "independent" | "growing" | "stale";
 type ViewMode = "grid" | "table";
 type Preset = "noSite" | "hot" | "bigDeal" | "fresh";
 
@@ -54,6 +59,16 @@ function SearchPage() {
   const [minRevenue, setMinRevenue] = useState(0);
   const [onlyNew, setOnlyNew] = useState(false);
   const [view, setView] = useState<ViewMode>("grid");
+  const [advanced, setAdvanced] = useState(false);
+  const [size, setSize] = useState<"all" | "micro" | "small" | "medium" | "large">("all");
+  const [competition, setCompetition] = useState<"all" | "low" | "medium" | "high">("all");
+  const [minRating, setMinRating] = useState(0);
+  const [minReviewCount, setMinReviewCount] = useState(0);
+  const [minSocial, setMinSocial] = useState(0);
+  const [foundedAfter, setFoundedAfter] = useState(0);
+  const [priceLevel, setPriceLevel] = useState<0 | 1 | 2 | 3 | 4>(0);
+  const [rules, setRules] = useState<RuleKey[]>([]);
+  const [ruleMode, setRuleMode] = useState<"all" | "any">("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
 
@@ -65,7 +80,49 @@ function SearchPage() {
     setQuery(""); setCity("All cities"); setIndustry("All industries");
     setMinScore(0); setSortKey("score"); setWebsite("any");
     setMinRevenue(0); setOnlyNew(false);
+    setSize("all"); setCompetition("all"); setMinRating(0); setMinReviewCount(0);
+    setMinSocial(0); setFoundedAfter(0); setPriceLevel(0); setRules([]); setRuleMode("all");
   };
+
+  const toggleRule = (r: RuleKey) =>
+    setRules((prev) => (prev.includes(r) ? prev.filter((x) => x !== r) : [...prev, r]));
+
+  const ruleLabel = (r: RuleKey) =>
+    ({
+      verified: tr ? "Doğrulanmış kayıt" : "Verified listing",
+      adsActive: tr ? "Reklam veriyor" : "Running ads",
+      hasEcommerce: tr ? "E-ticaret var" : "Has e-commerce",
+      chain: tr ? "Zincir işletme" : "Chain business",
+      independent: tr ? "Bağımsız işletme" : "Independent",
+      growing: tr ? "Büyüyor (%10+)" : "Growing (10%+)",
+      stale: tr ? "6 aydır hareketsiz" : "Inactive 6+ months",
+    }[r]);
+
+  const ruleTest = (b: (typeof businesses)[number], r: RuleKey) =>
+    r === "verified" ? b.verified
+      : r === "adsActive" ? b.adsActive
+        : r === "hasEcommerce" ? b.hasEcommerce
+          : r === "chain" ? b.chain
+            : r === "independent" ? !b.chain
+              : r === "growing" ? b.growth >= 10
+                : b.lastActivityDays >= 180;
+
+  const sizeLabel = (v: typeof size) =>
+    ({
+      all: tr ? "Büyüklük (hepsi)" : "Size (any)",
+      micro: tr ? "Mikro (1-9)" : "Micro (1-9)",
+      small: tr ? "Küçük (10-49)" : "Small (10-49)",
+      medium: tr ? "Orta (50-149)" : "Medium (50-149)",
+      large: tr ? "Büyük (150+)" : "Large (150+)",
+    }[v]);
+
+  const competitionLabel = (v: typeof competition) =>
+    ({
+      all: tr ? "Rekabet (hepsi)" : "Competition (any)",
+      low: tr ? "Düşük rekabet" : "Low competition",
+      medium: tr ? "Orta rekabet" : "Medium competition",
+      high: tr ? "Yüksek rekabet" : "High competition",
+    }[v]);
 
   const presetActive = (p: Preset) =>
     p === "noSite" ? website === "missing"
@@ -97,21 +154,39 @@ function SearchPage() {
         (website === "any" || b.website === website) &&
         b.revenuePotential >= minRevenue &&
         (!onlyNew || b.status === "new") &&
+        (size === "all" || b.size === size) &&
+        (competition === "all" || b.competition === competition) &&
+        b.reviews >= minRating &&
+        b.reviewCount >= minReviewCount &&
+        b.social >= minSocial &&
+        (foundedAfter === 0 || b.foundedYear >= foundedAfter) &&
+        (priceLevel === 0 || b.priceLevel === priceLevel) &&
+        (rules.length === 0 ||
+          (ruleMode === "all"
+            ? rules.every((r) => ruleTest(b, r))
+            : rules.some((r) => ruleTest(b, r)))) &&
         b.score >= minScore
     );
     const sorted = [...filtered];
     if (sortKey === "score") sorted.sort((a, b) => b.score - a.score);
     else if (sortKey === "revenue") sorted.sort((a, b) => b.revenuePotential - a.revenuePotential);
     else if (sortKey === "reviews") sorted.sort((a, b) => b.reviews - a.reviews);
+    else if (sortKey === "employees") sorted.sort((a, b) => b.employees - a.employees);
+    else if (sortKey === "growth") sorted.sort((a, b) => b.growth - a.growth);
+    else if (sortKey === "recent") sorted.sort((a, b) => a.lastActivityDays - b.lastActivityDays);
     else sorted.sort((a, b) => a.name.localeCompare(b.name));
     return sorted;
-  }, [query, city, industry, minScore, sortKey, website, minRevenue, onlyNew]);
+  }, [query, city, industry, minScore, sortKey, website, minRevenue, onlyNew,
+    size, competition, minRating, minReviewCount, minSocial, foundedAfter, priceLevel, rules, ruleMode]);
 
   const sortLabel = (k: SortKey) => ({
     score: tr ? "Skor (yüksek → düşük)" : "Score (high → low)",
     revenue: tr ? "Potansiyel gelir" : "Revenue potential",
     reviews: tr ? "Yorum puanı" : "Review rating",
     name: tr ? "İsme göre (A → Z)" : "Name (A → Z)",
+    employees: tr ? "Çalışan sayısı" : "Employee count",
+    growth: tr ? "Büyüme oranı" : "Growth rate",
+    recent: tr ? "Son aktivite" : "Most recent activity",
   }[k]);
 
   const websiteLabel = (v: typeof website) => ({
@@ -158,7 +233,7 @@ function SearchPage() {
               <FilterSelect
                 value={sortKey}
                 onChange={(v) => setSortKey(v as SortKey)}
-                options={["score", "revenue", "reviews", "name"]}
+                options={["score", "revenue", "reviews", "employees", "growth", "recent", "name"]}
                 labelFor={(v) => sortLabel(v as SortKey)}
               />
             </div>
@@ -238,8 +313,125 @@ function SearchPage() {
             </span>
           </div>
 
+          {/* Gelişmiş filtreler */}
+          <div className="mt-4 border-t border-border pt-3">
+            <button
+              onClick={() => setAdvanced(!advanced)}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-primary"
+            >
+              <ChevronDown className={`h-3.5 w-3.5 transition ${advanced ? "rotate-180" : ""}`} />
+              {tr ? "Gelişmiş filtreler" : "Advanced filters"}
+              {(size !== "all" || competition !== "all" || minRating > 0 || minReviewCount > 0 || minSocial > 0 || foundedAfter > 0 || priceLevel > 0 || rules.length > 0) && (
+                <span className="ml-1 px-1.5 py-0.5 rounded-full bg-primary/15 text-primary text-[10px]">
+                  {tr ? "aktif" : "on"}
+                </span>
+              )}
+            </button>
+
+            {advanced && (
+              <div className="mt-3 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <FilterSelect
+                    value={size}
+                    onChange={(v) => setSize(v as typeof size)}
+                    options={["all", "micro", "small", "medium", "large"]}
+                    labelFor={(v) => sizeLabel(v as typeof size)}
+                  />
+                  <FilterSelect
+                    value={competition}
+                    onChange={(v) => setCompetition(v as typeof competition)}
+                    options={["all", "low", "medium", "high"]}
+                    labelFor={(v) => competitionLabel(v as typeof competition)}
+                  />
+                  <FilterSelect
+                    value={String(priceLevel)}
+                    onChange={(v) => setPriceLevel(Number(v) as typeof priceLevel)}
+                    options={["0", "1", "2", "3", "4"]}
+                    labelFor={(v) =>
+                      v === "0" ? (tr ? "Fiyat seviyesi (hepsi)" : "Price level (any)") : "₺".repeat(Number(v))
+                    }
+                  />
+                  <FilterSelect
+                    value={String(foundedAfter)}
+                    onChange={(v) => setFoundedAfter(Number(v))}
+                    options={["0", "1990", "2000", "2010", "2018", "2022"]}
+                    labelFor={(v) =>
+                      v === "0"
+                        ? (tr ? "Kuruluş yılı (hepsi)" : "Founded (any)")
+                        : tr ? `${v} ve sonrası` : `${v} or newer`
+                    }
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                  <RangeField
+                    label={tr ? "Min. puan" : "Min. rating"}
+                    value={minRating}
+                    onChange={setMinRating}
+                    min={0}
+                    max={5}
+                    step={0.1}
+                    display={minRating.toFixed(1)}
+                  />
+                  <RangeField
+                    label={tr ? "Min. yorum" : "Min. reviews"}
+                    value={minReviewCount}
+                    onChange={setMinReviewCount}
+                    min={0}
+                    max={1000}
+                    step={25}
+                    display={String(minReviewCount)}
+                  />
+                  <RangeField
+                    label={tr ? "Min. sosyal medya" : "Min. social"}
+                    value={minSocial}
+                    onChange={setMinSocial}
+                    min={0}
+                    max={100}
+                    step={5}
+                    display={`${minSocial}%`}
+                  />
+                </div>
+
+                <div>
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                      {tr ? "Kurallar" : "Rules"}
+                    </span>
+                    <div className="inline-flex rounded-lg border border-border overflow-hidden">
+                      {(["all", "any"] as const).map((m) => (
+                        <button
+                          key={m}
+                          onClick={() => setRuleMode(m)}
+                          className={`px-2 py-1 text-[11px] font-medium ${ruleMode === m ? "bg-primary/15 text-primary" : "text-muted-foreground"}`}
+                        >
+                          {m === "all" ? (tr ? "Tümü" : "All") : tr ? "Herhangi biri" : "Any"}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(["verified", "adsActive", "hasEcommerce", "growing", "stale", "chain", "independent"] as RuleKey[]).map((r) => (
+                      <button
+                        key={r}
+                        onClick={() => toggleRule(r)}
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition ${
+                          rules.includes(r)
+                            ? "bg-primary/15 text-primary border-primary/40"
+                            : "border-border text-muted-foreground hover:border-primary/30"
+                        }`}
+                      >
+                        {ruleLabel(r)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Active filter chips */}
-          {(query || city !== "All cities" || industry !== "All industries" || website !== "any" || minScore > 0 || minRevenue > 0 || onlyNew) && (
+          {(query || city !== "All cities" || industry !== "All industries" || website !== "any" || minScore > 0 || minRevenue > 0 || onlyNew || size !== "all" || competition !== "all" || minRating > 0 || minReviewCount > 0 || minSocial > 0 || foundedAfter > 0 || priceLevel > 0 || rules.length > 0) && (
             <div className="mt-3 flex flex-wrap gap-1.5">
               {query && (
                 <FilterChip label={`"${query}"`} onClear={() => setQuery("")} />
@@ -262,6 +454,22 @@ function SearchPage() {
               {onlyNew && (
                 <FilterChip label={tr ? "Yeni fırsatlar" : "New opportunities"} onClear={() => setOnlyNew(false)} />
               )}
+              {size !== "all" && <FilterChip label={sizeLabel(size)} onClear={() => setSize("all")} />}
+              {competition !== "all" && (
+                <FilterChip label={competitionLabel(competition)} onClear={() => setCompetition("all")} />
+              )}
+              {minRating > 0 && <FilterChip label={`★ ≥ ${minRating.toFixed(1)}`} onClear={() => setMinRating(0)} />}
+              {minReviewCount > 0 && (
+                <FilterChip label={`${minReviewCount}+ ${tr ? "yorum" : "reviews"}`} onClear={() => setMinReviewCount(0)} />
+              )}
+              {minSocial > 0 && <FilterChip label={`${tr ? "Sosyal" : "Social"} ≥ ${minSocial}%`} onClear={() => setMinSocial(0)} />}
+              {foundedAfter > 0 && (
+                <FilterChip label={`${tr ? "Kuruluş" : "Founded"} ≥ ${foundedAfter}`} onClear={() => setFoundedAfter(0)} />
+              )}
+              {priceLevel > 0 && <FilterChip label={"₺".repeat(priceLevel)} onClear={() => setPriceLevel(0)} />}
+              {rules.map((r) => (
+                <FilterChip key={r} label={ruleLabel(r)} onClear={() => toggleRule(r)} />
+              ))}
             </div>
           )}
         </div>
@@ -304,6 +512,9 @@ function SearchPage() {
                       <th className="px-4 py-3">{tr ? "İşletme" : "Business"}</th>
                       <th className="px-4 py-3">{tr ? "Şehir" : "City"}</th>
                       <th className="px-4 py-3">{tr ? "Site" : "Site"}</th>
+                      <th className="px-4 py-3 text-right">{tr ? "Çalışan" : "Staff"}</th>
+                      <th className="px-4 py-3 text-right">{tr ? "Kuruluş" : "Founded"}</th>
+                      <th className="px-4 py-3 text-right">{tr ? "Büyüme" : "Growth"}</th>
                       <th className="px-4 py-3 text-right">{tr ? "Skor" : "Score"}</th>
                       <th className="px-4 py-3 text-right">{tr ? "Potansiyel" : "Potential"}</th>
                     </tr>
@@ -321,6 +532,11 @@ function SearchPage() {
                           {b.district}, {tCity(t, b.city)}
                         </td>
                         <td className="px-4 py-3 text-xs">{siteStatusLabel(b.website)}</td>
+                        <td className="px-4 py-3 text-right tabular-nums text-xs">{b.employees}</td>
+                        <td className="px-4 py-3 text-right tabular-nums text-xs">{b.foundedYear}</td>
+                        <td className="px-4 py-3 text-right tabular-nums text-xs">
+                          {b.growth > 0 ? "+" : ""}{b.growth}%
+                        </td>
                         <td className="px-4 py-3 text-right font-semibold tabular-nums">{b.score}</td>
                         <td className="px-4 py-3 text-right tabular-nums">{fmtMoney(b.revenuePotential)}</td>
                       </tr>
@@ -363,7 +579,19 @@ function SearchPage() {
                       <Mini label={`${b.social}% ${t("search.socialSuffix")}`} />
                     </div>
 
+                    <div className="mt-2 grid grid-cols-3 gap-2 text-center">
+                      <Mini icon={<Users className="h-3.5 w-3.5" />} label={`${b.employees}`} />
+                      <Mini icon={<Building2 className="h-3.5 w-3.5" />} label={String(b.foundedYear)} />
+                      <Mini
+                        icon={<TrendingUp className="h-3.5 w-3.5" />}
+                        label={`${b.growth > 0 ? "+" : ""}${b.growth}%`}
+                      />
+                    </div>
+
                     <div className="mt-4 flex flex-wrap gap-1.5">
+                      {b.verified && <Badge>{tr ? "Doğrulanmış" : "Verified"}</Badge>}
+                      {b.adsActive && <Badge>{tr ? "Reklam aktif" : "Ads live"}</Badge>}
+                      {b.hasEcommerce && <Badge>{tr ? "E-ticaret" : "E-commerce"}</Badge>}
                       {b.needs.slice(0, 3).map((n) => (
                         <Badge key={n} variant="primary">
                           {n}
@@ -412,6 +640,40 @@ function FilterSelect({
         </option>
       ))}
     </select>
+  );
+}
+
+function RangeField({
+  label,
+  value,
+  onChange,
+  min,
+  max,
+  step,
+  display,
+}: {
+  label: string;
+  value: number;
+  onChange: (v: number) => void;
+  min: number;
+  max: number;
+  step: number;
+  display: string;
+}) {
+  return (
+    <div className="flex items-center gap-3">
+      <span className="text-xs text-muted-foreground w-28 shrink-0">{label}</span>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="flex-1 accent-[color:var(--color-primary)]"
+      />
+      <span className="text-xs font-semibold tabular-nums w-12 text-right">{display}</span>
+    </div>
   );
 }
 
@@ -705,7 +967,7 @@ function QuickStat({ label, value }: { label: string; value: string }) {
 }
 
 function exportResultsCsv(rows: typeof businesses, lang: "tr" | "en") {
-  const headers = ["id", "name", "industry", "city", "district", "score", "reviews", "social", "website", "revenuePotential"];
+  const headers = ["id", "name", "industry", "city", "district", "score", "reviews", "reviewCount", "social", "website", "employees", "size", "foundedYear", "verified", "adsActive", "hasEcommerce", "priceLevel", "growth", "competition", "lastActivityDays", "email", "phone", "revenuePotential"];
   const escape = (v: unknown) => {
     const s = String(v ?? "");
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -713,7 +975,9 @@ function exportResultsCsv(rows: typeof businesses, lang: "tr" | "en") {
   const csv = [
     headers.join(","),
     ...rows.map((b) =>
-      [b.id, b.name, b.industry, b.city, b.district, b.score, b.reviews, b.social, b.website, b.revenuePotential]
+      [b.id, b.name, b.industry, b.city, b.district, b.score, b.reviews, b.reviewCount, b.social, b.website,
+        b.employees, b.size, b.foundedYear, b.verified, b.adsActive, b.hasEcommerce, b.priceLevel, b.growth,
+        b.competition, b.lastActivityDays, b.email ?? "", b.phone ?? "", b.revenuePotential]
         .map(escape)
         .join(",")
     ),

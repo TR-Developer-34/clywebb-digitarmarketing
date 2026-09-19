@@ -16,9 +16,29 @@ export type Business = {
   lng: number;
   email?: string;
   phone?: string;
+  /* --- genişletilmiş detaylar --- */
+  employees: number;
+  size: "micro" | "small" | "medium" | "large";
+  foundedYear: number;
+  verified: boolean;
+  adsActive: boolean;
+  hasEcommerce: boolean;
+  priceLevel: 1 | 2 | 3 | 4;
+  growth: number; // % yıllık tahmini büyüme (-15..45)
+  lastActivityDays: number; // son dijital aktiviteden bu yana geçen gün
+  competition: "low" | "medium" | "high";
+  chain: boolean;
 };
 
-const seedBusinesses: Business[] = [
+
+type BusinessCore = Omit<
+  Business,
+  | "employees" | "size" | "foundedYear" | "verified" | "adsActive"
+  | "hasEcommerce" | "priceLevel" | "growth" | "lastActivityDays"
+  | "competition" | "chain"
+>;
+
+const seedBusinesses: BusinessCore[] = [
   {
     id: "b-001",
     name: "Anatolia Coffee Roasters",
@@ -216,9 +236,9 @@ const slug = (s: string) =>
     .replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c")
     .replace(/[^a-z0-9]+/g, "");
 
-function generateBusinesses(count: number): Business[] {
+function generateBusinesses(count: number): BusinessCore[] {
   const cityNames = Object.keys(CITY_GEO);
-  const out: Business[] = [];
+  const out: BusinessCore[] = [];
   for (let i = 0; i < count; i++) {
     const s = i + 1;
     const city = cityNames[Math.floor(rnd(s * 3.1) * cityNames.length)]!;
@@ -265,17 +285,42 @@ function generateBusinesses(count: number): Business[] {
   return out;
 }
 
-export const businesses: Business[] = [
-  ...seedBusinesses.map((b) => ({
+/** Çekirdek kayda deterministik ek detaylar ekler. */
+function enrich(b: BusinessCore, i: number): Business {
+  const s = i + 7;
+  const employees =
+    b.industry === "Manufacturing"
+      ? Math.round(18 + rnd(s * 3.7) * 320)
+      : Math.round(2 + rnd(s * 3.7) * 120);
+  const size: Business["size"] =
+    employees < 10 ? "micro" : employees < 50 ? "small" : employees < 150 ? "medium" : "large";
+  const foundedYear = Math.round(1978 + rnd(s * 5.3) * 45);
+  const growth = Math.round((rnd(s * 9.7) * 60 - 15) * 10) / 10;
+  const competition: Business["competition"] =
+    rnd(s * 13.1) > 0.66 ? "high" : rnd(s * 13.1) > 0.33 ? "medium" : "low";
+  return {
     ...b,
     email: b.email ?? `info@${slug(b.name)}.com`,
     phone: b.phone ?? "+90 212 000 00 00",
-  })),
-  ...generateBusinesses(240),
-];
+    employees,
+    size,
+    foundedYear,
+    verified: rnd(s * 17.9) > 0.45,
+    adsActive: rnd(s * 19.3) > 0.55,
+    hasEcommerce: b.website !== "missing" && rnd(s * 23.7) > 0.6,
+    priceLevel: (Math.floor(rnd(s * 29.1) * 4) + 1) as Business["priceLevel"],
+    growth,
+    lastActivityDays: Math.round(rnd(s * 31.7) * 400),
+    competition,
+    chain: rnd(s * 37.3) > 0.82,
+  };
+}
 
-export const cities = ["All cities", "Istanbul", "İzmir", "Ankara", "Antalya", "Bursa", "Konya", "Nevşehir"];
-export const industries = ["All industries", "F&B", "Healthcare", "Hospitality", "Travel", "Automotive", "Manufacturing"];
+export const businesses: Business[] = [...seedBusinesses, ...generateBusinesses(560)].map(enrich);
+
+export const cities = ["All cities", ...Object.keys(CITY_GEO)];
+export const industries = ["All industries", ...INDUSTRY_POOL];
+export const sizes = ["all", "micro", "small", "medium", "large"] as const;
 
 export const aiInsights = [
   {
