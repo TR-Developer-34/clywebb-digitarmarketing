@@ -17,10 +17,15 @@ import {
   LayoutGrid,
   Rows3,
   Zap,
+  ChevronDown,
+  Users,
+  TrendingUp,
+  Building2,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 
-type SortKey = "score" | "revenue" | "reviews" | "name";
+type SortKey = "score" | "revenue" | "reviews" | "name" | "employees" | "growth" | "recent";
+type RuleKey = "verified" | "adsActive" | "hasEcommerce" | "chain" | "independent" | "growing" | "stale";
 type ViewMode = "grid" | "table";
 type Preset = "noSite" | "hot" | "bigDeal" | "fresh";
 
@@ -54,6 +59,16 @@ function SearchPage() {
   const [minRevenue, setMinRevenue] = useState(0);
   const [onlyNew, setOnlyNew] = useState(false);
   const [view, setView] = useState<ViewMode>("grid");
+  const [advanced, setAdvanced] = useState(false);
+  const [size, setSize] = useState<"all" | "micro" | "small" | "medium" | "large">("all");
+  const [competition, setCompetition] = useState<"all" | "low" | "medium" | "high">("all");
+  const [minRating, setMinRating] = useState(0);
+  const [minReviewCount, setMinReviewCount] = useState(0);
+  const [minSocial, setMinSocial] = useState(0);
+  const [foundedAfter, setFoundedAfter] = useState(0);
+  const [priceLevel, setPriceLevel] = useState<0 | 1 | 2 | 3 | 4>(0);
+  const [rules, setRules] = useState<RuleKey[]>([]);
+  const [ruleMode, setRuleMode] = useState<"all" | "any">("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
 
@@ -65,7 +80,49 @@ function SearchPage() {
     setQuery(""); setCity("All cities"); setIndustry("All industries");
     setMinScore(0); setSortKey("score"); setWebsite("any");
     setMinRevenue(0); setOnlyNew(false);
+    setSize("all"); setCompetition("all"); setMinRating(0); setMinReviewCount(0);
+    setMinSocial(0); setFoundedAfter(0); setPriceLevel(0); setRules([]); setRuleMode("all");
   };
+
+  const toggleRule = (r: RuleKey) =>
+    setRules((prev) => (prev.includes(r) ? prev.filter((x) => x !== r) : [...prev, r]));
+
+  const ruleLabel = (r: RuleKey) =>
+    ({
+      verified: tr ? "Doğrulanmış kayıt" : "Verified listing",
+      adsActive: tr ? "Reklam veriyor" : "Running ads",
+      hasEcommerce: tr ? "E-ticaret var" : "Has e-commerce",
+      chain: tr ? "Zincir işletme" : "Chain business",
+      independent: tr ? "Bağımsız işletme" : "Independent",
+      growing: tr ? "Büyüyor (%10+)" : "Growing (10%+)",
+      stale: tr ? "6 aydır hareketsiz" : "Inactive 6+ months",
+    }[r]);
+
+  const ruleTest = (b: (typeof businesses)[number], r: RuleKey) =>
+    r === "verified" ? b.verified
+      : r === "adsActive" ? b.adsActive
+        : r === "hasEcommerce" ? b.hasEcommerce
+          : r === "chain" ? b.chain
+            : r === "independent" ? !b.chain
+              : r === "growing" ? b.growth >= 10
+                : b.lastActivityDays >= 180;
+
+  const sizeLabel = (v: typeof size) =>
+    ({
+      all: tr ? "Büyüklük (hepsi)" : "Size (any)",
+      micro: tr ? "Mikro (1-9)" : "Micro (1-9)",
+      small: tr ? "Küçük (10-49)" : "Small (10-49)",
+      medium: tr ? "Orta (50-149)" : "Medium (50-149)",
+      large: tr ? "Büyük (150+)" : "Large (150+)",
+    }[v]);
+
+  const competitionLabel = (v: typeof competition) =>
+    ({
+      all: tr ? "Rekabet (hepsi)" : "Competition (any)",
+      low: tr ? "Düşük rekabet" : "Low competition",
+      medium: tr ? "Orta rekabet" : "Medium competition",
+      high: tr ? "Yüksek rekabet" : "High competition",
+    }[v]);
 
   const presetActive = (p: Preset) =>
     p === "noSite" ? website === "missing"
@@ -97,21 +154,39 @@ function SearchPage() {
         (website === "any" || b.website === website) &&
         b.revenuePotential >= minRevenue &&
         (!onlyNew || b.status === "new") &&
+        (size === "all" || b.size === size) &&
+        (competition === "all" || b.competition === competition) &&
+        b.reviews >= minRating &&
+        b.reviewCount >= minReviewCount &&
+        b.social >= minSocial &&
+        (foundedAfter === 0 || b.foundedYear >= foundedAfter) &&
+        (priceLevel === 0 || b.priceLevel === priceLevel) &&
+        (rules.length === 0 ||
+          (ruleMode === "all"
+            ? rules.every((r) => ruleTest(b, r))
+            : rules.some((r) => ruleTest(b, r)))) &&
         b.score >= minScore
     );
     const sorted = [...filtered];
     if (sortKey === "score") sorted.sort((a, b) => b.score - a.score);
     else if (sortKey === "revenue") sorted.sort((a, b) => b.revenuePotential - a.revenuePotential);
     else if (sortKey === "reviews") sorted.sort((a, b) => b.reviews - a.reviews);
+    else if (sortKey === "employees") sorted.sort((a, b) => b.employees - a.employees);
+    else if (sortKey === "growth") sorted.sort((a, b) => b.growth - a.growth);
+    else if (sortKey === "recent") sorted.sort((a, b) => a.lastActivityDays - b.lastActivityDays);
     else sorted.sort((a, b) => a.name.localeCompare(b.name));
     return sorted;
-  }, [query, city, industry, minScore, sortKey, website, minRevenue, onlyNew]);
+  }, [query, city, industry, minScore, sortKey, website, minRevenue, onlyNew,
+    size, competition, minRating, minReviewCount, minSocial, foundedAfter, priceLevel, rules, ruleMode]);
 
   const sortLabel = (k: SortKey) => ({
     score: tr ? "Skor (yüksek → düşük)" : "Score (high → low)",
     revenue: tr ? "Potansiyel gelir" : "Revenue potential",
     reviews: tr ? "Yorum puanı" : "Review rating",
     name: tr ? "İsme göre (A → Z)" : "Name (A → Z)",
+    employees: tr ? "Çalışan sayısı" : "Employee count",
+    growth: tr ? "Büyüme oranı" : "Growth rate",
+    recent: tr ? "Son aktivite" : "Most recent activity",
   }[k]);
 
   const websiteLabel = (v: typeof website) => ({
@@ -158,7 +233,7 @@ function SearchPage() {
               <FilterSelect
                 value={sortKey}
                 onChange={(v) => setSortKey(v as SortKey)}
-                options={["score", "revenue", "reviews", "name"]}
+                options={["score", "revenue", "reviews", "employees", "growth", "recent", "name"]}
                 labelFor={(v) => sortLabel(v as SortKey)}
               />
             </div>
