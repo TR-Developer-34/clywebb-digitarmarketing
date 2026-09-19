@@ -16,7 +16,20 @@ export type Business = {
   lng: number;
   email?: string;
   phone?: string;
+  /* --- genişletilmiş detaylar --- */
+  employees: number;
+  size: "micro" | "small" | "medium" | "large";
+  foundedYear: number;
+  verified: boolean;
+  adsActive: boolean;
+  hasEcommerce: boolean;
+  priceLevel: 1 | 2 | 3 | 4;
+  growth: number; // % yıllık tahmini büyüme (-15..45)
+  lastActivityDays: number; // son dijital aktiviteden bu yana geçen gün
+  competition: "low" | "medium" | "high";
+  chain: boolean;
 };
+
 
 const seedBusinesses: Business[] = [
   {
