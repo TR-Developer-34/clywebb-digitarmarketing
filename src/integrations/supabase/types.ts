@@ -176,6 +176,86 @@ export type Database = {
         }
         Relationships: []
       }
+      moderator_notifications: {
+        Row: {
+          body: string
+          channels: string[]
+          created_at: string
+          id: string
+          moderator_id: string
+          read_at: string | null
+          thread_id: string | null
+          title: string
+        }
+        Insert: {
+          body: string
+          channels?: string[]
+          created_at?: string
+          id?: string
+          moderator_id: string
+          read_at?: string | null
+          thread_id?: string | null
+          title: string
+        }
+        Update: {
+          body?: string
+          channels?: string[]
+          created_at?: string
+          id?: string
+          moderator_id?: string
+          read_at?: string | null
+          thread_id?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "moderator_notifications_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "support_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payment_orders: {
+        Row: {
+          amount_try: number
+          created_at: string
+          failed_reason: string | null
+          id: string
+          merchant_oid: string
+          provider: string
+          status: string
+          tier: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_try: number
+          created_at?: string
+          failed_reason?: string | null
+          id?: string
+          merchant_oid: string
+          provider?: string
+          status?: string
+          tier: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_try?: number
+          created_at?: string
+          failed_reason?: string | null
+          id?: string
+          merchant_oid?: string
+          provider?: string
+          status?: string
+          tier?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       private_config: {
         Row: {
           created_at: string
@@ -251,6 +331,77 @@ export type Database = {
         }
         Relationships: []
       }
+      support_messages: {
+        Row: {
+          author_id: string | null
+          content: string
+          created_at: string
+          id: string
+          role: string
+          thread_id: string
+        }
+        Insert: {
+          author_id?: string | null
+          content: string
+          created_at?: string
+          id?: string
+          role: string
+          thread_id: string
+        }
+        Update: {
+          author_id?: string | null
+          content?: string
+          created_at?: string
+          id?: string
+          role?: string
+          thread_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_messages_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "support_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_threads: {
+        Row: {
+          assigned_to: string | null
+          created_at: string
+          guest_key: string | null
+          id: string
+          last_message_at: string
+          status: string
+          subject: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          assigned_to?: string | null
+          created_at?: string
+          guest_key?: string | null
+          id?: string
+          last_message_at?: string
+          status?: string
+          subject?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          assigned_to?: string | null
+          created_at?: string
+          guest_key?: string | null
+          id?: string
+          last_message_at?: string
+          status?: string
+          subject?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -277,6 +428,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_paid_order: { Args: { _merchant_oid: string }; Returns: undefined }
       consume_discover_view: { Args: never; Returns: Json }
       get_my_tier: { Args: never; Returns: string }
       grant_role: {
@@ -292,6 +444,15 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      list_moderator_targets: {
+        Args: never
+        Returns: {
+          email: string
+          last_seen: string
+          phone: string
+          user_id: string
+        }[]
       }
       request_beta_role: { Args: never; Returns: undefined }
       revoke_beta_role: { Args: never; Returns: undefined }
