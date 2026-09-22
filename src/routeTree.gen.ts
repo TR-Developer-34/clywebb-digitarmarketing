@@ -23,6 +23,7 @@ import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PlansTierRouteImport } from './routes/plans.$tier'
 import { Route as BusinessIdRouteImport } from './routes/business.$id'
+import { Route as ApiPublicPaytrCallbackRouteImport } from './routes/api/public/paytr-callback'
 import { Route as ApiPublicHooksRefreshAiCacheRouteImport } from './routes/api/public/hooks/refresh-ai-cache'
 
 const UsersRoute = UsersRouteImport.update({
@@ -95,6 +96,11 @@ const BusinessIdRoute = BusinessIdRouteImport.update({
   path: '/business/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPaytrCallbackRoute = ApiPublicPaytrCallbackRouteImport.update({
+  id: '/api/public/paytr-callback',
+  path: '/api/public/paytr-callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksRefreshAiCacheRoute =
   ApiPublicHooksRefreshAiCacheRouteImport.update({
     id: '/api/public/hooks/refresh-ai-cache',
@@ -117,6 +123,7 @@ export interface FileRoutesByFullPath {
   '/users': typeof UsersRoute
   '/business/$id': typeof BusinessIdRoute
   '/plans/$tier': typeof PlansTierRoute
+  '/api/public/paytr-callback': typeof ApiPublicPaytrCallbackRoute
   '/api/public/hooks/refresh-ai-cache': typeof ApiPublicHooksRefreshAiCacheRoute
 }
 export interface FileRoutesByTo {
@@ -134,6 +141,7 @@ export interface FileRoutesByTo {
   '/users': typeof UsersRoute
   '/business/$id': typeof BusinessIdRoute
   '/plans/$tier': typeof PlansTierRoute
+  '/api/public/paytr-callback': typeof ApiPublicPaytrCallbackRoute
   '/api/public/hooks/refresh-ai-cache': typeof ApiPublicHooksRefreshAiCacheRoute
 }
 export interface FileRoutesById {
@@ -152,6 +160,7 @@ export interface FileRoutesById {
   '/users': typeof UsersRoute
   '/business/$id': typeof BusinessIdRoute
   '/plans/$tier': typeof PlansTierRoute
+  '/api/public/paytr-callback': typeof ApiPublicPaytrCallbackRoute
   '/api/public/hooks/refresh-ai-cache': typeof ApiPublicHooksRefreshAiCacheRoute
 }
 export interface FileRouteTypes {
@@ -171,6 +180,7 @@ export interface FileRouteTypes {
     | '/users'
     | '/business/$id'
     | '/plans/$tier'
+    | '/api/public/paytr-callback'
     | '/api/public/hooks/refresh-ai-cache'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -188,6 +198,7 @@ export interface FileRouteTypes {
     | '/users'
     | '/business/$id'
     | '/plans/$tier'
+    | '/api/public/paytr-callback'
     | '/api/public/hooks/refresh-ai-cache'
   id:
     | '__root__'
@@ -205,6 +216,7 @@ export interface FileRouteTypes {
     | '/users'
     | '/business/$id'
     | '/plans/$tier'
+    | '/api/public/paytr-callback'
     | '/api/public/hooks/refresh-ai-cache'
   fileRoutesById: FileRoutesById
 }
@@ -223,6 +235,7 @@ export interface RootRouteChildren {
   UsersRoute: typeof UsersRoute
   BusinessIdRoute: typeof BusinessIdRoute
   PlansTierRoute: typeof PlansTierRoute
+  ApiPublicPaytrCallbackRoute: typeof ApiPublicPaytrCallbackRoute
   ApiPublicHooksRefreshAiCacheRoute: typeof ApiPublicHooksRefreshAiCacheRoute
 }
 
@@ -326,6 +339,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BusinessIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/paytr-callback': {
+      id: '/api/public/paytr-callback'
+      path: '/api/public/paytr-callback'
+      fullPath: '/api/public/paytr-callback'
+      preLoaderRoute: typeof ApiPublicPaytrCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/refresh-ai-cache': {
       id: '/api/public/hooks/refresh-ai-cache'
       path: '/api/public/hooks/refresh-ai-cache'
@@ -351,6 +371,7 @@ const rootRouteChildren: RootRouteChildren = {
   UsersRoute: UsersRoute,
   BusinessIdRoute: BusinessIdRoute,
   PlansTierRoute: PlansTierRoute,
+  ApiPublicPaytrCallbackRoute: ApiPublicPaytrCallbackRoute,
   ApiPublicHooksRefreshAiCacheRoute: ApiPublicHooksRefreshAiCacheRoute,
 }
 export const routeTree = rootRouteImport
