@@ -12,11 +12,11 @@ export function SplashScreen() {
     if (typeof window === "undefined") return;
     if (window.sessionStorage.getItem(KEY)) return;
     setShow(true);
-    const t1 = window.setTimeout(() => setLeaving(true), 1700);
+    const t1 = window.setTimeout(() => setLeaving(true), 600);
     const t2 = window.setTimeout(() => {
       window.sessionStorage.setItem(KEY, "1");
       setShow(false);
-    }, 2400);
+    }, 1050);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
@@ -28,7 +28,7 @@ export function SplashScreen() {
   return (
     <div
       aria-hidden
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-background transition-opacity duration-700 ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-background transition-opacity duration-500 ${
         leaving ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >
