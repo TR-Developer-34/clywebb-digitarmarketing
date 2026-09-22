@@ -46,17 +46,51 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
+const COSTS_CACHE_KEY = "clywebb.costs.v1";
+const COSTS_TTL = 6 * 60 * 60 * 1000;
+
+type CostsData = Awaited<ReturnType<typeof getRealisticCosts>>;
+
+/** Son hesaplanan AI maliyetlerini okur — açılışta anında göstermek için. */
+function readCostsCache(): { data: CostsData; at: number } | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(COSTS_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { data: CostsData; at: number };
+    if (!parsed?.data || typeof parsed.at !== "number") return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 function AiCostsSection() {
   const { t } = useI18n();
   const { session } = useAuth();
   const fetchCosts = useServerFn(getRealisticCosts);
+  const [cached] = useState(() => readCostsCache());
   const { data, isLoading, isFetching, refetch } = useQuery({
     queryKey: ["realistic-costs"],
-    queryFn: () => fetchCosts(),
+    queryFn: async () => {
+      const fresh = await fetchCosts();
+      try {
+        window.localStorage.setItem(
+          COSTS_CACHE_KEY,
+          JSON.stringify({ data: fresh, at: Date.now() }),
+        );
+      } catch {
+        /* kota dolu olabilir — önemsiz */
+      }
+      return fresh;
+    },
     enabled: !!session,
     retry: false,
-    staleTime: 6 * 60 * 60 * 1000, // 6 saatte bir yenile
-    refetchInterval: 6 * 60 * 60 * 1000,
+    ...(cached
+      ? { initialData: cached.data, initialDataUpdatedAt: cached.at }
+      : {}),
+    staleTime: COSTS_TTL, // 6 saatte bir yenile
+    refetchInterval: COSTS_TTL,
     refetchOnWindowFocus: false,
   });
 
