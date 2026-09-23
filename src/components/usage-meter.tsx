@@ -43,7 +43,7 @@ export function UsageMeter({ variant = "pill" }: { variant?: "pill" | "block" })
 
   const fetchDiscover = useServerFn(getDiscoverStatus);
   const { data } = useQuery({
-    queryKey: ["discover-status", user?.id ?? "anon"],
+    queryKey: ["discover-status", user?.id ?? "anon", tier],
     queryFn: () => fetchDiscover(),
     enabled: Boolean(user),
     staleTime: 60_000,
