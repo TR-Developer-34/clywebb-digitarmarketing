@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { TierBadge } from "@/components/tier-badge";
+import { PlanCheckout } from "@/components/plan-checkout";
 
 import { useI18n, fmtMoney } from "@/lib/i18n";
 import { useTier, TIER_QUOTAS, type Tier } from "@/lib/tier";
@@ -226,19 +227,7 @@ function PlanDetailPage() {
                 {TR ? "Hesap oluştur ve başla" : "Create account to start"}
               </Link>
             ) : (
-              <a
-                href={`mailto:destek@clywebb.io?subject=${encodeURIComponent(
-                  `${name} ${TR ? "paketine yükseltme talebi" : "upgrade request"}`,
-                )}&body=${encodeURIComponent(
-                  TR
-                    ? `Merhaba, ${name} paketine yükselmek istiyorum.\n\nHesap: ${user.email ?? ""}`
-                    : `Hello, I would like to upgrade to the ${name} plan.\n\nAccount: ${user.email ?? ""}`,
-                )}`}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-chart-3 text-primary-foreground hover:opacity-90 transition"
-              >
-                <Sparkles className="h-4 w-4" />
-                {TR ? "Yükseltme talebi gönder" : "Request upgrade"}
-              </a>
+              <PlanCheckout planTier={planTier} planName={name} />
             )}
             <Link
               to="/"

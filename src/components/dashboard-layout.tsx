@@ -14,6 +14,7 @@ import {
   LogOut,
   ClipboardList,
   Megaphone,
+  MessageCircle,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -197,6 +198,7 @@ function SidebarInner({
       ? [
           { to: "/users", label: "Kullanıcılar", icon: UserCircle2 },
           { to: "/logs", label: t("nav.logs"), icon: ClipboardList },
+          { to: "/support", label: lang === "tr" ? "Destek kutusu" : "Support inbox", icon: MessageCircle },
           { to: "/announcements", label: lang === "tr" ? "Duyurular" : "Announcements", icon: Megaphone },
         ]
       : []),

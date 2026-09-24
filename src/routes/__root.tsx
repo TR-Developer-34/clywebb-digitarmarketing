@@ -15,6 +15,8 @@ import { I18nProvider } from "../lib/i18n";
 import { AuthProvider } from "../lib/auth";
 import { TierProvider } from "../lib/tier";
 import { SplashScreen } from "../components/splash-screen";
+import { ClyBot } from "../components/clybot";
+import { Toaster } from "../components/ui/sonner";
 
 function NotFoundComponent() {
   return (
@@ -132,6 +134,8 @@ function RootComponent() {
             <SplashScreen />
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
+            <ClyBot />
+            <Toaster />
           </TierProvider>
         </AuthProvider>
       </I18nProvider>
