@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { TierBadge } from "@/components/tier-badge";
+import { PlanCheckout } from "@/components/plan-checkout";
 
 import { useI18n, fmtMoney } from "@/lib/i18n";
 import { useTier, TIER_QUOTAS, type Tier } from "@/lib/tier";
