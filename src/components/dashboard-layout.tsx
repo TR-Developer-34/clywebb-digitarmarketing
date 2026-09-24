@@ -14,6 +14,7 @@ import {
   LogOut,
   ClipboardList,
   Megaphone,
+  MessageCircle,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
