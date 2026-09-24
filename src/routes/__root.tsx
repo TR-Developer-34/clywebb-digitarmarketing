@@ -134,6 +134,8 @@ function RootComponent() {
             <SplashScreen />
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
+            <ClyBot />
+            <Toaster />
           </TierProvider>
         </AuthProvider>
       </I18nProvider>
