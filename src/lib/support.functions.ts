@@ -310,10 +310,78 @@ export const closeThread = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }) => {
+    await context.supabase.from("support_messages").insert({
+      thread_id: data.threadId,
+      role: "system",
+      content: "Sohbet yetkili tarafından kapatıldı.",
+      author_id: context.userId,
+    });
     await context.supabase
       .from("support_threads")
       .update({ status: "closed" })
       .eq("id", data.threadId);
+    return { ok: true };
+  });
+
+export type UserOrder = {
+  id: string;
+  merchant_oid: string;
+  provider: string;
+  tier: string;
+  amount_try: number;
+  status: string;
+  failed_reason: string | null;
+  created_at: string;
+};
+
+/** Moderatör: üyenin paket satın alma kayıtları ve güncel paketi. */
+export const getUserOrders = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { userId: string }) => {
+    if (!input?.userId) throw new Error("Geçersiz istek");
+    return input;
+  })
+  .handler(async ({ data, context }): Promise<{ tier: string; orders: UserOrder[] }> => {
+    const { data: isMod } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "moderator",
+    });
+    if (!isMod) throw new Error("Yetkisiz");
+    const [{ data: orders }, { data: sub }] = await Promise.all([
+      context.supabase
+        .from("payment_orders")
+        .select("id, merchant_oid, provider, tier, amount_try, status, failed_reason, created_at")
+        .eq("user_id", data.userId)
+        .order("created_at", { ascending: false })
+        .limit(20),
+      context.supabase.from("subscriptions").select("tier").eq("user_id", data.userId).maybeSingle(),
+    ]);
+    return { tier: sub?.tier ?? "free", orders: (orders ?? []) as UserOrder[] };
+  });
+
+/** Moderatör: üyeye paketi elle teslim eder. */
+export const deliverPackage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { userId: string; tier: "free" | "pro" | "proPlus"; threadId?: string }) => {
+    if (!input?.userId || !["free", "pro", "proPlus"].includes(input.tier))
+      throw new Error("Geçersiz istek");
+    return input;
+  })
+  .handler(async ({ data, context }): Promise<{ ok: boolean }> => {
+    const { error } = await context.supabase.rpc("set_user_tier", {
+      _target: data.userId,
+      _tier: data.tier,
+    });
+    if (error) return { ok: false };
+    if (data.threadId) {
+      const name = data.tier === "proPlus" ? "Pro Plus" : data.tier === "pro" ? "Pro" : "Free";
+      await context.supabase.from("support_messages").insert({
+        thread_id: data.threadId,
+        role: "system",
+        content: `${name} paketiniz yetkili tarafından hesabınıza tanımlandı.`,
+        author_id: context.userId,
+      });
+    }
     return { ok: true };
   });
 

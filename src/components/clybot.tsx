@@ -12,6 +12,7 @@ import {
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 /** Her sayfada açılabilen ClyBot destek sohbeti. */
 export function ClyBot() {
@@ -34,7 +35,7 @@ export function ClyBot() {
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!isOpen || !user || threadId) return;
+    if (!isOpen || !user) return;
     void open()
       .then((res) => {
         setThreadId(res.thread.id);
@@ -42,7 +43,7 @@ export function ClyBot() {
         setMessages(res.messages);
       })
       .catch(() => undefined);
-  }, [isOpen, user, threadId, open]);
+  }, [isOpen, user, open]);
 
   // Moderatör devraldığında yanıtları yakalamak için hafif yoklama
   useEffect(() => {
@@ -50,13 +51,22 @@ export function ClyBot() {
     const id = setInterval(() => {
       void poll({ data: { threadId } })
         .then((res) => {
+          if (res.status === "closed") {
+            // Kapatılan sohbet bir daha gösterilmez; sonraki açılışta yeni sohbet başlar.
+            setThreadId(null);
+            setMessages([]);
+            setStatus("bot");
+            setIsOpen(false);
+            toast.info(TR ? "Destek sohbeti yetkili tarafından kapatıldı." : "The support chat was closed by an agent.");
+            return;
+          }
           setStatus(res.status);
           setMessages(res.messages);
         })
         .catch(() => undefined);
     }, 8000);
     return () => clearInterval(id);
-  }, [isOpen, threadId, poll]);
+  }, [isOpen, threadId, poll, TR]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
