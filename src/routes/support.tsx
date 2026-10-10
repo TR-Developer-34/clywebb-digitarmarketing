@@ -10,13 +10,16 @@ import {
   closeThread,
   listMyModeratorNotifications,
   markNotificationRead,
+  getUserOrders,
+  deliverPackage,
   type ModeratorThread,
   type SupportMessage,
 } from "@/lib/support.functions";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { Bell, Send, ShieldCheck, CheckCircle2, Loader2 } from "lucide-react";
+import { Bell, Send, ShieldCheck, CheckCircle2, Loader2, Package, Crown } from "lucide-react";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/support")({
   head: () => ({
@@ -54,6 +57,9 @@ function SupportInbox() {
   const [messages, setMessages] = useState<SupportMessage[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const fetchOrders = useServerFn(getUserOrders);
+  const deliver = useServerFn(deliverPackage);
+  const [menu, setMenu] = useState<{ x: number; y: number; thread: ModeratorThread } | null>(null);
 
   const { data: threads = [], refetch } = useQuery({
     queryKey: ["support-threads", user?.id ?? "anon"],
@@ -98,6 +104,42 @@ function SupportInbox() {
       setBusy(false);
     }
   };
+
+  const activeThread = threads.find((t) => t.id === activeId) ?? null;
+  const { data: orderInfo, refetch: refetchOrders } = useQuery({
+    queryKey: ["user-orders", activeThread?.user_id ?? "none"],
+    queryFn: () => fetchOrders({ data: { userId: activeThread!.user_id! } }),
+    enabled: Boolean(activeThread?.user_id),
+  });
+
+  useEffect(() => {
+    if (!menu) return;
+    const hide = () => setMenu(null);
+    window.addEventListener("click", hide);
+    window.addEventListener("scroll", hide, true);
+    return () => {
+      window.removeEventListener("click", hide);
+      window.removeEventListener("scroll", hide, true);
+    };
+  }, [menu]);
+
+  const doDeliver = async (th: ModeratorThread, tier: "free" | "pro" | "proPlus") => {
+    setMenu(null);
+    if (!th.user_id) return;
+    const res = await deliver({ data: { userId: th.user_id, tier, threadId: th.id } });
+    if (res.ok) {
+      toast.success(TR ? "Paket üyeye teslim edildi." : "Package delivered to the member.");
+      if (th.id === activeId) {
+        const m = await fetchMessages({ data: { threadId: th.id } });
+        setMessages(m.messages);
+      }
+      void refetchOrders();
+    } else toast.error(TR ? "Paket teslim edilemedi." : "Could not deliver the package.");
+  };
+
+  const tierLabel = (t: string) => (t === "proPlus" ? "Pro Plus" : t === "pro" ? "Pro" : "Free");
+  const statusText = (s: string) =>
+    TR ? (s === "paid" ? "Ödendi" : s === "failed" ? "Başarısız" : "Bekliyor") : s === "paid" ? "Paid" : s === "failed" ? "Failed" : "Pending";
 
   const unread = notifications.filter((n) => !n.read_at);
 
@@ -154,6 +196,10 @@ function SupportInbox() {
               key={th.id}
               type="button"
               onClick={() => setActiveId(th.id)}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                setMenu({ x: e.clientX, y: e.clientY, thread: th });
+              }}
               className={cn(
                 "block w-full px-4 py-3 text-left hover:bg-white/[0.04] transition",
                 activeId === th.id && "bg-white/[0.06]",
@@ -186,6 +232,54 @@ function SupportInbox() {
             </p>
           ) : (
             <>
+              {activeThread?.user_id && (
+                <div className="border-b border-border p-3 text-xs">
+                  <p className="flex items-center gap-2 font-semibold">
+                    <Package className="h-3.5 w-3.5 text-primary" />
+                    {TR ? "Paket kayıtları" : "Package records"}
+                    <span className="ml-auto rounded-full bg-primary/15 px-2 py-0.5 text-[10px] text-primary">
+                      {TR ? "Güncel paket: " : "Current: "}
+                      {tierLabel(orderInfo?.tier ?? "free")}
+                    </span>
+                  </p>
+                  {orderInfo && orderInfo.orders.length === 0 ? (
+                    <p className="mt-2 text-muted-foreground">
+                      {TR ? "Bu üyenin satın alma kaydı yok." : "No purchases for this member."}
+                    </p>
+                  ) : (
+                    <ul className="mt-2 max-h-32 space-y-1 overflow-y-auto">
+                      {orderInfo?.orders.map((o) => (
+                        <li key={o.id} className="flex items-center gap-2 rounded-md bg-muted/40 px-2 py-1">
+                          <span className="font-medium">{tierLabel(o.tier)}</span>
+                          <span className="text-muted-foreground">
+                            {Number(o.amount_try).toLocaleString("tr-TR")} ₺ · {o.provider}
+                          </span>
+                          <span className="text-muted-foreground">
+                            {new Date(o.created_at).toLocaleString(TR ? "tr-TR" : "en-US")}
+                          </span>
+                          <span
+                            className={cn(
+                              "ml-auto rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                              o.status === "paid"
+                                ? "bg-primary/15 text-primary"
+                                : o.status === "failed"
+                                  ? "bg-destructive/15 text-destructive"
+                                  : "bg-muted text-muted-foreground",
+                            )}
+                          >
+                            {statusText(o.status)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <p className="mt-2 text-[10px] text-muted-foreground">
+                    {TR
+                      ? "Paket teslimi için soldaki sohbete sağ tıklayın."
+                      : "Right-click a chat on the left to deliver a package."}
+                  </p>
+                </div>
+              )}
               <div className="flex-1 space-y-3 overflow-y-auto p-4 max-h-[55vh]">
                 {messages.map((m) => (
                   <div
@@ -241,7 +335,11 @@ function SupportInbox() {
                 <button
                   type="button"
                   onClick={() => {
-                    void close({ data: { threadId: activeId } }).then(() => refetch());
+                    void close({ data: { threadId: activeId } }).then(() => {
+                      setActiveId(null);
+                      setMessages([]);
+                      void refetch();
+                    });
                   }}
                   className="mt-2 inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition"
                 >
@@ -253,6 +351,31 @@ function SupportInbox() {
           )}
         </section>
       </div>
+      {menu && (
+        <div
+          role="menu"
+          style={{ left: menu.x, top: menu.y }}
+          className="fixed z-50 min-w-[200px] rounded-lg border border-border bg-popover p-1 text-sm text-popover-foreground shadow-xl"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <p className="px-2 py-1 text-[11px] text-muted-foreground">
+            {TR ? "Üyeye paket teslim et" : "Deliver package to member"}
+          </p>
+          {(["pro", "proPlus", "free"] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="menuitem"
+              disabled={!menu.thread.user_id}
+              onClick={() => void doDeliver(menu.thread, t)}
+              className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-muted disabled:opacity-50"
+            >
+              <Crown className="h-3.5 w-3.5 text-primary" />
+              {t === "free" ? (TR ? "Free'ye düşür" : "Downgrade to Free") : tierLabel(t)}
+            </button>
+          ))}
+        </div>
+      )}
     </DashboardLayout>
   );
 }
