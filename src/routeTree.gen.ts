@@ -25,6 +25,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as PlansTierRouteImport } from './routes/plans.$tier'
 import { Route as BusinessIdRouteImport } from './routes/business.$id'
 import { Route as ApiPublicPaytrCallbackRouteImport } from './routes/api/public/paytr-callback'
+import { Route as ApiPublicIyzicoCallbackRouteImport } from './routes/api/public/iyzico-callback'
 import { Route as ApiPublicHooksRefreshAiCacheRouteImport } from './routes/api/public/hooks/refresh-ai-cache'
 
 const UsersRoute = UsersRouteImport.update({
@@ -107,6 +108,11 @@ const ApiPublicPaytrCallbackRoute = ApiPublicPaytrCallbackRouteImport.update({
   path: '/api/public/paytr-callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicIyzicoCallbackRoute = ApiPublicIyzicoCallbackRouteImport.update({
+  id: '/api/public/iyzico-callback',
+  path: '/api/public/iyzico-callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksRefreshAiCacheRoute =
   ApiPublicHooksRefreshAiCacheRouteImport.update({
     id: '/api/public/hooks/refresh-ai-cache',
@@ -130,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/users': typeof UsersRoute
   '/business/$id': typeof BusinessIdRoute
   '/plans/$tier': typeof PlansTierRoute
+  '/api/public/iyzico-callback': typeof ApiPublicIyzicoCallbackRoute
   '/api/public/paytr-callback': typeof ApiPublicPaytrCallbackRoute
   '/api/public/hooks/refresh-ai-cache': typeof ApiPublicHooksRefreshAiCacheRoute
 }
@@ -149,6 +156,7 @@ export interface FileRoutesByTo {
   '/users': typeof UsersRoute
   '/business/$id': typeof BusinessIdRoute
   '/plans/$tier': typeof PlansTierRoute
+  '/api/public/iyzico-callback': typeof ApiPublicIyzicoCallbackRoute
   '/api/public/paytr-callback': typeof ApiPublicPaytrCallbackRoute
   '/api/public/hooks/refresh-ai-cache': typeof ApiPublicHooksRefreshAiCacheRoute
 }
@@ -169,6 +177,7 @@ export interface FileRoutesById {
   '/users': typeof UsersRoute
   '/business/$id': typeof BusinessIdRoute
   '/plans/$tier': typeof PlansTierRoute
+  '/api/public/iyzico-callback': typeof ApiPublicIyzicoCallbackRoute
   '/api/public/paytr-callback': typeof ApiPublicPaytrCallbackRoute
   '/api/public/hooks/refresh-ai-cache': typeof ApiPublicHooksRefreshAiCacheRoute
 }
@@ -190,6 +199,7 @@ export interface FileRouteTypes {
     | '/users'
     | '/business/$id'
     | '/plans/$tier'
+    | '/api/public/iyzico-callback'
     | '/api/public/paytr-callback'
     | '/api/public/hooks/refresh-ai-cache'
   fileRoutesByTo: FileRoutesByTo
@@ -209,6 +219,7 @@ export interface FileRouteTypes {
     | '/users'
     | '/business/$id'
     | '/plans/$tier'
+    | '/api/public/iyzico-callback'
     | '/api/public/paytr-callback'
     | '/api/public/hooks/refresh-ai-cache'
   id:
@@ -228,6 +239,7 @@ export interface FileRouteTypes {
     | '/users'
     | '/business/$id'
     | '/plans/$tier'
+    | '/api/public/iyzico-callback'
     | '/api/public/paytr-callback'
     | '/api/public/hooks/refresh-ai-cache'
   fileRoutesById: FileRoutesById
@@ -248,6 +260,7 @@ export interface RootRouteChildren {
   UsersRoute: typeof UsersRoute
   BusinessIdRoute: typeof BusinessIdRoute
   PlansTierRoute: typeof PlansTierRoute
+  ApiPublicIyzicoCallbackRoute: typeof ApiPublicIyzicoCallbackRoute
   ApiPublicPaytrCallbackRoute: typeof ApiPublicPaytrCallbackRoute
   ApiPublicHooksRefreshAiCacheRoute: typeof ApiPublicHooksRefreshAiCacheRoute
 }
@@ -366,6 +379,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPaytrCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/iyzico-callback': {
+      id: '/api/public/iyzico-callback'
+      path: '/api/public/iyzico-callback'
+      fullPath: '/api/public/iyzico-callback'
+      preLoaderRoute: typeof ApiPublicIyzicoCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/refresh-ai-cache': {
       id: '/api/public/hooks/refresh-ai-cache'
       path: '/api/public/hooks/refresh-ai-cache'
@@ -392,6 +412,7 @@ const rootRouteChildren: RootRouteChildren = {
   UsersRoute: UsersRoute,
   BusinessIdRoute: BusinessIdRoute,
   PlansTierRoute: PlansTierRoute,
+  ApiPublicIyzicoCallbackRoute: ApiPublicIyzicoCallbackRoute,
   ApiPublicPaytrCallbackRoute: ApiPublicPaytrCallbackRoute,
   ApiPublicHooksRefreshAiCacheRoute: ApiPublicHooksRefreshAiCacheRoute,
 }

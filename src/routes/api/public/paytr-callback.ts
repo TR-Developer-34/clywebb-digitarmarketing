@@ -30,8 +30,9 @@ export const Route = createFileRoute("/api/public/paytr-callback")({
         } else {
           await supabaseAdmin
             .from("payment_orders")
-            .update({ status: "failed", failed_reason: failed_reason_msg })
-            .eq("merchant_oid", merchant_oid);
+            .update({ failed_reason: failed_reason_msg || "PayTR: ödeme tamamlanmadı" })
+            .eq("merchant_oid", merchant_oid)
+            .eq("status", "pending"); // Bekliyor kalır, yönetici onayı beklenir
         }
         return new Response("OK");
       },

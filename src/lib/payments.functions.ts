@@ -3,14 +3,14 @@ import { getRequest } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export type PaidTier = "pro" | "proPlus";
-export type Provider = "paytr" | "paypal";
+export type Provider = "paytr" | "paypal" | "iyzico";
 
 type CheckoutInput = { tier: PaidTier; provider: Provider; origin: string };
 
 /** Ödeme sağlayıcılarının kullanılabilirliği (anahtar tanımlı mı). */
 export const getPaymentOptions = createServerFn({ method: "GET" }).handler(async () => {
-  const { isPaypalConfigured, isPaytrConfigured } = await import("@/lib/payments.server");
-  return { paytr: isPaytrConfigured(), paypal: isPaypalConfigured() };
+  const { isPaypalConfigured, isPaytrConfigured, isIyzicoConfigured } = await import("@/lib/payments.server");
+  return { paytr: isPaytrConfigured(), paypal: isPaypalConfigured(), iyzico: isIyzicoConfigured() };
 });
 
 /** Ödeme başlatır ve sağlayıcının güvenli ödeme sayfasına yönlendirme adresi döner. */
@@ -18,7 +18,7 @@ export const startCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: CheckoutInput) => {
     if (!input || !["pro", "proPlus"].includes(input.tier)) throw new Error("Geçersiz paket");
-    if (!["paytr", "paypal"].includes(input.provider)) throw new Error("Geçersiz sağlayıcı");
+    if (!["paytr", "paypal", "iyzico"].includes(input.provider)) throw new Error("Geçersiz sağlayıcı");
     if (!/^https?:\/\//.test(input.origin ?? "")) throw new Error("Geçersiz adres");
     return input;
   })
@@ -57,6 +57,18 @@ export const startCheckout = createServerFn({ method: "POST" })
       req?.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
       "1.1.1.1";
     const email = String(context.claims["email"] ?? "musteri@clywebb.io");
+
+    if (data.provider === "iyzico") {
+      const r = await payments.createIyzicoCheckout({
+        tier: data.tier,
+        merchantOid,
+        userId: context.userId,
+        email,
+        userIp: ip,
+        callbackUrl: `${data.origin}/api/public/iyzico-callback?plan=${slug}`,
+      });
+      return "error" in r ? { error: r.error } : { url: r.url };
+    }
 
     const res = await payments.createPaytrCheckout({
       tier: data.tier,

@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui-bits";
 import { useI18n } from "@/lib/i18n";
 import { useServerFn } from "@tanstack/react-start";
 import { searchNearbyBusinesses, type RadarPlace } from "@/lib/radar.functions";
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import { Radar, MapPin, Loader2, Globe, Phone, Star, Search, Megaphone, Sparkles, TrendingUp, MessageSquare, ExternalLink, X, Lock, Crown } from "lucide-react";
 import { useTier, TIER_QUOTAS } from "@/lib/tier";
 import { TierBadge } from "@/components/tier-badge";
@@ -89,6 +89,9 @@ function RadarPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<RadarPlace | null>(null);
+  const [statusFilter, setStatusFilter] = useState<"all" | "open" | "closed" | "temp" | "perm">("all");
+  const [minRating, setMinRating] = useState(0);
+  const [sortBy, setSortBy] = useState<"need" | "rating" | "reviews">("need");
   const fetchNearby = useServerFn(searchNearbyBusinesses);
 
   // Persist cache
@@ -129,6 +132,31 @@ function RadarPage() {
     if (!m) return;
     m.setOptions({ styles: theme === "white" ? lightMapStyles : darkMapStyles });
   }, [theme]);
+
+  const visiblePlaces = useMemo(() => {
+    const list = places.filter((p) => {
+      if (minRating > 0 && (p.rating ?? 0) < minRating) return false;
+      switch (statusFilter) {
+        case "open":
+          return p.businessStatus !== "CLOSED_PERMANENTLY" && p.businessStatus !== "CLOSED_TEMPORARILY" && p.openNow === true;
+        case "closed":
+          return p.openNow === false;
+        case "temp":
+          return p.businessStatus === "CLOSED_TEMPORARILY";
+        case "perm":
+          return p.businessStatus === "CLOSED_PERMANENTLY";
+        default:
+          return true;
+      }
+    });
+    return list.sort((a, b) =>
+      sortBy === "rating"
+        ? (b.rating ?? 0) - (a.rating ?? 0)
+        : sortBy === "reviews"
+          ? (b.userRatingCount ?? 0) - (a.userRatingCount ?? 0)
+          : b.adNeed - a.adNeed,
+    );
+  }, [places, statusFilter, minRating, sortBy]);
 
   /** Center the map on a place, zoom in, open its info window, and select it. */
   const focusPlace = useCallback((p: RadarPlace) => {
@@ -251,7 +279,7 @@ function RadarPage() {
     // Place markers
     markersRef.current.forEach((m) => m.setMap(null));
     markerByIdRef.current.clear();
-    markersRef.current = places.map((p) => {
+    markersRef.current = visiblePlaces.map((p) => {
       const marker = new g.maps.Marker({
         position: { lat: p.lat, lng: p.lng },
         map,
@@ -269,7 +297,7 @@ function RadarPage() {
       markerByIdRef.current.set(p.id, marker);
       return marker;
     });
-  }, [places, coords, lang, radiusM, theme, focusPlace]);
+  }, [visiblePlaces, coords, lang, radiusM, theme, focusPlace]);
 
   const avg =
     places.length > 0
@@ -330,6 +358,49 @@ function RadarPage() {
             <Stat label={t("radar.highNeed")} value={highNeed} />
           </div>
 
+          <div className="rounded-2xl glass p-3 grid grid-cols-3 gap-2 text-xs">
+            <label className="space-y-1">
+              <span className="text-muted-foreground">{lang === "tr" ? "Durum" : "Status"}</span>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
+                className="w-full rounded-md border border-border bg-background px-2 py-1.5"
+              >
+                <option value="all">{lang === "tr" ? "Tümü" : "All"}</option>
+                <option value="open">{lang === "tr" ? "Şu an açık" : "Open now"}</option>
+                <option value="closed">{lang === "tr" ? "Şu an kapalı" : "Closed now"}</option>
+                <option value="temp">{lang === "tr" ? "Geçici kapalı" : "Temporarily closed"}</option>
+                <option value="perm">{lang === "tr" ? "Kalıcı kapalı" : "Permanently closed"}</option>
+              </select>
+            </label>
+            <label className="space-y-1">
+              <span className="text-muted-foreground">{lang === "tr" ? "Min. puan" : "Min. rating"}</span>
+              <select
+                value={minRating}
+                onChange={(e) => setMinRating(Number(e.target.value))}
+                className="w-full rounded-md border border-border bg-background px-2 py-1.5"
+              >
+                {[0, 3, 3.5, 4, 4.5].map((r) => (
+                  <option key={r} value={r}>
+                    {r === 0 ? (lang === "tr" ? "Hepsi" : "Any") : `★ ${r}+`}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="space-y-1">
+              <span className="text-muted-foreground">{lang === "tr" ? "Sırala" : "Sort"}</span>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                className="w-full rounded-md border border-border bg-background px-2 py-1.5"
+              >
+                <option value="need">{lang === "tr" ? "Reklam ihtiyacı" : "Ad need"}</option>
+                <option value="rating">{lang === "tr" ? "Puan" : "Rating"}</option>
+                <option value="reviews">{lang === "tr" ? "Yorum sayısı" : "Reviews"}</option>
+              </select>
+            </label>
+          </div>
+
           <div className="rounded-2xl glass p-3 max-h-[520px] overflow-auto">
             {places.length === 0 && !loading && (
               <div className="text-center py-12 text-sm text-muted-foreground">
@@ -343,9 +414,12 @@ function RadarPage() {
               </div>
             )}
             <ul className="space-y-2">
-              {[...places]
-                .sort((a, b) => b.adNeed - a.adNeed)
-                .map((p) => (
+              {visiblePlaces.length === 0 && places.length > 0 && (
+                <li className="text-center py-8 text-xs text-muted-foreground">
+                  {lang === "tr" ? "Filtrelere uyan işletme yok." : "No businesses match the filters."}
+                </li>
+              )}
+              {visiblePlaces.map((p) => (
                   <li
                     key={p.id}
                     onClick={() => focusPlace(p)}
@@ -358,6 +432,14 @@ function RadarPage() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="font-medium text-sm truncate">{p.name}</p>
+                        <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px]">
+                          <StatusChip p={p} tr={lang === "tr"} />
+                          {p.rating !== undefined && (
+                            <span className="text-muted-foreground">
+                              ★ {p.rating.toFixed(1)} · {p.userRatingCount ?? 0}
+                            </span>
+                          )}
+                        </p>
                         {tier === "free" ? (
                           <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                             <Lock className="h-3 w-3" />
@@ -820,3 +902,17 @@ function ScoreBar({ label, value, accent }: { label: string; value: number; acce
   );
 }
 
+function StatusChip({ p, tr }: { p: RadarPlace; tr: boolean }) {
+  const st = p.businessStatus;
+  const [label, cls] =
+    st === "CLOSED_PERMANENTLY"
+      ? [tr ? "Kalıcı kapalı" : "Permanently closed", "bg-destructive/15 text-destructive"]
+      : st === "CLOSED_TEMPORARILY"
+        ? [tr ? "Geçici kapalı" : "Temporarily closed", "bg-chart-4/20 text-foreground"]
+        : p.openNow === true
+          ? [tr ? "Açık" : "Open", "bg-primary/15 text-primary"]
+          : p.openNow === false
+            ? [tr ? "Kapalı" : "Closed", "bg-muted text-muted-foreground"]
+            : [tr ? "Durum bilinmiyor" : "Unknown", "bg-muted text-muted-foreground"];
+  return <span className={`rounded-full px-1.5 py-0.5 font-semibold ${cls}`}>{label}</span>;
+}
