@@ -35,7 +35,7 @@ export const Route = createFileRoute("/business/$id")({
     return { business: b };
   },
   notFoundComponent: () => <BusinessNotFound />,
-  errorComponent: ({ error }) => <BusinessError message={error.message} />,
+  errorComponent: ({ error }) => <BusinessError message={error instanceof Error ? error.message : String(error)} />,
   component: BusinessDetail,
 });
 
