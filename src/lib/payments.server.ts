@@ -218,3 +218,118 @@ export async function capturePaypalOrder(
   }
   return { ok: true, merchantOid: capture.custom_id };
 }
+
+// ---------------- iyzico (banka / kredi kartı) ----------------
+
+function iyzicoEnv() {
+  const apiKey = process.env["IYZICO_API_KEY"];
+  const secret = process.env["IYZICO_SECRET_KEY"];
+  if (!apiKey || !secret) return null;
+  const base = process.env["IYZICO_BASE_URL"] || "https://sandbox-api.iyzipay.com";
+  return { apiKey, secret, base: base.replace(/\/$/, "") };
+}
+
+export function isIyzicoConfigured() {
+  return iyzicoEnv() !== null;
+}
+
+async function iyzicoPost<T>(path: string, body: Record<string, unknown>): Promise<T | null> {
+  const env = iyzicoEnv();
+  if (!env) return null;
+  const json = JSON.stringify(body);
+  const rnd = `${Date.now()}${Math.random().toString(36).slice(2, 10)}`;
+  const signature = createHmac("sha256", env.secret).update(rnd + path + json).digest("hex");
+  const auth = Buffer.from(
+    `apiKey:${env.apiKey}&randomKey:${rnd}&signature:${signature}`,
+  ).toString("base64");
+  const res = await fetch(env.base + path, {
+    method: "POST",
+    headers: {
+      authorization: `IYZWSv2 ${auth}`,
+      "x-iyzi-rnd": rnd,
+      "content-type": "application/json",
+      accept: "application/json",
+    },
+    body: json,
+  });
+  if (!res.ok) {
+    console.error(`[iyzico] ${path} failed [${res.status}]`);
+    return null;
+  }
+  return (await res.json()) as T;
+}
+
+/** iyzico ortak ödeme formu (banka/kredi kartı) başlatır. */
+export async function createIyzicoCheckout(args: {
+  tier: PaidTier;
+  merchantOid: string;
+  userId: string;
+  email: string;
+  userIp: string;
+  callbackUrl: string;
+}): Promise<{ url: string } | { error: string }> {
+  if (!iyzicoEnv()) return { error: "iyzico_not_configured" };
+  const price = TIER_PRICE_TRY[args.tier].toFixed(2);
+  const name = args.email.split("@")[0] || "ClyWebb";
+  const address = { contactName: name, city: "Istanbul", country: "Turkey", address: "ClyWebb dijital abonelik" };
+  const res = await iyzicoPost<{ status?: string; paymentPageUrl?: string; errorMessage?: string }>(
+    "/payment/iyzipos/checkoutform/initialize/auth/ecom",
+    {
+      locale: "tr",
+      conversationId: args.merchantOid,
+      price,
+      paidPrice: price,
+      currency: "TRY",
+      basketId: args.merchantOid,
+      paymentGroup: "SUBSCRIPTION",
+      callbackUrl: args.callbackUrl,
+      enabledInstallments: [1],
+      buyer: {
+        id: args.userId,
+        name,
+        surname: "ClyWebb",
+        email: args.email,
+        identityNumber: "11111111111",
+        registrationAddress: address.address,
+        ip: args.userIp,
+        city: address.city,
+        country: address.country,
+      },
+      billingAddress: address,
+      basketItems: [
+        {
+          id: args.tier,
+          name: `ClyWebb ${tierName(args.tier)}`,
+          category1: "Yazilim",
+          itemType: "VIRTUAL",
+          price,
+        },
+      ],
+    },
+  );
+  if (res?.status !== "success" || !res.paymentPageUrl) {
+    console.error("[iyzico] initialize failed:", res?.errorMessage);
+    return { error: "iyzico_init_failed" };
+  }
+  return { url: res.paymentPageUrl };
+}
+
+/** iyzico dönüş token'ını sunucudan doğrular. */
+export async function retrieveIyzicoPayment(
+  token: string,
+): Promise<{ merchantOid: string; paid: boolean; reason?: string } | null> {
+  const res = await iyzicoPost<{
+    status?: string;
+    paymentStatus?: string;
+    basketId?: string;
+    conversationId?: string;
+    errorMessage?: string;
+  }>("/payment/iyzipos/checkoutform/auth/ecom/detail", { locale: "tr", token });
+  const oid = res?.basketId ?? res?.conversationId;
+  if (!res || !oid) return null;
+  return {
+    merchantOid: oid,
+    paid: res.status === "success" && res.paymentStatus === "SUCCESS",
+    reason: res.errorMessage,
+  };
+}
