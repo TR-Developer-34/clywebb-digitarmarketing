@@ -8,6 +8,13 @@
       "when": 1790071269797,
       "tag": "0000_payments_support_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1791717075210,
+      "tag": "0001_approve_order",
+      "breakpoints": true
     }
   ]
 }

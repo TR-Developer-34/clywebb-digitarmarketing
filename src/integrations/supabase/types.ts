@@ -429,6 +429,7 @@ export type Database = {
     }
     Functions: {
       apply_paid_order: { Args: { _merchant_oid: string }; Returns: undefined }
+      approve_order: { Args: { _merchant_oid: string }; Returns: undefined }
       consume_discover_view: { Args: never; Returns: Json }
       get_my_tier: { Args: never; Returns: string }
       grant_role: {
