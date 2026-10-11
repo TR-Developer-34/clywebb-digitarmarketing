@@ -409,3 +409,15 @@ export const markNotificationRead = createServerFn({ method: "POST" })
       .eq("id", data.id);
     return { ok: true };
   });
+
+/** Moderatör: bekleyen bir ödemeyi onaylar ve paketi açar. */
+export const approvePendingOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { merchantOid: string }) => {
+    if (!input?.merchantOid || input.merchantOid.length > 64) throw new Error("Geçersiz istek");
+    return input;
+  })
+  .handler(async ({ data, context }): Promise<{ ok: boolean }> => {
+    const { error } = await context.supabase.rpc("approve_order", { _merchant_oid: data.merchantOid });
+    return { ok: !error };
+  });

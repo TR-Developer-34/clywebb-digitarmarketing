@@ -29,14 +29,14 @@ export function PlanCheckout({ planTier, planName }: { planTier: Tier; planName:
   const options = useServerFn(getPaymentOptions);
   const latestOrder = useServerFn(getLatestOrder);
 
-  const [busy, setBusy] = useState<"paytr" | "paypal" | "verify" | null>(null);
-  const [available, setAvailable] = useState<{ paytr: boolean; paypal: boolean } | null>(null);
+  const [busy, setBusy] = useState<"paytr" | "paypal" | "iyzico" | "verify" | null>(null);
+  const [available, setAvailable] = useState<{ paytr: boolean; paypal: boolean; iyzico: boolean } | null>(null);
 
   useEffect(() => {
     let alive = true;
     void options()
       .then((o) => alive && setAvailable(o))
-      .catch(() => alive && setAvailable({ paytr: false, paypal: false }));
+      .catch(() => alive && setAvailable({ paytr: false, paypal: false, iyzico: false }));
     return () => {
       alive = false;
     };
@@ -101,6 +101,13 @@ export function PlanCheckout({ planTier, planName }: { planTier: Tier; planName:
         setTimeout(() => void poll(), 2000);
       };
       void poll();
+    } else if (params.get("payment") === "pending") {
+      toast.message(
+        TR
+          ? "Ödeme onaylanmadı. Yükseltme talebiniz 'Bekliyor' durumunda, yönetici onayından sonra paketiniz açılacak."
+          : "Payment not confirmed. Your upgrade is 'Pending' and will be activated after admin approval.",
+      );
+      clean();
     } else if (params.get("payment") === "fail") {
       toast.error(TR ? "Ödeme tamamlanamadı." : "Payment was not completed.");
       clean();
@@ -115,14 +122,24 @@ export function PlanCheckout({ planTier, planName }: { planTier: Tier; planName:
   if (planTier === "free") return null;
   const tier = planTier as PaidTier;
 
-  const go = async (provider: "paytr" | "paypal") => {
+  const go = async (provider: "paytr" | "paypal" | "iyzico") => {
     setBusy(provider);
     try {
       const res = await start({
         data: { tier, provider, origin: window.location.origin },
       });
       if ("url" in res) {
-        window.location.href = res.url;
+        // Ödeme sayfaları çerçeve içinde açılmaz; üst pencerede ya da yeni sekmede aç.
+        try {
+          if (window.top && window.top !== window.self) {
+            const w = window.open(res.url, "_blank", "noopener");
+            if (!w) window.top.location.href = res.url;
+          } else {
+            window.location.href = res.url;
+          }
+        } catch {
+          window.open(res.url, "_blank", "noopener");
+        }
         return;
       }
       toast.error(
@@ -137,7 +154,7 @@ export function PlanCheckout({ planTier, planName }: { planTier: Tier; planName:
     }
   };
 
-  const noProvider = available && !available.paytr && !available.paypal;
+  const noProvider = available && !available.paytr && !available.paypal && !available.iyzico;
 
   if (busy === "verify") {
     return (
@@ -163,7 +180,18 @@ export function PlanCheckout({ planTier, planName }: { planTier: Tier; planName:
 
   return (
     <div className="flex flex-wrap gap-3">
-      {(available?.paytr ?? true) && (
+      {(available?.iyzico ?? true) && (
+        <button
+          type="button"
+          onClick={() => void go("iyzico")}
+          disabled={busy !== null}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-chart-3 text-primary-foreground hover:opacity-90 transition disabled:opacity-60"
+        >
+          {busy === "iyzico" ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
+          {TR ? `Banka / kredi kartı (iyzico) — ${planName}` : `Card via iyzico — ${planName}`}
+        </button>
+      )}
+      {(available?.paytr ?? false) && (
         <button
           type="button"
           onClick={() => void go("paytr")}
@@ -178,7 +206,7 @@ export function PlanCheckout({ planTier, planName }: { planTier: Tier; planName:
           {TR ? `Banka kartı ile ${planName} al` : `Pay by card — ${planName}`}
         </button>
       )}
-      {(available?.paypal ?? true) && (
+      {(available?.paypal ?? false) && (
         <button
           type="button"
           onClick={() => void go("paypal")}
