@@ -133,6 +133,31 @@ function RadarPage() {
     m.setOptions({ styles: theme === "white" ? lightMapStyles : darkMapStyles });
   }, [theme]);
 
+  const visiblePlaces = useMemo(() => {
+    const list = places.filter((p) => {
+      if (minRating > 0 && (p.rating ?? 0) < minRating) return false;
+      switch (statusFilter) {
+        case "open":
+          return p.businessStatus !== "CLOSED_PERMANENTLY" && p.businessStatus !== "CLOSED_TEMPORARILY" && p.openNow === true;
+        case "closed":
+          return p.openNow === false;
+        case "temp":
+          return p.businessStatus === "CLOSED_TEMPORARILY";
+        case "perm":
+          return p.businessStatus === "CLOSED_PERMANENTLY";
+        default:
+          return true;
+      }
+    });
+    return list.sort((a, b) =>
+      sortBy === "rating"
+        ? (b.rating ?? 0) - (a.rating ?? 0)
+        : sortBy === "reviews"
+          ? (b.userRatingCount ?? 0) - (a.userRatingCount ?? 0)
+          : b.adNeed - a.adNeed,
+    );
+  }, [places, statusFilter, minRating, sortBy]);
+
   /** Center the map on a place, zoom in, open its info window, and select it. */
   const focusPlace = useCallback((p: RadarPlace) => {
     setSelected(p);
