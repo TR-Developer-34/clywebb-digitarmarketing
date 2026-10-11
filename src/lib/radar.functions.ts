@@ -12,6 +12,9 @@ export type RadarPlace = {
   primaryType?: string;
   website?: string;
   phone?: string;
+  /** OPERATIONAL | CLOSED_TEMPORARILY | CLOSED_PERMANENTLY */
+  businessStatus?: string;
+  openNow?: boolean;
   adNeed: number; // 0-100 percentage
   reason: string;
 };
@@ -113,7 +116,7 @@ export const searchNearbyBusinesses = createServerFn({ method: "POST" })
         "X-Connection-Api-Key": apiKey,
         "Content-Type": "application/json",
         "X-Goog-FieldMask":
-          "places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.userRatingCount,places.primaryType,places.websiteUri,places.nationalPhoneNumber",
+          "places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.userRatingCount,places.primaryType,places.websiteUri,places.nationalPhoneNumber,places.businessStatus,places.currentOpeningHours.openNow",
       },
       body: JSON.stringify(body),
     });
@@ -134,6 +137,8 @@ export const searchNearbyBusinesses = createServerFn({ method: "POST" })
         primaryType?: string;
         websiteUri?: string;
         nationalPhoneNumber?: string;
+        businessStatus?: string;
+        currentOpeningHours?: { openNow?: boolean };
       }>;
     };
 
@@ -157,6 +162,8 @@ export const searchNearbyBusinesses = createServerFn({ method: "POST" })
           primaryType: p.primaryType,
           website: p.websiteUri,
           phone: p.nationalPhoneNumber,
+          businessStatus: p.businessStatus,
+          openNow: p.currentOpeningHours?.openNow,
           adNeed: score,
           reason,
         };
