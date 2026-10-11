@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui-bits";
 import { useI18n } from "@/lib/i18n";
 import { useServerFn } from "@tanstack/react-start";
 import { searchNearbyBusinesses, type RadarPlace } from "@/lib/radar.functions";
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import { Radar, MapPin, Loader2, Globe, Phone, Star, Search, Megaphone, Sparkles, TrendingUp, MessageSquare, ExternalLink, X, Lock, Crown } from "lucide-react";
 import { useTier, TIER_QUOTAS } from "@/lib/tier";
 import { TierBadge } from "@/components/tier-badge";
