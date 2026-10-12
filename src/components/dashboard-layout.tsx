@@ -15,6 +15,7 @@ import {
   ClipboardList,
   Megaphone,
   MessageCircle,
+  CreditCard,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -193,6 +194,7 @@ function SidebarInner({
     { to: "/analytics", label: t("nav.analytics"), icon: BarChart3 },
     
     { to: "/profile", label: t("nav.profile"), icon: UserCircle2 },
+    { to: "/account", label: lang === "tr" ? "Hesabım" : "My account", icon: CreditCard },
     { to: "/kvkk", label: t("kvkk.nav"), icon: ShieldCheck },
     ...(isModerator
       ? [
