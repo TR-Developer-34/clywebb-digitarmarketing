@@ -15,7 +15,8 @@ import {
   ClipboardList,
   Megaphone,
   MessageCircle,
-} , CreditCard } from "lucide-react";
+  CreditCard,
+} from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useI18n, type Lang } from "@/lib/i18n";
