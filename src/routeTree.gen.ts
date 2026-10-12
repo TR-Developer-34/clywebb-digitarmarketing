@@ -14,6 +14,7 @@ import { Route as SupportRouteImport } from './routes/support'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as RadarRouteImport } from './routes/radar'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as ModeratorRouteImport } from './routes/moderator'
 import { Route as LogsRouteImport } from './routes/logs'
 import { Route as KvkkRouteImport } from './routes/kvkk'
 import { Route as DiscoverRouteImport } from './routes/discover'
@@ -52,6 +53,11 @@ const RadarRoute = RadarRouteImport.update({
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModeratorRoute = ModeratorRouteImport.update({
+  id: '/moderator',
+  path: '/moderator',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LogsRoute = LogsRouteImport.update({
@@ -136,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/discover': typeof DiscoverRoute
   '/kvkk': typeof KvkkRoute
   '/logs': typeof LogsRoute
+  '/moderator': typeof ModeratorRoute
   '/profile': typeof ProfileRoute
   '/radar': typeof RadarRoute
   '/search': typeof SearchRoute
@@ -157,6 +164,7 @@ export interface FileRoutesByTo {
   '/discover': typeof DiscoverRoute
   '/kvkk': typeof KvkkRoute
   '/logs': typeof LogsRoute
+  '/moderator': typeof ModeratorRoute
   '/profile': typeof ProfileRoute
   '/radar': typeof RadarRoute
   '/search': typeof SearchRoute
@@ -179,6 +187,7 @@ export interface FileRoutesById {
   '/discover': typeof DiscoverRoute
   '/kvkk': typeof KvkkRoute
   '/logs': typeof LogsRoute
+  '/moderator': typeof ModeratorRoute
   '/profile': typeof ProfileRoute
   '/radar': typeof RadarRoute
   '/search': typeof SearchRoute
@@ -202,6 +211,7 @@ export interface FileRouteTypes {
     | '/discover'
     | '/kvkk'
     | '/logs'
+    | '/moderator'
     | '/profile'
     | '/radar'
     | '/search'
@@ -223,6 +233,7 @@ export interface FileRouteTypes {
     | '/discover'
     | '/kvkk'
     | '/logs'
+    | '/moderator'
     | '/profile'
     | '/radar'
     | '/search'
@@ -244,6 +255,7 @@ export interface FileRouteTypes {
     | '/discover'
     | '/kvkk'
     | '/logs'
+    | '/moderator'
     | '/profile'
     | '/radar'
     | '/search'
@@ -266,6 +278,7 @@ export interface RootRouteChildren {
   DiscoverRoute: typeof DiscoverRoute
   KvkkRoute: typeof KvkkRoute
   LogsRoute: typeof LogsRoute
+  ModeratorRoute: typeof ModeratorRoute
   ProfileRoute: typeof ProfileRoute
   RadarRoute: typeof RadarRoute
   SearchRoute: typeof SearchRoute
@@ -313,6 +326,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/moderator': {
+      id: '/moderator'
+      path: '/moderator'
+      fullPath: '/moderator'
+      preLoaderRoute: typeof ModeratorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/logs': {
@@ -426,6 +446,7 @@ const rootRouteChildren: RootRouteChildren = {
   DiscoverRoute: DiscoverRoute,
   KvkkRoute: KvkkRoute,
   LogsRoute: LogsRoute,
+  ModeratorRoute: ModeratorRoute,
   ProfileRoute: ProfileRoute,
   RadarRoute: RadarRoute,
   SearchRoute: SearchRoute,

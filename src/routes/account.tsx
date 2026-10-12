@@ -38,7 +38,7 @@ function AccountPage() {
       (
         await supabase
           .from("payment_orders")
-          .select("id, tier, provider, amount_try, status, failed_reason, created_at")
+          .select("id, merchant_oid, tier, provider, amount_try, status, failed_reason, created_at, updated_at")
           .order("created_at", { ascending: false })
           .limit(50)
       ).data ?? [],
@@ -135,10 +135,18 @@ function AccountPage() {
                       {st(o.status)}
                     </span>
                   </div>
-                  <p className="mt-1 text-[10px] text-muted-foreground">
-                    {date(o.created_at)}
-                    {o.status === "pending" && (TR ? " · Yönetici onayı bekleniyor" : " · Awaiting admin approval")}
-                  </p>
+                  <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-2 text-[10px] text-muted-foreground">
+                    <dt>{TR ? "Ödeme tarihi" : "Payment date"}</dt>
+                    <dd>{date(o.created_at)}</dd>
+                    <dt>{TR ? "İşlem no" : "Transaction no"}</dt>
+                    <dd className="font-mono break-all">{o.merchant_oid}</dd>
+                    <dt>{TR ? "Durum" : "Status"}</dt>
+                    <dd>
+                      {st(o.status)}
+                      {o.status === "pending" && (TR ? " — yönetici onayı bekleniyor" : " — awaiting admin approval")}
+                      {o.failed_reason ? ` (${o.failed_reason})` : ""}
+                    </dd>
+                  </dl>
                 </li>
               ))}
             </ul>
