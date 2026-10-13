@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useBusinessOverrides, mergeBusiness, OVERRIDES_KEY } from "@/lib/business-overrides";
+import type { Business } from "@/lib/mock-data";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Clock, MessageCircle, Building2, CheckCircle2, Loader2 } from "lucide-react";
+import { Clock, MessageCircle, Building2, CheckCircle2, Loader2, Pencil, EyeOff, Eye, Trash2, RotateCcw } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
@@ -65,13 +67,30 @@ function ModeratorPanel() {
     queryFn: () => fetchThreads() as Promise<ModeratorThread[]>,
   });
 
+  const qc = useQueryClient();
+  const { data: overrides } = useBusinessOverrides();
+  const [bizView, setBizView] = useState<"active" | "hidden" | "deleted">("active");
+  const [editing, setEditing] = useState<Business | null>(null);
+
   const bizList = useMemo(() => {
     const s = q.trim().toLocaleLowerCase("tr");
-    return (s
-      ? businesses.filter((b) => `${b.name} ${b.city} ${b.industry}`.toLocaleLowerCase("tr").includes(s))
-      : businesses
-    ).slice(0, 50);
-  }, [q]);
+    return businesses
+      .map((b) => ({ b: mergeBusiness(b, overrides?.get(b.id)), o: overrides?.get(b.id) }))
+      .filter(({ o }) =>
+        bizView === "deleted" ? o?.deleted : bizView === "hidden" ? o?.hidden && !o.deleted : !o?.hidden && !o?.deleted,
+      )
+      .filter(({ b }) => !s || `${b.name} ${b.city} ${b.industry}`.toLocaleLowerCase("tr").includes(s))
+      .slice(0, 50);
+  }, [q, overrides, bizView]);
+
+  const saveOverride = async (id: string, patch: Record<string, unknown>, okMsg: string) => {
+    const { error } = await supabase
+      .from("business_overrides")
+      .upsert({ business_id: id, ...patch, updated_by: user?.id }, { onConflict: "business_id" });
+    if (error) toast.error(TR ? "İşlem yapılamadı (yetki gerekli)." : "Action failed (permission required).");
+    else toast.success(okMsg);
+    await qc.invalidateQueries({ queryKey: OVERRIDES_KEY });
+  };
 
   if (loading) return <DashboardLayout title="…"><Loader2 className="h-4 w-4 animate-spin" /></DashboardLayout>;
   if (!enabled) {
@@ -179,7 +198,21 @@ function ModeratorPanel() {
         </section>
 
         <section className="rounded-2xl glass p-5">
-          <h2 className="text-sm font-semibold mb-3">{TR ? "İşletme listesi" : "Business list"}</h2>
+          <div className="flex items-center justify-between mb-3 gap-2">
+            <h2 className="text-sm font-semibold">{TR ? "İşletme yönetimi" : "Business management"}</h2>
+            <div className="flex gap-1 text-[11px]">
+              {(["active", "hidden", "deleted"] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => setBizView(v)}
+                  className={cn("rounded-md px-2 py-1 border border-border", bizView === v && "bg-primary text-primary-foreground border-primary")}
+                >
+                  {v === "active" ? (TR ? "Aktif" : "Active") : v === "hidden" ? (TR ? "Gizli" : "Hidden") : TR ? "Silinen" : "Deleted"}
+                </button>
+              ))}
+            </div>
+          </div>
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -187,17 +220,57 @@ function ModeratorPanel() {
             className="mb-3 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs outline-none focus:border-primary/50"
           />
           <ul className="space-y-1.5 text-xs max-h-[360px] overflow-y-auto">
-            {bizList.map((b) => (
+            {bizList.length === 0 && <li className="text-muted-foreground">{TR ? "Kayıt yok." : "Nothing here."}</li>}
+            {bizList.map(({ b, o }) => (
               <li key={b.id} className="flex items-center gap-2 rounded-lg bg-muted/40 px-3 py-2">
-                <span className="min-w-0 flex-1 truncate font-medium">{b.name}</span>
-                <span className="text-muted-foreground">{b.city} · {b.industry}</span>
-                <Link to="/business/$id" params={{ id: b.id }} className="text-primary hover:underline">
-                  {TR ? "Yönet" : "Manage"}
+                <Link to="/business/$id" params={{ id: b.id }} className="min-w-0 flex-1 truncate font-medium hover:underline">
+                  {b.name}
                 </Link>
+                <span className="hidden sm:inline text-muted-foreground truncate max-w-[140px]">{b.city} · {b.industry}</span>
+                {bizView === "deleted" ? (
+                  <IconBtn title={TR ? "Geri yükle" : "Restore"} onClick={() => void saveOverride(b.id, { deleted: false, hidden: false }, TR ? "Geri yüklendi." : "Restored.")}>
+                    <RotateCcw className="h-3.5 w-3.5" />
+                  </IconBtn>
+                ) : (
+                  <>
+                    <IconBtn title={TR ? "Düzenle" : "Edit"} onClick={() => setEditing(b)}>
+                      <Pencil className="h-3.5 w-3.5" />
+                    </IconBtn>
+                    <IconBtn
+                      title={o?.hidden ? (TR ? "Göster" : "Show") : TR ? "Gizle" : "Hide"}
+                      onClick={() =>
+                        void saveOverride(b.id, { hidden: !o?.hidden }, o?.hidden ? (TR ? "Listede gösteriliyor." : "Now visible.") : TR ? "Listeden gizlendi." : "Hidden from list.")
+                      }
+                    >
+                      {o?.hidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                    </IconBtn>
+                    <IconBtn
+                      title={TR ? "Sil" : "Delete"}
+                      danger
+                      onClick={() => {
+                        if (window.confirm(TR ? `"${b.name}" silinsin mi?` : `Delete "${b.name}"?`))
+                          void saveOverride(b.id, { deleted: true }, TR ? "İşletme silindi." : "Business deleted.");
+                      }}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </IconBtn>
+                  </>
+                )}
               </li>
             ))}
           </ul>
         </section>
+      {editing && (
+        <EditBusinessDialog
+          b={editing}
+          tr={TR}
+          onClose={() => setEditing(null)}
+          onSave={async (patch) => {
+            await saveOverride(editing.id, patch, TR ? "İşletme güncellendi." : "Business updated.");
+            setEditing(null);
+          }}
+        />
+      )}
       </div>
     </DashboardLayout>
   );
@@ -210,6 +283,84 @@ function Kpi({ icon: Icon, label, value }: { icon: typeof Clock; label: string; 
       <div>
         <p className="text-xl font-bold tabular-nums">{value}</p>
         <p className="text-[11px] text-muted-foreground">{label}</p>
+      </div>
+    </div>
+  );
+}
+
+function IconBtn({ children, title, onClick, danger }: { children: React.ReactNode; title: string; onClick: () => void; danger?: boolean }) {
+  return (
+    <button
+      type="button"
+      title={title}
+      aria-label={title}
+      onClick={onClick}
+      className={cn("grid h-7 w-7 place-items-center rounded-md border border-border hover:bg-muted", danger && "text-destructive hover:bg-destructive/10")}
+    >
+      {children}
+    </button>
+  );
+}
+
+function EditBusinessDialog({
+  b,
+  tr,
+  onClose,
+  onSave,
+}: {
+  b: Business;
+  tr: boolean;
+  onClose: () => void;
+  onSave: (patch: { name: string; city: string; industry: string; phone: string | null; email: string | null }) => Promise<void>;
+}) {
+  const [f, setF] = useState({ name: b.name, city: b.city, industry: b.industry, phone: b.phone ?? "", email: b.email ?? "" });
+  const [busy, setBusy] = useState(false);
+  const fields: [keyof typeof f, string][] = [
+    ["name", tr ? "İşletme adı" : "Name"],
+    ["city", tr ? "Şehir" : "City"],
+    ["industry", tr ? "Sektör" : "Industry"],
+    ["phone", tr ? "Telefon" : "Phone"],
+    ["email", tr ? "E-posta" : "Email"],
+  ];
+  const valid = f.name.trim().length > 1 && f.name.length <= 120 && (!f.email || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email));
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-background/70 p-4" onClick={onClose}>
+      <div className="w-full max-w-md rounded-2xl border border-border bg-card p-5 space-y-3" onClick={(e) => e.stopPropagation()}>
+        <h3 className="text-sm font-semibold">{tr ? "İşletmeyi düzenle" : "Edit business"}</h3>
+        {fields.map(([k, label]) => (
+          <label key={k} className="block text-xs space-y-1">
+            <span className="text-muted-foreground">{label}</span>
+            <input
+              value={f[k]}
+              maxLength={160}
+              onChange={(e) => setF({ ...f, [k]: e.target.value })}
+              className="w-full rounded-lg border border-border bg-background px-3 py-2 outline-none focus:border-primary/50"
+            />
+          </label>
+        ))}
+        <div className="flex justify-end gap-2 pt-2">
+          <button type="button" onClick={onClose} className="rounded-lg border border-border px-3 py-1.5 text-xs">
+            {tr ? "Vazgeç" : "Cancel"}
+          </button>
+          <button
+            type="button"
+            disabled={!valid || busy}
+            onClick={async () => {
+              setBusy(true);
+              await onSave({
+                name: f.name.trim(),
+                city: f.city.trim(),
+                industry: f.industry.trim(),
+                phone: f.phone.trim() || null,
+                email: f.email.trim() || null,
+              });
+              setBusy(false);
+            }}
+            className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-50"
+          >
+            {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : tr ? "Kaydet" : "Save"}
+          </button>
+        </div>
       </div>
     </div>
   );

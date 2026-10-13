@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Badge, ScoreRing } from "@/components/ui-bits";
 import { businesses, type Business } from "@/lib/mock-data";
+import { useBusinessOverrides, mergeBusiness } from "@/lib/business-overrides";
 import { useI18n, fmtMoney, tIndustry, tCity } from "@/lib/i18n";
 import {
   ArrowLeft,
@@ -64,7 +65,15 @@ const websiteStatusKey = {
 };
 
 function BusinessDetail() {
-  const { business: b } = Route.useLoaderData() as { business: Business };
+  const { business: raw } = Route.useLoaderData() as { business: Business };
+  const { data: overrides } = useBusinessOverrides();
+  const { isModerator } = useAuth();
+  const ov = overrides?.get(raw.id);
+  if (ov && (ov.deleted || ov.hidden) && !isModerator) return <BusinessNotFound />;
+  return <BusinessDetailView b={mergeBusiness(raw, ov)} />;
+}
+
+function BusinessDetailView({ b }: { b: Business }) {
   const websiteStatus = websiteStatusKey[b.website];
   const StatusIcon = websiteStatus.icon;
   const { t, lang } = useI18n();

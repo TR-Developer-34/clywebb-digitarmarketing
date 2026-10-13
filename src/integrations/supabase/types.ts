@@ -110,6 +110,45 @@ export type Database = {
         }
         Relationships: []
       }
+      business_overrides: {
+        Row: {
+          business_id: string
+          city: string | null
+          deleted: boolean
+          email: string | null
+          hidden: boolean
+          industry: string | null
+          name: string | null
+          phone: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          business_id: string
+          city?: string | null
+          deleted?: boolean
+          email?: string | null
+          hidden?: boolean
+          industry?: string | null
+          name?: string | null
+          phone?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          business_id?: string
+          city?: string | null
+          deleted?: boolean
+          email?: string | null
+          hidden?: boolean
+          industry?: string | null
+          name?: string | null
+          phone?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       crm_leads: {
         Row: {
           business_name: string
