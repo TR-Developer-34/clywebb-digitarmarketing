@@ -180,7 +180,7 @@ function SearchPage() {
     else sorted.sort((a, b) => a.name.localeCompare(b.name));
     return sorted;
   }, [query, city, industry, minScore, sortKey, website, minRevenue, onlyNew,
-    size, competition, minRating, minReviewCount, minSocial, foundedAfter, priceLevel, rules, ruleMode]);
+    size, competition, minRating, minReviewCount, minSocial, foundedAfter, priceLevel, rules, ruleMode, overrides]);
 
   const sortLabel = (k: SortKey) => ({
     score: tr ? "Skor (yüksek → düşük)" : "Score (high → low)",
