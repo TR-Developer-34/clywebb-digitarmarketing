@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Badge, ScoreRing } from "@/components/ui-bits";
-import { businesses, cities, industries } from "@/lib/mock-data";
+import { businesses as allBusinesses, cities, industries } from "@/lib/mock-data";
+import { useBusinessOverrides, visibleBusinesses } from "@/lib/business-overrides";
+const businesses = allBusinesses;
 import { useI18n, fmtMoney, tCity, tIndustry } from "@/lib/i18n";
 import {
   Mail as MailIcon,
@@ -145,8 +147,9 @@ function SearchPage() {
       fresh: tr ? "Yeni fırsatlar" : "New opportunities",
     }[p]);
 
+  const { data: overrides } = useBusinessOverrides();
   const results = useMemo(() => {
-    const filtered = businesses.filter(
+    const filtered = visibleBusinesses(allBusinesses, overrides).filter(
       (b) =>
         (!query || b.name.toLowerCase().includes(query.toLowerCase())) &&
         (city === "All cities" || b.city === city) &&
