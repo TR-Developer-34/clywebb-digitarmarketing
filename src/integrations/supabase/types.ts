@@ -352,6 +352,27 @@ export type Database = {
         }
         Relationships: []
       }
+      rate_limits: {
+        Row: {
+          bucket: string
+          count: number
+          user_id: string
+          window_start: string
+        }
+        Insert: {
+          bucket: string
+          count?: number
+          user_id: string
+          window_start: string
+        }
+        Update: {
+          bucket?: string
+          count?: number
+          user_id?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           tier: string
@@ -469,6 +490,15 @@ export type Database = {
     Functions: {
       apply_paid_order: { Args: { _merchant_oid: string }; Returns: undefined }
       approve_order: { Args: { _merchant_oid: string }; Returns: undefined }
+      check_rate_limit: {
+        Args: {
+          _bucket: string
+          _max: number
+          _user: string
+          _window_seconds: number
+        }
+        Returns: boolean
+      }
       consume_discover_view: { Args: never; Returns: Json }
       get_my_tier: { Args: never; Returns: string }
       grant_role: {
