@@ -7,6 +7,8 @@ import { searchNearbyBusinesses, type RadarPlace } from "@/lib/radar.functions";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { Compass, Loader2, TrendingUp, MapPin, Building2, Sparkles, Lock, Crown, Globe, Phone, Star, ExternalLink, Globe2 } from "lucide-react";
 import { useTier, TIER_QUOTAS } from "@/lib/tier";
+import { businesses as ALL_BUSINESSES } from "@/lib/mock-data";
+import { useBusinessOverrides, visibleBusinesses } from "@/lib/business-overrides";
 import { consumeDiscoverView, getDiscoverStatus, type DiscoverStatus } from "@/lib/tier.functions";
 
 export const Route = createFileRoute("/discover")({
@@ -141,6 +143,7 @@ function DiscoverInner({
   const [error, setError] = useState<string | null>(null);
   const [activeCity, setActiveCity] = useState("İstanbul");
   const [selected, setSelected] = useState<RadarPlace | null>(null);
+  const [cityOpen, setCityOpen] = useState<string | null>(null);
 
   const fetchNearby = useServerFn(searchNearbyBusinesses);
   const consumeQuota = useServerFn(consumeDiscoverView);
@@ -240,7 +243,9 @@ function DiscoverInner({
 
   const onCityClick = (city: { name: string; lat: number; lng: number }) => {
     setActiveCity(city.name);
-    scanAt({ lat: city.lat, lng: city.lng });
+    setCityOpen(city.name);
+    if (remaining > 0) scanAt({ lat: city.lat, lng: city.lng });
+    else mapInstance.current?.panTo({ lat: city.lat, lng: city.lng });
   };
 
 
@@ -268,7 +273,6 @@ function DiscoverInner({
             <button
               key={c.name}
               onClick={() => onCityClick(c)}
-              disabled={remaining <= 0}
               className={`rounded-2xl glass p-4 text-left hover:border-primary/40 transition border disabled:opacity-40 disabled:cursor-not-allowed ${
                 activeCity === c.name ? "border-primary/60 bg-primary/5" : "border-border"
               }`}
@@ -290,6 +294,7 @@ function DiscoverInner({
             </div>
           )}
         </div>
+        {cityOpen && <CityDetail city={cityOpen} tier={tier} lang={lang} onClose={() => setCityOpen(null)} />}
       </section>
 
       {showRisingSectors ? (
@@ -336,7 +341,6 @@ function DiscoverInner({
             <button
               key={c.name}
               onClick={() => onCityClick(c)}
-              disabled={remaining <= 0}
               className={`rounded-2xl glass p-3 text-left border transition hover:border-primary/40 disabled:opacity-40 disabled:cursor-not-allowed ${
                 activeCity === c.name ? "border-primary/60 bg-primary/5" : "border-border"
               }`}
@@ -524,3 +528,55 @@ const darkMapStyles: google.maps.MapTypeStyle[] = [
   { featureType: "poi", stylers: [{ visibility: "off" }] },
   { featureType: "transit", stylers: [{ visibility: "off" }] },
 ];
+
+const norm = (x: string) => x.toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/i̇/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+function CityDetail({ city, tier, lang, onClose }: { city: string; tier: string; lang: string; onClose: () => void }) {
+  const { data: overrides } = useBusinessOverrides();
+  const tr = lang === "tr";
+  const full = tier === "proPlus";
+  const list = visibleBusinesses(ALL_BUSINESSES, overrides ?? {}).filter((b) => norm(b.city) === norm(city))
+    .sort((a, b) => b.score - a.score);
+  const shown = full ? list.slice(0, 40) : list.slice(0, 8);
+  const avg = list.length ? Math.round(list.reduce((s, b) => s + b.score, 0) / list.length) : 0;
+  const noSite = list.filter((b) => b.website === "missing").length;
+  const sectors = Object.entries(list.reduce<Record<string, number>>((m, b) => { m[b.industry] = (m[b.industry] ?? 0) + 1; return m; }, {}))
+    .sort((a, b) => b[1] - a[1]).slice(0, 3);
+  return (
+    <div className="mt-4 rounded-2xl glass p-5 border border-primary/30">
+      <div className="flex items-center justify-between mb-3">
+        <h3 className="font-bold flex items-center gap-2"><MapPin className="h-4 w-4 text-primary" />{city} — {tr ? "İşletmeler" : "Businesses"} ({list.length})</h3>
+        <button onClick={onClose} className="text-xs text-muted-foreground hover:text-foreground">{tr ? "Kapat" : "Close"}</button>
+      </div>
+      <div className="grid grid-cols-3 gap-3 mb-4 text-xs">
+        <div className="rounded-xl bg-white/[0.04] p-3"><p className="text-muted-foreground">{tr ? "Ort. fırsat skoru" : "Avg. opportunity"}</p><p className="text-lg font-bold">{avg}</p></div>
+        <div className="rounded-xl bg-white/[0.04] p-3"><p className="text-muted-foreground">{tr ? "Web sitesi yok" : "No website"}</p><p className="text-lg font-bold">{noSite}</p></div>
+        <div className="rounded-xl bg-white/[0.04] p-3"><p className="text-muted-foreground">{tr ? "Öne çıkan sektörler" : "Top sectors"}</p><p className="font-semibold truncate">{sectors.map((s) => s[0]).join(", ") || "—"}</p></div>
+      </div>
+      {list.length === 0 ? <p className="text-sm text-muted-foreground">{tr ? "Bu şehirde kayıtlı işletme yok; haritada tarama yapabilirsiniz." : "No listed businesses here; scan the map instead."}</p> : (
+        <div className="grid sm:grid-cols-2 gap-2">
+          {shown.map((b) => (
+            <Link key={b.id} to="/business/$id" params={{ id: b.id }} className="rounded-xl border border-border p-3 hover:border-primary/40 text-xs block">
+              <div className="flex justify-between gap-2"><span className="font-semibold text-sm truncate">{b.name}</span><span className="font-bold text-primary">{b.score}</span></div>
+              <p className="text-muted-foreground">{b.industry} · {b.district} · <Star className="inline h-3 w-3" /> {b.reviews.toFixed(1)} ({b.reviewCount})</p>
+              {full ? (
+                <div className="mt-1.5 space-y-0.5 text-muted-foreground">
+                  <p>{tr ? "Web" : "Web"}: {b.website === "missing" ? (tr ? "yok" : "none") : b.website === "outdated" ? (tr ? "eski" : "outdated") : (tr ? "modern" : "modern")} · {tr ? "Sosyal" : "Social"} {b.social} · {tr ? "Büyüme" : "Growth"} %{b.growth} · {tr ? "Rekabet" : "Competition"} {b.competition}</p>
+                  <p>{tr ? "İhtiyaçlar" : "Needs"}: {b.needs.join(", ")}</p>
+                  <p>{b.phone ?? ""} {b.email ? "· " + b.email : ""}</p>
+                  <p>{tr ? "Aylık potansiyel" : "Monthly potential"}: ₺{b.revenuePotential.toLocaleString("tr-TR")}</p>
+                </div>
+              ) : (
+                <p className="mt-1 text-muted-foreground">{tr ? "İhtiyaç" : "Need"}: {b.needs[0] ?? "—"}</p>
+              )}
+            </Link>
+          ))}
+        </div>
+      )}
+      {!full && list.length > shown.length && (
+        <p className="mt-3 text-xs text-muted-foreground flex items-center gap-1.5"><Crown className="h-3.5 w-3.5 text-primary" />
+          {tr ? `Kalan ${list.length - shown.length} işletme, iletişim bilgileri ve AI analizleri Pro Plus'ta.` : `${list.length - shown.length} more businesses, contacts and AI analysis with Pro Plus.`}</p>
+      )}
+    </div>
+  );
+}
