@@ -201,7 +201,7 @@ function RadarPage() {
             : `Location error: ${err.message}`
         );
       },
-      { enableHighAccuracy: true, timeout: 10000 }
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
     );
   }, [lang]);
 
