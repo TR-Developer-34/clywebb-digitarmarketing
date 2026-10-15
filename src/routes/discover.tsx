@@ -535,7 +535,7 @@ function CityDetail({ city, tier, lang, onClose }: { city: string; tier: string;
   const { data: overrides } = useBusinessOverrides();
   const tr = lang === "tr";
   const full = tier === "proPlus";
-  const list = visibleBusinesses(ALL_BUSINESSES, overrides ?? {}).filter((b) => norm(b.city) === norm(city))
+  const list = visibleBusinesses(ALL_BUSINESSES, overrides).filter((b) => norm(b.city) === norm(city))
     .sort((a, b) => b.score - a.score);
   const shown = full ? list.slice(0, 40) : list.slice(0, 8);
   const avg = list.length ? Math.round(list.reduce((s, b) => s + b.score, 0) / list.length) : 0;

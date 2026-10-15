@@ -26,6 +26,7 @@ function AuthPage() {
   const [fullName, setFullName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
 
   useEffect(() => {
     if (!loading && user) navigate({ to: "/" });
@@ -34,11 +35,26 @@ function AuthPage() {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setInfo(null);
     setBusy(true);
-    const res = mode === "signin" ? await signIn(email, password) : await signUp(email, password, fullName || email.split("@")[0]);
+    const res = mode === "signin" ? await signIn(email.trim(), password) : await signUp(email.trim(), password, fullName || email.split("@")[0]);
     setBusy(false);
-    if (res.error) setError(res.error);
-    else navigate({ to: "/" });
+    if (res.error) {
+      const m = res.error.toLowerCase();
+      setError(
+        lang !== "tr" ? res.error
+        : m.includes("invalid login") ? "E-posta veya şifre hatalı."
+        : m.includes("not confirmed") ? "E-postanız henüz doğrulanmadı. Gelen kutunuzdaki bağlantıya tıklayın."
+        : m.includes("already registered") ? "Bu e-posta zaten kayıtlı. Giriş yapın."
+        : m.includes("password") ? "Şifre çok zayıf veya sızdırılmış bir şifre. Daha güçlü bir şifre seçin."
+        : res.error,
+      );
+    } else if (mode === "signup") {
+      setInfo(lang === "tr"
+        ? "Hesabınız oluşturuldu. E-postanıza gelen doğrulama bağlantısına tıklayıp giriş yapın."
+        : "Account created. Click the confirmation link in your email, then sign in.");
+      setMode("signin");
+    } else navigate({ to: "/" });
   };
 
   return (
@@ -59,7 +75,8 @@ function AuthPage() {
             {(["signin", "signup"] as const).map((m) => (
               <button
                 key={m}
-                onClick={() => { setMode(m); setError(null); }}
+                type="button"
+                onClick={() => { setMode(m); setError(null); setInfo(null); }}
                 className={`flex-1 py-2 rounded-lg text-sm font-semibold transition ${
                   mode === m ? "bg-primary/20 text-primary" : "text-muted-foreground hover:text-foreground"
                 }`}
@@ -76,9 +93,14 @@ function AuthPage() {
             onClick={async () => {
               setError(null);
               setBusy(true);
-              const res = await lovable.auth.signInWithOAuth("google", {
+              let res: unknown;
+              try {
+                res = await lovable.auth.signInWithOAuth("google", {
                 redirect_uri: window.location.origin,
-              });
+                });
+              } catch (e) {
+                res = { error: e };
+              }
               const err = (res as { error?: unknown }).error;
               if (err) {
                 setBusy(false);
@@ -88,6 +110,7 @@ function AuthPage() {
                     : (err as Error)?.message ?? (lang === "tr" ? "Google ile giriş başarısız" : "Google sign-in failed"),
                 );
               }
+              if (err) return;
               if (!(res as { redirected?: boolean }).redirected) {
                 // Pencere içi akış oturumu kurdu; ana sayfaya geç.
                 setBusy(false);
@@ -118,6 +141,7 @@ function AuthPage() {
             <Field icon={<Lock className="h-4 w-4" />} type="password" placeholder={lang === "tr" ? "Şifre (en az 6 karakter)" : "Password (min 6)"} value={password} onChange={setPassword} required minLength={6} />
 
             {error && <p className="text-xs text-destructive">{error}</p>}
+            {info && <p className="text-xs text-primary">{info}</p>}
 
             <button
               type="submit"
