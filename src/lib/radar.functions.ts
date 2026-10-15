@@ -83,64 +83,86 @@ export const searchNearbyBusinesses = createServerFn({ method: "POST" })
     const url =
       "https://connector-gateway.lovable.dev/google_maps/places/v1/places:searchNearby";
 
-    const body = {
-      includedTypes: [
-        "restaurant",
-        "cafe",
-        "bakery",
-        "bar",
-        "store",
-        "clothing_store",
-        "beauty_salon",
-        "hair_care",
-        "dentist",
-        "doctor",
-        "gym",
-        "lodging",
-        "car_repair",
-        "real_estate_agency",
-      ],
-      maxResultCount: 20,
-      locationRestriction: {
-        circle: {
-          center: { latitude: data.lat, longitude: data.lng },
-          radius: data.radius,
-        },
-      },
+    // Google tek aramada en fazla 20 sonuç döndürür. Daha fazla dükkan yakalamak için
+    // alanı merkez + çevre halkası alt dairelere bölüp, türleri gruplara ayırıp
+    // her kombinasyonu ayrı (yakınlığa göre sıralı) arıyoruz, sonra birleştiriyoruz.
+    const TYPE_GROUPS: string[][] = [
+      ["restaurant", "cafe", "bakery", "bar", "meal_takeaway", "fast_food_restaurant", "coffee_shop", "ice_cream_shop"],
+      ["store", "clothing_store", "shoe_store", "jewelry_store", "electronics_store", "furniture_store", "home_goods_store", "hardware_store", "book_store", "florist", "pet_store", "grocery_store", "supermarket", "convenience_store"],
+      ["beauty_salon", "hair_care", "barber_shop", "nail_salon", "spa", "gym", "dentist", "doctor", "pharmacy", "veterinary_care", "physiotherapist"],
+      ["lodging", "car_repair", "car_wash", "car_dealer", "real_estate_agency", "travel_agency", "insurance_agency", "lawyer", "accounting", "laundry", "electrician", "plumber"],
+    ];
+    type Raw = {
+      id: string;
+      displayName?: { text?: string };
+      formattedAddress?: string;
+      location?: { latitude: number; longitude: number };
+      rating?: number;
+      userRatingCount?: number;
+      primaryType?: string;
+      websiteUri?: string;
+      nationalPhoneNumber?: string;
+      businessStatus?: string;
+      currentOpeningHours?: { openNow?: boolean };
     };
 
-    const res = await fetch(url, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${lovableKey}`,
-        "X-Connection-Api-Key": apiKey,
-        "Content-Type": "application/json",
-        "X-Goog-FieldMask":
-          "places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.userRatingCount,places.primaryType,places.websiteUri,places.nationalPhoneNumber,places.businessStatus,places.currentOpeningHours.openNow",
-      },
-      body: JSON.stringify(body),
-    });
-
-    if (!res.ok) {
-      const text = await res.text();
-      console.error(`Places API error ${res.status}: ${text}`);
-      throw new Error("Business search temporarily unavailable.");
+    const R = data.radius;
+    const points: Array<{ lat: number; lng: number; r: number }> = [{ lat: data.lat, lng: data.lng, r: R > 1500 ? R * 0.45 : R }];
+    if (R > 1500) {
+      const ringCount = R > 6000 ? 8 : 6;
+      const d = R * 0.6;
+      for (let i = 0; i < ringCount; i++) {
+        const a = (2 * Math.PI * i) / ringCount;
+        const dLat = (d * Math.cos(a)) / 111320;
+        const dLng = (d * Math.sin(a)) / (111320 * Math.cos((data.lat * Math.PI) / 180));
+        points.push({ lat: data.lat + dLat, lng: data.lng + dLng, r: R * 0.45 });
+      }
     }
-    const json = (await res.json()) as {
-      places?: Array<{
-        id: string;
-        displayName?: { text?: string };
-        formattedAddress?: string;
-        location?: { latitude: number; longitude: number };
-        rating?: number;
-        userRatingCount?: number;
-        primaryType?: string;
-        websiteUri?: string;
-        nationalPhoneNumber?: string;
-        businessStatus?: string;
-        currentOpeningHours?: { openNow?: boolean };
-      }>;
+
+    const fieldMask =
+      "places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.userRatingCount,places.primaryType,places.websiteUri,places.nationalPhoneNumber,places.businessStatus,places.currentOpeningHours.openNow";
+
+    const one = async (pt: { lat: number; lng: number; r: number }, types: string[]): Promise<Raw[]> => {
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${lovableKey}`,
+            "X-Connection-Api-Key": apiKey,
+            "Content-Type": "application/json",
+            "X-Goog-FieldMask": fieldMask,
+          },
+          body: JSON.stringify({
+            includedTypes: types,
+            maxResultCount: 20,
+            rankPreference: "DISTANCE",
+            locationRestriction: { circle: { center: { latitude: pt.lat, longitude: pt.lng }, radius: Math.max(100, pt.r) } },
+          }),
+        });
+        if (!res.ok) {
+          console.error(`Places API error ${res.status}: ${await res.text()}`);
+          return [];
+        }
+        const j = (await res.json()) as { places?: Raw[] };
+        return j.places ?? [];
+      } catch (e) {
+        console.error("Places fetch failed", e);
+        return [];
+      }
     };
+
+    const jobs: Array<() => Promise<Raw[]>> = [];
+    for (const pt of points) for (const g of TYPE_GROUPS) jobs.push(() => one(pt, g));
+    // 6'lı paralel gruplar halinde çalıştır
+    const results: Raw[] = [];
+    for (let i = 0; i < jobs.length; i += 6) {
+      const batch = await Promise.all(jobs.slice(i, i + 6).map((f) => f()));
+      batch.forEach((b) => results.push(...b));
+    }
+    if (results.length === 0) throw new Error("Business search temporarily unavailable.");
+    const seen = new Map<string, Raw>();
+    for (const p of results) if (p.id && !seen.has(p.id)) seen.set(p.id, p);
+    const json = { places: [...seen.values()] };
 
     const places: RadarPlace[] = (json.places ?? [])
       .filter((p) => p.location)
