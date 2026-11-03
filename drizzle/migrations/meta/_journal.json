@@ -29,6 +29,13 @@
       "when": 1792017585386,
       "tag": "0003_security_hardening_step1",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793718805776,
+      "tag": "0004_kvkk_consent_and_rights",
+      "breakpoints": true
     }
   ]
 }
