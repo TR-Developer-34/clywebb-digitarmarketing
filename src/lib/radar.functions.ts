@@ -73,7 +73,11 @@ export const searchNearbyBusinesses = createServerFn({ method: "POST" })
     const radius = Math.min(Math.max(d.radius ?? 50000, 100), 50000);
     return { lat: d.lat, lng: d.lng, radius };
   })
-  .handler(async ({ data }) => {
+  .handler(async ({ data: input, context }) => {
+    // Paket yarıçap sınırını sunucuda uygula (istemciye güvenme).
+    const { data: tierData } = await context.supabase.rpc("get_my_tier");
+    const maxR = tierData === "proPlus" ? 5000 : tierData === "pro" ? 2000 : 750;
+    const data = { ...input, radius: Math.min(input.radius, maxR) };
     const apiKey = process.env.GOOGLE_MAPS_API_KEY;
     const lovableKey = process.env.LOVABLE_API_KEY;
     if (!apiKey || !lovableKey) {
