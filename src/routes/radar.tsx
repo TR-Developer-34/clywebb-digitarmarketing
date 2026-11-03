@@ -18,7 +18,7 @@ export const Route = createFileRoute("/radar")({
       {
         name: "description",
         content:
-          "5 km yarıçapındaki işletmeleri Google Maps ile gerçek zamanlı tarar; her birinin reklam ihtiyacını yüzdelik olarak gösterir.",
+          "Çevrenizdeki işletmeleri Google Maps ile gerçek zamanlı tarar; her birinin reklam ihtiyacını yüzdelik olarak gösterir.",
       },
     ],
   }),

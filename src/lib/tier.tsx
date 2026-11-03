@@ -28,20 +28,20 @@ export const TIER_QUOTAS: Record<
 > = {
   free: {
     monthlyScans: 10,
-    radarRadiusM: 1000,
+    radarRadiusM: 750,
     discoverMonthlyViews: 0,
     discoverAllowed: false,
   },
   pro: {
-    monthlyScans: 200,
-    radarRadiusM: 5000,
+    monthlyScans: 100,
+    radarRadiusM: 2000,
     discoverMonthlyViews: 6,
     discoverAllowed: true,
   },
 
   proPlus: {
-    monthlyScans: 400,
-    radarRadiusM: 8000,
+    monthlyScans: 250,
+    radarRadiusM: 5000,
     discoverMonthlyViews: 12,
     discoverAllowed: true,
   },
