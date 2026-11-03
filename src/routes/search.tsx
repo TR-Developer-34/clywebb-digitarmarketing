@@ -54,6 +54,9 @@ export const Route = createFileRoute("/search")({
 function SearchPage() {
   const { t, lang } = useI18n();
   const tr = lang === "tr";
+  const { tier } = useTier();
+  const { isModerator } = useAuth();
+  const canExport = tier === "proPlus" || isModerator;
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("All cities");
   const [industry, setIndustry] = useState("All industries");
