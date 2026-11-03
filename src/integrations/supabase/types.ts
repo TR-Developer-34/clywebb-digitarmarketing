@@ -215,6 +215,33 @@ export type Database = {
         }
         Relationships: []
       }
+      kvkk_actions: {
+        Row: {
+          action: string
+          actor: string
+          created_at: string
+          id: string
+          note: string | null
+          target_user: string
+        }
+        Insert: {
+          action: string
+          actor: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          target_user: string
+        }
+        Update: {
+          action?: string
+          actor?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          target_user?: string
+        }
+        Relationships: []
+      }
       moderator_notifications: {
         Row: {
           body: string
@@ -322,6 +349,8 @@ export type Database = {
           created_at: string
           full_name: string | null
           id: string
+          kvkk_accepted_at: string | null
+          kvkk_version: string | null
           phone: string | null
           updated_at: string
           website: string | null
@@ -334,6 +363,8 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id: string
+          kvkk_accepted_at?: string | null
+          kvkk_version?: string | null
           phone?: string | null
           updated_at?: string
           website?: string | null
@@ -346,6 +377,8 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id?: string
+          kvkk_accepted_at?: string | null
+          kvkk_version?: string | null
           phone?: string | null
           updated_at?: string
           website?: string | null
@@ -488,6 +521,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_kvkk: { Args: { _version: string }; Returns: undefined }
       apply_paid_order: { Args: { _merchant_oid: string }; Returns: undefined }
       approve_order: { Args: { _merchant_oid: string }; Returns: undefined }
       check_rate_limit: {
@@ -514,6 +548,26 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      kvkk_correct_profile: {
+        Args: {
+          _city: string
+          _company: string
+          _full_name: string
+          _note: string
+          _phone: string
+          _target: string
+          _website: string
+        }
+        Returns: undefined
+      }
+      kvkk_erase_user: {
+        Args: { _note: string; _target: string }
+        Returns: undefined
+      }
+      kvkk_log_action: {
+        Args: { _action: string; _target: string }
+        Returns: undefined
       }
       list_moderator_targets: {
         Args: never
