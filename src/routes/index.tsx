@@ -338,7 +338,7 @@ function Overview() {
               <p className="mt-1 text-xl font-bold tabular-nums">
                 {(quotas.radarRadiusM / 1000).toLocaleString()} km
               </p>
-              <QuotaBar used={quotas.radarRadiusM} limit={8000} />
+              <QuotaBar used={quotas.radarRadiusM} limit={5000} />
             </div>
           </div>
         </section>
