@@ -25,6 +25,8 @@ import {
   Building2,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useTier } from "@/lib/tier";
+import { useAuth } from "@/lib/auth";
 
 type SortKey = "score" | "revenue" | "reviews" | "name" | "employees" | "growth" | "recent";
 type RuleKey = "verified" | "adsActive" | "hasEcommerce" | "chain" | "independent" | "growing" | "stale";
@@ -304,7 +306,8 @@ function SearchPage() {
             </button>
             <button
               onClick={() => exportResultsCsv(results, lang)}
-              disabled={results.length === 0}
+              disabled={results.length === 0 || !canExport}
+              title={canExport ? undefined : (tr ? "CSV / Excel dışa aktarım Pro Plus pakette" : "CSV / Excel export is a Pro Plus feature")}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-border hover:border-primary/40 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Download className="h-3.5 w-3.5" />
