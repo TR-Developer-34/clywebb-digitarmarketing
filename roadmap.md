@@ -1,0 +1,21 @@
+# Roadmap
+
+## Done
+- [x] Radar distance: Free 750 m, Pro 2 km, Pro Plus 5 km (also enforced on server)
+- [x] Monthly scans: Pro 100, Pro Plus 250
+- [x] Dark mode open to everyone; Pro gets new Mars theme
+- [x] CSV/Excel export Pro Plus only (moderators too)
+
+## Open (next phases)
+- [ ] Live radar test in a busy area + map smoothness
+- [ ] KVKK one-time "Okudum, anladım, onaylıyorum" after signup; block entry without it
+- [ ] KVKK rights tools in moderator panel (view / correct / delete / export / purpose check)
+- [ ] Deep data-purge area (admin + selected moderators only)
+- [ ] Roles: audit admin (denetim admini), developer (unlimited package rights), right-click grant by admin
+- [ ] Blacklist + permanent account deletion
+- [ ] Buy free-roam credits (85 ₺ each); moderators unlimited — blocked: İyzico keys
+- [ ] Pro Plus API access (personal API keys + endpoint)
+- [ ] Analytics refresh every 6 hours, more useful layout
+- [ ] Business area more useful; live opportunity map by package
+- [ ] Audit bots + report area; "engineer bots" limited to safe automatic fixes (data, not code)
+- [ ] Permanent fix for "connection reset"

@@ -105,9 +105,9 @@ function PlanDetailPage() {
     },
     {
       label: TR ? "CSV / Excel dışa aktarım" : "CSV / Excel export",
-      value: planTier === "free" ? (TR ? "Yok" : "Not included") : TR ? "Var" : "Included",
-      ok: planTier !== "free",
-      tt: planTier !== "free" ? "pricing.tt.export" : "pricing.tt.exportNo",
+      value: planTier === "proPlus" ? (TR ? "Var" : "Included") : TR ? "Yok" : "Not included",
+      ok: planTier === "proPlus",
+      tt: planTier === "proPlus" ? "pricing.tt.export" : "pricing.tt.exportNo",
     },
     {
       label: TR ? "API erişimi" : "API access",

@@ -282,7 +282,8 @@ function TierAndThemeSection() {
 
   const themes: { id: Theme; label: string; swatch: string }[] = [
     { id: "white", label: lang === "tr" ? "Beyaz (Free)" : "White (Free)", swatch: "linear-gradient(135deg,#ffffff,#e2e8f0)" },
-    { id: "navy", label: lang === "tr" ? "Siyah (Pro)" : "Black (Pro)", swatch: "linear-gradient(135deg,#000000,#1f1f1f)" },
+    { id: "navy", label: lang === "tr" ? "Koyu mod (herkes)" : "Dark mode (everyone)", swatch: "linear-gradient(135deg,#000000,#1f1f1f)" },
+    { id: "mars", label: lang === "tr" ? "Mars (Pro)" : "Mars (Pro)", swatch: "linear-gradient(135deg,#3a1a10,#c2562a,#e8a15a)" },
     { id: "space", label: lang === "tr" ? "Uzay Teması (Pro Plus)" : "Space Theme (Pro Plus)", swatch: "linear-gradient(135deg,#1a1046,#7c3aed,#ec4899)" },
   ];
 

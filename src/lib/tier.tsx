@@ -3,14 +3,14 @@ import { getMyTier, setUserTier } from "@/lib/tier.functions";
 import { supabase } from "@/integrations/supabase/client";
 
 export type Tier = "free" | "pro" | "proPlus";
-export type Theme = "white" | "navy" | "space";
+export type Theme = "white" | "navy" | "mars" | "space";
 
 const THEME_KEY = "clywebb.theme.v1";
 
 
 
 export const defaultThemeForTier = (t: Tier): Theme =>
-  t === "free" ? "white" : t === "pro" ? "navy" : "space";
+  t === "free" ? "white" : t === "pro" ? "mars" : "space";
 
 /** Kotalar — abonelik paketlerinin somut sınırları */
 export const TIER_QUOTAS: Record<
@@ -28,20 +28,20 @@ export const TIER_QUOTAS: Record<
 > = {
   free: {
     monthlyScans: 10,
-    radarRadiusM: 1000,
+    radarRadiusM: 750,
     discoverMonthlyViews: 0,
     discoverAllowed: false,
   },
   pro: {
-    monthlyScans: 200,
-    radarRadiusM: 5000,
+    monthlyScans: 100,
+    radarRadiusM: 2000,
     discoverMonthlyViews: 6,
     discoverAllowed: true,
   },
 
   proPlus: {
-    monthlyScans: 400,
-    radarRadiusM: 8000,
+    monthlyScans: 250,
+    radarRadiusM: 5000,
     discoverMonthlyViews: 12,
     discoverAllowed: true,
   },
@@ -64,7 +64,7 @@ function readTheme(fallback: Theme): Theme {
   if (typeof window === "undefined") return fallback;
   try {
     const v = localStorage.getItem(THEME_KEY);
-    if (v === "white" || v === "navy" || v === "space") return v;
+    if (v === "white" || v === "navy" || v === "mars" || v === "space") return v;
   } catch {}
   return fallback;
 }
@@ -104,7 +104,7 @@ export function TierProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (typeof document === "undefined") return;
     const root = document.documentElement;
-    root.classList.remove("theme-white", "theme-navy", "theme-space");
+    root.classList.remove("theme-white", "theme-navy", "theme-mars", "theme-space");
     root.classList.add(`theme-${theme}`);
   }, [theme]);
 
