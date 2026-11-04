@@ -29,6 +29,7 @@ type Profile = {
   city: string | null;
   website: string | null;
   bio: string | null;
+  kvkk_accepted_at?: string | null;
 };
 
 type Ctx = {
