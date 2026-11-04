@@ -18,6 +18,7 @@ import {
   CreditCard,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { KvkkConsentGate } from "@/components/kvkk-consent";
 import { cn } from "@/lib/utils";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
@@ -110,6 +111,7 @@ export function DashboardLayout({
         </header>
 
         <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 lg:py-8">{children}</main>
+        <KvkkConsentGate />
       </div>
     </div>
   );

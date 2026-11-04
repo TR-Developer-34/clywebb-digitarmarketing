@@ -8,8 +8,8 @@
 
 ## Open (next phases)
 - [ ] Live radar test in a busy area + map smoothness
-- [ ] KVKK one-time "Okudum, anladım, onaylıyorum" after signup; block entry without it
-- [ ] KVKK rights tools in moderator panel (view / correct / delete / export / purpose check)
+- [x] KVKK one-time "Okudum, anladım, onaylıyorum" after signup; block entry without it
+- [x] KVKK rights tools in moderator panel (view / correct / delete / export / purpose check)
 - [ ] Deep data-purge area (admin + selected moderators only)
 - [ ] Roles: audit admin (denetim admini), developer (unlimited package rights), right-click grant by admin
 - [ ] Blacklist + permanent account deletion
@@ -19,3 +19,4 @@
 - [ ] Business area more useful; live opportunity map by package
 - [ ] Audit bots + report area; "engineer bots" limited to safe automatic fixes (data, not code)
 - [ ] Permanent fix for "connection reset"
+- [ ] Morning AI briefing email (yesterday's sales, open support chats) — blocked: needs an email sender domain
