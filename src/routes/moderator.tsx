@@ -13,6 +13,7 @@ import { useI18n } from "@/lib/i18n";
 import { approvePendingOrder, listSupportThreads, type ModeratorThread } from "@/lib/support.functions";
 import { businesses } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
+import { KvkkRightsSection } from "@/components/kvkk-rights";
 
 export const Route = createFileRoute("/moderator")({
   head: () => ({
@@ -248,8 +249,7 @@ function ModeratorPanel() {
                       title={TR ? "Sil" : "Delete"}
                       danger
                       onClick={() => {
-                        if (window.confirm(TR ? `"${b.name}" silinsin mi?` : `Delete "${b.name}"?`))
-                          void saveOverride(b.id, { deleted: true }, TR ? "İşletme silindi." : "Business deleted.");
+                        void saveOverride(b.id, { deleted: true }, TR ? "İşletme silindi (Silinen sekmesinden geri alınabilir)." : "Business deleted (restore from Deleted tab).");
                       }}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -260,6 +260,7 @@ function ModeratorPanel() {
             ))}
           </ul>
         </section>
+      <KvkkRightsSection tr={TR} />
       {editing && (
         <EditBusinessDialog
           b={editing}
