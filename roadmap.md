@@ -13,7 +13,7 @@
 - [ ] Deep data-purge area (admin + selected moderators only)
 - [ ] Roles: audit admin (denetim admini), developer (unlimited package rights), right-click grant by admin
 - [ ] Blacklist + permanent account deletion
-- [ ] Buy free-roam credits (85 ₺ each); moderators unlimited — blocked: İyzico keys
+- [x] Add-on store (/store): free-roam 85₺+, extra scans & business views 50₺+ via iyzico — needs iyzico keys to go live
 - [ ] Pro Plus API access (personal API keys + endpoint)
 - [ ] Analytics refresh every 6 hours, more useful layout
 - [ ] Business area more useful; live opportunity map by package
