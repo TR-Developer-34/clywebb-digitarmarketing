@@ -197,6 +197,7 @@ function SidebarInner({
     
     { to: "/profile", label: t("nav.profile"), icon: UserCircle2 },
     { to: "/account", label: lang === "tr" ? "Hesabım" : "My account", icon: CreditCard },
+    { to: "/store", label: lang === "tr" ? "Ek hak satın al" : "Buy add-ons", icon: Sparkles },
     { to: "/kvkk", label: t("kvkk.nav"), icon: ShieldCheck },
     ...(isModerator
       ? [

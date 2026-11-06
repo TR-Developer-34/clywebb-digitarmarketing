@@ -22,6 +22,7 @@ import { Route as ModeratorRouteImport } from './routes/moderator'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RadarRouteImport } from './routes/radar'
 import { Route as SearchRouteImport } from './routes/search'
+import { Route as StoreRouteImport } from './routes/store'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as UsersRouteImport } from './routes/users'
 import { Route as BusinessIdRouteImport } from './routes/business.$id'
@@ -95,6 +96,11 @@ const SearchRoute = SearchRouteImport.update({
   path: '/search',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StoreRoute = StoreRouteImport.update({
+  id: '/store',
+  path: '/store',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SupportRoute = SupportRouteImport.update({
   id: '/support',
   path: '/support',
@@ -146,6 +152,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/radar': typeof RadarRoute
   '/search': typeof SearchRoute
+  '/store': typeof StoreRoute
   '/support': typeof SupportRoute
   '/users': typeof UsersRoute
   '/business/$id': typeof BusinessIdRoute
@@ -168,6 +175,7 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/radar': typeof RadarRoute
   '/search': typeof SearchRoute
+  '/store': typeof StoreRoute
   '/support': typeof SupportRoute
   '/users': typeof UsersRoute
   '/business/$id': typeof BusinessIdRoute
@@ -191,6 +199,7 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/radar': typeof RadarRoute
   '/search': typeof SearchRoute
+  '/store': typeof StoreRoute
   '/support': typeof SupportRoute
   '/users': typeof UsersRoute
   '/business/$id': typeof BusinessIdRoute
@@ -215,6 +224,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/radar'
     | '/search'
+    | '/store'
     | '/support'
     | '/users'
     | '/business/$id'
@@ -237,6 +247,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/radar'
     | '/search'
+    | '/store'
     | '/support'
     | '/users'
     | '/business/$id'
@@ -259,6 +270,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/radar'
     | '/search'
+    | '/store'
     | '/support'
     | '/users'
     | '/business/$id'
@@ -282,6 +294,7 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   RadarRoute: typeof RadarRoute
   SearchRoute: typeof SearchRoute
+  StoreRoute: typeof StoreRoute
   SupportRoute: typeof SupportRoute
   UsersRoute: typeof UsersRoute
   BusinessIdRoute: typeof BusinessIdRoute
@@ -384,6 +397,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SearchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/store': {
+      id: '/store'
+      path: '/store'
+      fullPath: '/store'
+      preLoaderRoute: typeof StoreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/support': {
       id: '/support'
       path: '/support'
@@ -450,6 +470,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   RadarRoute: RadarRoute,
   SearchRoute: SearchRoute,
+  StoreRoute: StoreRoute,
   SupportRoute: SupportRoute,
   UsersRoute: UsersRoute,
   BusinessIdRoute: BusinessIdRoute,

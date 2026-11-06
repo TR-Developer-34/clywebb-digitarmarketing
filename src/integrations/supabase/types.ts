@@ -285,6 +285,7 @@ export type Database = {
       }
       payment_orders: {
         Row: {
+          addon_pack: string | null
           amount_try: number
           created_at: string
           failed_reason: string | null
@@ -297,6 +298,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          addon_pack?: string | null
           amount_try: number
           created_at?: string
           failed_reason?: string | null
@@ -309,6 +311,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          addon_pack?: string | null
           amount_try?: number
           created_at?: string
           failed_reason?: string | null
@@ -492,6 +495,30 @@ export type Database = {
           subject?: string
           updated_at?: string
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      user_credits: {
+        Row: {
+          roam_credits: number
+          scan_credits: number
+          updated_at: string
+          user_id: string
+          view_credits: number
+        }
+        Insert: {
+          roam_credits?: number
+          scan_credits?: number
+          updated_at?: string
+          user_id: string
+          view_credits?: number
+        }
+        Update: {
+          roam_credits?: number
+          scan_credits?: number
+          updated_at?: string
+          user_id?: string
+          view_credits?: number
         }
         Relationships: []
       }

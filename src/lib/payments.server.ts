@@ -267,9 +267,11 @@ export async function createIyzicoCheckout(args: {
   email: string;
   userIp: string;
   callbackUrl: string;
+  /** Ek paket satışlarında fiyat ve ürün adı */
+  custom?: { priceTry: number; name: string; id: string };
 }): Promise<{ url: string } | { error: string }> {
   if (!iyzicoEnv()) return { error: "iyzico_not_configured" };
-  const price = TIER_PRICE_TRY[args.tier].toFixed(2);
+  const price = (args.custom ? args.custom.priceTry : TIER_PRICE_TRY[args.tier]).toFixed(2);
   const name = args.email.split("@")[0] || "ClyWebb";
   const address = { contactName: name, city: "Istanbul", country: "Turkey", address: "ClyWebb dijital abonelik" };
   const res = await iyzicoPost<{ status?: string; paymentPageUrl?: string; errorMessage?: string }>(
@@ -298,8 +300,8 @@ export async function createIyzicoCheckout(args: {
       billingAddress: address,
       basketItems: [
         {
-          id: args.tier,
-          name: `ClyWebb ${tierName(args.tier)}`,
+          id: args.custom?.id ?? args.tier,
+          name: args.custom?.name ?? `ClyWebb ${tierName(args.tier)}`,
           category1: "Yazilim",
           itemType: "VIRTUAL",
           price,

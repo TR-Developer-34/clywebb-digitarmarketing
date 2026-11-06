@@ -82,6 +82,63 @@ export const startCheckout = createServerFn({ method: "POST" })
     return "error" in res ? { error: res.error } : { url: res.url };
   });
 
+/** Ek paket hakkı satın alma (iyzico). */
+export const startAddonCheckout = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { packId: string; origin: string }) => {
+    if (!/^https?:\/\//.test(input?.origin ?? "")) throw new Error("Geçersiz adres");
+    return input;
+  })
+  .handler(async ({ data, context }): Promise<{ url: string } | { error: string }> => {
+    const { findPack } = await import("@/lib/addons");
+    const pack = findPack(data.packId);
+    if (!pack) return { error: "invalid_pack" };
+    const payments = await import("@/lib/payments.server");
+    if (!payments.isIyzicoConfigured()) return { error: "iyzico_not_configured" };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const merchantOid = payments.newMerchantOid();
+    const { error: insErr } = await supabaseAdmin.from("payment_orders").insert({
+      user_id: context.userId,
+      merchant_oid: merchantOid,
+      provider: "iyzico",
+      tier: "addon",
+      addon_pack: pack.id,
+      amount_try: pack.priceTry,
+    });
+    if (insErr) {
+      console.error("[addon] order insert failed:", insErr.message);
+      return { error: "order_failed" };
+    }
+    const req = getRequest();
+    const ip =
+      req?.headers.get("cf-connecting-ip") ??
+      req?.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+      "1.1.1.1";
+    const label = { roam: "Serbest gezinme hakki", scan: "Ek tarama hakki", view: "Isletme goruntuleme" }[pack.kind];
+    const r = await payments.createIyzicoCheckout({
+      tier: "pro",
+      merchantOid,
+      userId: context.userId,
+      email: String(context.claims["email"] ?? "musteri@clywebb.io"),
+      userIp: ip,
+      callbackUrl: `${data.origin}/api/public/iyzico-callback?plan=addon`,
+      custom: { priceTry: pack.priceTry, name: `ClyWebb ${label} x${pack.amount}`, id: pack.id },
+    });
+    return "error" in r ? { error: r.error } : { url: r.url };
+  });
+
+/** Kullanıcının ek hak bakiyesi. */
+export const getMyCredits = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data } = await context.supabase
+      .from("user_credits")
+      .select("roam_credits, scan_credits, view_credits")
+      .eq("user_id", context.userId)
+      .maybeSingle();
+    return { roam: data?.roam_credits ?? 0, scan: data?.scan_credits ?? 0, view: data?.view_credits ?? 0 };
+  });
+
 /** PayPal dönüşünde ödemeyi tahsil eder ve paketi yükseltir. */
 export const capturePaypal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

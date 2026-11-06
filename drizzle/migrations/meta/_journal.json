@@ -36,6 +36,13 @@
       "when": 1793718805776,
       "tag": "0004_kvkk_consent_and_rights",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793973033203,
+      "tag": "0005_addon_credits",
+      "breakpoints": true
     }
   ]
 }
