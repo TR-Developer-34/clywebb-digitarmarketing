@@ -9,11 +9,13 @@ export const Route = createFileRoute("/api/public/iyzico-callback")({
     handlers: {
       POST: async ({ request }) => {
         const url = new URL(request.url);
-        const slug = url.searchParams.get("plan") === "pro-plus" ? "pro-plus" : "pro";
+        const plan = url.searchParams.get("plan");
+        const slug = plan === "pro-plus" ? "pro-plus" : "pro";
+        const path = plan === "addon" ? "/store" : `/plans/${slug}`;
         const form = await request.formData().catch(() => null);
         const token = String(form?.get("token") ?? "");
         const back = (q: string) =>
-          new Response(null, { status: 303, headers: { location: `${url.origin}/plans/${slug}?payment=${q}` } });
+          new Response(null, { status: 303, headers: { location: `${url.origin}${path}?payment=${q}` } });
         if (!token || token.length > 200) return back("fail");
 
         const { retrieveIyzicoPayment } = await import("@/lib/payments.server");

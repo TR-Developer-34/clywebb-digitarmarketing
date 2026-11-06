@@ -63,7 +63,13 @@ export const getDiscoverStatus = createServerFn({ method: "GET" })
       .maybeSingle();
     const used = data?.count ?? 0;
     const limit = limitFor(tier);
-    return { tier, used, limit, remaining: Math.max(0, limit - used) };
+    const { data: cred } = await context.supabase
+      .from("user_credits")
+      .select("roam_credits")
+      .eq("user_id", context.userId)
+      .maybeSingle();
+    const bonus = cred?.roam_credits ?? 0;
+    return { tier, used, limit, remaining: Math.max(0, limit - used) + bonus };
   });
 
 /** Serbest gezinme kotası — atomik tüketim; kota bitmişse allowed:false. */
