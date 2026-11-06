@@ -576,6 +576,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_staff: { Args: never; Returns: boolean }
       kvkk_correct_profile: {
         Args: {
           _city: string
