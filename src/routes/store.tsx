@@ -65,12 +65,8 @@ function StorePage() {
   };
 
   return (
-    <DashboardLayout>
+    <DashboardLayout title="Ek hak satın al" subtitle="Paketinizi değiştirmeden ihtiyacınız kadar ek hak alın. Ödeme iyzico ile güvenli kart ödemesidir.">
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-semibold">Ek hak satın al</h1>
-          <p className="text-sm text-muted-foreground">Paketinizi değiştirmeden ihtiyacınız kadar ek hak alın. Ödeme iyzico ile güvenli kart ödemesidir.</p>
-        </div>
 
         {bal && (
           <div className="grid grid-cols-3 gap-3">
