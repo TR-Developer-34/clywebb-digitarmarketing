@@ -21,9 +21,8 @@ export function useBusinessOverrides() {
     queryKey: OVERRIDES_KEY,
     staleTime: 60_000,
     queryFn: async () => {
-      const { data } = await supabase
-        .from("business_overrides")
-        .select("business_id, name, industry, city, phone, email, hidden, deleted");
+      // İletişim alanları yalnızca Pro Plus ve yetkililere döner (sunucuda filtrelenir).
+      const { data } = await supabase.rpc("get_business_overrides");
       return new Map((data ?? []).map((o) => [o.business_id, o as BusinessOverride]));
     },
   });
