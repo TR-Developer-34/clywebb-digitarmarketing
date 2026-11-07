@@ -561,6 +561,19 @@ export type Database = {
         Returns: boolean
       }
       consume_discover_view: { Args: never; Returns: Json }
+      get_business_overrides: {
+        Args: never
+        Returns: {
+          business_id: string
+          city: string
+          deleted: boolean
+          email: string
+          hidden: boolean
+          industry: string
+          name: string
+          phone: string
+        }[]
+      }
       get_my_tier: { Args: never; Returns: string }
       grant_role: {
         Args: {

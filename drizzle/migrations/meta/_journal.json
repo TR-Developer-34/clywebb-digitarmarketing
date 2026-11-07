@@ -57,6 +57,13 @@
       "when": 1794013905517,
       "tag": "0007_harden_support_and_overrides",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1794013950751,
+      "tag": "0008_business_overrides_contact_gate",
+      "breakpoints": true
     }
   ]
 }
