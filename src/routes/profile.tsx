@@ -13,7 +13,9 @@ import {
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/profile" }],
     meta: [
+      { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/profile" },
       { title: "Profil — ClyWebb" },
       { name: "description", content: "Hesap, şirket bilgileri, bildirim ve uygulama ayarları, KVKK ve gizlilik." },
     ],

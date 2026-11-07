@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://clywebb-digitarmarketing.lovable.app/sitemap.xml

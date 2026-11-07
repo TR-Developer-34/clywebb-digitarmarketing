@@ -101,9 +101,9 @@ function AiCostsSection() {
         <div>
           <div className="flex items-center gap-2">
             <Calculator className="h-4 w-4 text-primary" />
-            <h3 id="costs-title" className="text-base font-semibold">
+            <h2 id="costs-title" className="text-base font-semibold">
               {t("costs.title")}
-            </h3>
+            </h2>
             <Badge variant="primary">{t("costs.live")}</Badge>
           </div>
           <p className="text-xs text-muted-foreground mt-1">
@@ -164,7 +164,9 @@ function AiCostsSection() {
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/" }],
     meta: [
+      { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/" },
       { title: "ClyWebb — AI Business Intelligence Dashboard" },
       {
         name: "description",
@@ -176,6 +178,23 @@ export const Route = createFileRoute("/")({
         property: "og:description",
         content:
           "Discover, score, and convert businesses that need digital marketing services — powered by AI.",
+      },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify([
+          { "@context": "https://schema.org", "@type": "WebSite", name: "ClyWebb", url: "https://clywebb-digitarmarketing.lovable.app/" },
+          { "@context": "https://schema.org", "@type": "Organization", name: "ClyWebb", url: "https://clywebb-digitarmarketing.lovable.app/" },
+          {
+            "@context": "https://schema.org",
+            "@type": "Service",
+            name: "ClyWebb yapay zekâ ile müşteri bulma",
+            serviceType: "Lead generation and business intelligence",
+            areaServed: "TR",
+            provider: { "@type": "Organization", name: "ClyWebb" },
+          },
+        ]),
       },
     ],
   }),
@@ -308,7 +327,7 @@ function Overview() {
 
         <section className="rounded-2xl glass p-5 lg:p-6">
           <div className="mb-4">
-            <h3 className="text-base font-semibold">{t("ov.quotaTitle")}</h3>
+            <h2 className="text-base font-semibold">{t("ov.quotaTitle")}</h2>
             <p className="text-xs text-muted-foreground">{t("ov.quotaSub")}</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -345,7 +364,7 @@ function Overview() {
 
         {/* Quick actions */}
         <section className="rounded-2xl glass p-5 lg:p-6">
-          <h3 className="text-base font-semibold mb-4">{t("ov.quick")}</h3>
+          <h2 className="text-base font-semibold mb-4">{t("ov.quick")}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {quickActions.map((a) =>
               a.locked ? (
@@ -402,7 +421,7 @@ function Overview() {
           <div className="xl:col-span-2 rounded-2xl glass p-5 lg:p-6">
             <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
               <div>
-                <h3 className="text-base font-semibold">{t("chart.pipeline")}</h3>
+                <h2 className="text-base font-semibold">{t("chart.pipeline")}</h2>
                 <p className="text-xs text-muted-foreground">{t("chart.pipelineSub")}</p>
               </div>
               <div className="flex items-center gap-2 text-xs">
@@ -453,7 +472,7 @@ function Overview() {
             <div className="relative">
               <div className="flex items-center gap-2 mb-1">
                 <Sparkles className="h-4 w-4 text-primary" />
-                <h3 className="text-base font-semibold">{t("ai.insights")}</h3>
+                <h2 className="text-base font-semibold">{t("ai.insights")}</h2>
               </div>
               <p className="text-xs text-muted-foreground mb-4">
                 {tier === "free"
@@ -508,7 +527,7 @@ function Overview() {
         <div className="rounded-2xl glass p-5 lg:p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-base font-semibold">{t("top.title")}</h3>
+              <h2 className="text-base font-semibold">{t("top.title")}</h2>
               <p className="text-xs text-muted-foreground">{t("top.sub")}</p>
             </div>
             <Link
@@ -577,7 +596,7 @@ function Overview() {
         <section aria-labelledby="pricing-title" className="space-y-4">
           <div className="flex items-end justify-between gap-3 flex-wrap">
             <div>
-              <h3 id="pricing-title" className="text-base font-semibold">{t("pricing.title")}</h3>
+              <h2 id="pricing-title" className="text-base font-semibold">{t("pricing.title")}</h2>
               <p className="text-xs text-muted-foreground">{t("pricing.sub")}</p>
             </div>
             <span className="text-[11px] text-muted-foreground">

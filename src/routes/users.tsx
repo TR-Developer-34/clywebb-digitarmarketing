@@ -11,7 +11,9 @@ import { ShieldCheck, Sparkles, User as UserIcon, Search as SearchIcon, RefreshC
 
 export const Route = createFileRoute("/users")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/users" }],
     meta: [
+      { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/users" },
       { title: "Kullanıcı Yönetimi — ClyWebb" },
       { name: "description", content: "Moderatörler için kullanıcı listesi, rol atama ve beta yetkilendirmesi." },
       { name: "robots", content: "noindex" },

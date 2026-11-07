@@ -17,7 +17,9 @@ import { KvkkRightsSection } from "@/components/kvkk-rights";
 
 export const Route = createFileRoute("/moderator")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/moderator" }],
     meta: [
+      { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/moderator" },
       { title: "Moderatör Paneli — ClyWebb" },
       { name: "description", content: "Bekleyen paket yükseltmeleri, ClyBot sohbetleri ve işletme listesi yönetimi." },
       { property: "og:title", content: "Moderatör Paneli — ClyWebb" },

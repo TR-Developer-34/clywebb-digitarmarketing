@@ -35,7 +35,9 @@ type Preset = "noSite" | "hot" | "bigDeal" | "fresh";
 
 export const Route = createFileRoute("/search")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/search" }],
     meta: [
+      { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/search" },
       { title: "İşletme Ara — ClyWebb" },
       {
         name: "description",
@@ -223,6 +225,7 @@ function SearchPage() {
             <div className="relative flex-1 min-w-0">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
+                aria-label={t("search.placeholder")}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t("search.placeholder")}
@@ -274,6 +277,7 @@ function SearchPage() {
               {t("search.scoreAtLeast")}
             </div>
             <input
+              aria-label={t("search.placeholder") + " — min. skor"}
               type="range"
               min={0}
               max={100}
@@ -639,6 +643,7 @@ function FilterSelect({
 }) {
   return (
     <select
+      aria-label={options[0] ?? "Filtre"}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       className="h-11 px-3 rounded-xl bg-white/[0.04] border border-border focus:border-primary/50 focus:outline-none text-sm appearance-none cursor-pointer min-w-[140px]"
@@ -673,6 +678,7 @@ function RangeField({
     <div className="flex items-center gap-3">
       <span className="text-xs text-muted-foreground w-28 shrink-0">{label}</span>
       <input
+        aria-label={label}
         type="range"
         min={min}
         max={max}

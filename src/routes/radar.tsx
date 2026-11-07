@@ -13,7 +13,9 @@ import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/radar")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/radar" }],
     meta: [
+      { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/radar" },
       { title: "Radar — ClyWebb" },
       {
         name: "description",
