@@ -15,7 +15,9 @@ import {
 import { BrandWordmark } from "@/components/brand";
 export const Route = createFileRoute("/clywebb")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/clywebb" }],
     meta: [
+      { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/clywebb" },
       { title: "ClyWebb — Dijital Büyüme Stüdyosu" },
       {
         name: "description",

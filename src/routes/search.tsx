@@ -35,7 +35,9 @@ type Preset = "noSite" | "hot" | "bigDeal" | "fresh";
 
 export const Route = createFileRoute("/search")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/search" }],
     meta: [
+      { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/search" },
       { title: "İşletme Ara — ClyWebb" },
       {
         name: "description",

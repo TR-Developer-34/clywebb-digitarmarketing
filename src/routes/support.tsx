@@ -24,7 +24,9 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/support")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/support" }],
     meta: [
+      { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/support" },
       { title: "Destek Kutusu — ClyWebb" },
       {
         name: "description",

@@ -5,7 +5,9 @@ import { ShieldCheck, Mail, FileText, Lock, UserCheck, Globe2 } from "lucide-rea
 
 export const Route = createFileRoute("/kvkk")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/kvkk" }],
     meta: [
+      { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/kvkk" },
       { title: "KVKK & Gizlilik — ClyWebb" },
       {
         name: "description",

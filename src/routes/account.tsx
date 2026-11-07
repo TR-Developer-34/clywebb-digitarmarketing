@@ -12,7 +12,9 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/account")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/account" }],
     meta: [
+      { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/account" },
       { title: "Hesabım — ClyWebb" },
       { name: "description", content: "Paketiniz, ödeme geçmişiniz ve ClyBot sohbetleriniz tek panelde." },
       { property: "og:title", content: "Hesabım — ClyWebb" },

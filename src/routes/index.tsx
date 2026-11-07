@@ -164,7 +164,9 @@ function AiCostsSection() {
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/" }],
     meta: [
+      { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/" },
       { title: "ClyWebb — AI Business Intelligence Dashboard" },
       {
         name: "description",

@@ -13,7 +13,9 @@ import { consumeDiscoverView, getDiscoverStatus, type DiscoverStatus } from "@/l
 
 export const Route = createFileRoute("/discover")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/discover" }],
     meta: [
+      { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/discover" },
       { title: "Keşfet — ClyWebb" },
       { name: "description", content: "Türkiye genelinde trend şehirler, sektörler ve harita üzerinde serbest işletme keşfi." },
     ],

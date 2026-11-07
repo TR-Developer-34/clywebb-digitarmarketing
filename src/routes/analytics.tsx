@@ -23,7 +23,9 @@ import {
 
 export const Route = createFileRoute("/analytics")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/analytics" }],
     meta: [
+      { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/analytics" },
       { title: "Analitik — ClyWebb" },
       {
         name: "description",
