@@ -69,6 +69,8 @@ export const getDiscoverStatus = createServerFn({ method: "GET" })
       .eq("user_id", context.userId)
       .maybeSingle();
     const bonus = cred?.roam_credits ?? 0;
+    const { data: staff } = await context.supabase.rpc("is_staff");
+    if (staff) return { tier, used: 0, limit: 9999, remaining: 9999 };
     return { tier, used, limit, remaining: Math.max(0, limit - used) + bonus };
   });
 
