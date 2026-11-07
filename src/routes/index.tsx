@@ -180,6 +180,23 @@ export const Route = createFileRoute("/")({
           "Discover, score, and convert businesses that need digital marketing services — powered by AI.",
       },
     ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify([
+          { "@context": "https://schema.org", "@type": "WebSite", name: "ClyWebb", url: "https://clywebb-digitarmarketing.lovable.app/" },
+          { "@context": "https://schema.org", "@type": "Organization", name: "ClyWebb", url: "https://clywebb-digitarmarketing.lovable.app/" },
+          {
+            "@context": "https://schema.org",
+            "@type": "Service",
+            name: "ClyWebb yapay zekâ ile müşteri bulma",
+            serviceType: "Lead generation and business intelligence",
+            areaServed: "TR",
+            provider: { "@type": "Organization", name: "ClyWebb" },
+          },
+        ]),
+      },
+    ],
   }),
   component: Overview,
 });

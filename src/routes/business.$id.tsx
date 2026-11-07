@@ -23,10 +23,19 @@ import {
 export const Route = createFileRoute("/business/$id")({
   head: ({ params }) => {
     const b = businesses.find((x) => x.id === params.id);
+    const url = `https://clywebb-digitarmarketing.lovable.app/business/${params.id}`;
+    const desc = b
+      ? `${b.name} (${b.city}) için yapay zekâ destekli fırsat analizi: dijital ihtiyaçlar, skor ve rekabet.`
+      : "ClyWebb işletme detayı: yapay zekâ destekli fırsat analizi, dijital ihtiyaçlar ve rekabet skoru.";
     return {
+      links: [{ rel: "canonical", href: url }],
       meta: [
-        { title: `${b?.name ?? "Business"} — ClyWebb` },
-        { name: "description", content: b ? `AI opportunity analysis for ${b.name} in ${b.city}.` : "Business detail" },
+        { title: `${b?.name ?? "İşletme"} — ClyWebb` },
+        { name: "description", content: desc },
+        { property: "og:title", content: `${b?.name ?? "İşletme"} — ClyWebb` },
+        { property: "og:description", content: desc },
+        { property: "og:url", content: url },
+        { property: "og:type", content: "article" },
       ],
     };
   },

@@ -1,0 +1,12 @@
+# ClyWebb
+
+> Dijital pazarlamacıların ve ajansların, hizmetlerine ihtiyaç duyan işletmeleri yapay zekâ ile bulup müşteriye dönüştürdüğü uygulama.
+
+ClyWebb, Türkiye genelinde işletmeleri tarar, dijital ihtiyaçlarını puanlar ve paketlere göre detaylı fırsat analizleri sunar.
+
+## Pages
+
+- [Ana sayfa](/): Genel bakış ve özellikler.
+- [Pro paket](/plans/pro): Pro paketin kapsamı ve fiyatı.
+- [Pro Plus paket](/plans/pro-plus): Pro Plus paketin kapsamı ve fiyatı.
+- [KVKK](/kvkk): Kişisel verilerin korunması aydınlatma metni.
