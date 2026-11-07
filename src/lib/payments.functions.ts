@@ -150,7 +150,19 @@ export const capturePaypal = createServerFn({ method: "POST" })
     const payments = await import("@/lib/payments.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
+    // Sahiplik kontrolü: yakalamadan önce siparişin bu kullanıcıya ait olduğunu doğrula.
+    const ref = await payments.getPaypalOrderRef(data.orderId);
+    if (!ref) return { ok: false };
+    const { data: owned } = await supabaseAdmin
+      .from("payment_orders")
+      .select("user_id, status")
+      .eq("merchant_oid", ref)
+      .eq("provider", "paypal")
+      .maybeSingle();
+    if (!owned || owned.user_id !== context.userId || owned.status !== "pending") return { ok: false };
+
     const res = await payments.capturePaypalOrder(data.orderId);
+    if (res.ok && res.merchantOid !== ref) return { ok: false };
     if (!res.ok) {
       console.error("[payments] paypal capture failed:", res.error);
       return { ok: false };

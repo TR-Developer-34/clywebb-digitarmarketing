@@ -196,6 +196,21 @@ export async function createPaypalCheckout(args: {
 }
 
 /** PayPal ödemesini tahsil eder; başarılıysa merchantOid döner. */
+/** PayPal siparişinin bizim referansımızı (custom_id) yakalamadan önce okur. */
+export async function getPaypalOrderRef(orderId: string): Promise<string | null> {
+  if (!/^[A-Za-z0-9-]{5,64}$/.test(orderId)) return null;
+  const env = paypalEnv();
+  if (!env) return null;
+  const token = await paypalToken(env);
+  if (!token) return null;
+  const res = await fetch(`${env.base}/v2/checkout/orders/${orderId}`, {
+    headers: { authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) return null;
+  const json = (await res.json()) as { purchase_units?: { custom_id?: string }[] };
+  return json.purchase_units?.[0]?.custom_id ?? null;
+}
+
 export async function capturePaypalOrder(
   orderId: string,
 ): Promise<{ ok: true; merchantOid: string } | { ok: false; error: string }> {
