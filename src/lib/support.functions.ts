@@ -172,7 +172,8 @@ export const sendSupportMessage = createServerFn({ method: "POST" })
             ? "Şu anda yanıt üretemiyorum, sorununuzu bir yetkiliye aktarıyorum. En kısa sürede dönüş yapılacak."
             : raw.replace(ESCALATE_TAG, "").trim();
 
-        await context.supabase.from("support_messages").insert({
+        const { supabaseAdmin: botDb } = await import("@/integrations/supabase/client.server");
+        await botDb.from("support_messages").insert({
           thread_id: thread.id,
           role: "bot",
           content,
@@ -212,12 +213,14 @@ export const escalateThread = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }): Promise<{ ok: boolean }> => {
-    const { error } = await context.supabase
+    const { data: updated, error } = await context.supabase
       .from("support_threads")
       .update({ status: "escalated" })
-      .eq("id", data.threadId);
-    if (error) return { ok: false };
-    await context.supabase.from("support_messages").insert({
+      .eq("id", data.threadId)
+      .select("id");
+    if (error || !updated?.length) return { ok: false };
+    const { supabaseAdmin: sysDb } = await import("@/integrations/supabase/client.server");
+    await sysDb.from("support_messages").insert({
       thread_id: data.threadId,
       role: "system",
       content: "Sohbet yetkili moderatöre aktarıldı.",
