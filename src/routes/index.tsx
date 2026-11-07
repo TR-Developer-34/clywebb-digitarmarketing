@@ -103,7 +103,7 @@ function AiCostsSection() {
             <Calculator className="h-4 w-4 text-primary" />
             <h2 id="costs-title" className="text-base font-semibold">
               {t("costs.title")}
-            </h3>
+            </h2>
             <Badge variant="primary">{t("costs.live")}</Badge>
           </div>
           <p className="text-xs text-muted-foreground mt-1">
