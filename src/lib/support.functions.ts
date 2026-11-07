@@ -213,11 +213,12 @@ export const escalateThread = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }): Promise<{ ok: boolean }> => {
-    const { error } = await context.supabase
+    const { data: updated, error } = await context.supabase
       .from("support_threads")
       .update({ status: "escalated" })
-      .eq("id", data.threadId);
-    if (error) return { ok: false };
+      .eq("id", data.threadId)
+      .select("id");
+    if (error || !updated?.length) return { ok: false };
     const { supabaseAdmin: sysDb } = await import("@/integrations/supabase/client.server");
     await sysDb.from("support_messages").insert({
       thread_id: data.threadId,
