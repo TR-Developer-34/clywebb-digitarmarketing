@@ -37,7 +37,7 @@ export function StatCard({
           <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider truncate">
             {label}
           </p>
-          <p className="mt-2 text-2xl lg:text-3xl font-bold tracking-tight">{value}</p>
+          <p className="mt-2 text-2xl lg:text-3xl font-bold tracking-tight truncate" title={value}>{value}</p>
           {delta && (
             <p
               className={cn(
