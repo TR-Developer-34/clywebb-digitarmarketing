@@ -830,6 +830,24 @@ export function fmtMoney(n: number) {
   return `₺${abs < 100 ? tryFmt2.format(n) : tryFmt0.format(n)}`;
 }
 
+/** Compact money for large dashboard figures: ₺444,7 Mn / $13.1M. */
+export function fmtMoneyCompact(n: number) {
+  if (_currentLang === "en") {
+    const usd = n / USD_TRY;
+    const abs = Math.abs(usd);
+    if (abs >= 1e9) return `$${(usd / 1e9).toFixed(1)}B`;
+    if (abs >= 1e6) return `$${(usd / 1e6).toFixed(1)}M`;
+    if (abs >= 1e3) return `$${(usd / 1e3).toFixed(1)}K`;
+    return fmtMoney(n);
+  }
+  const abs = Math.abs(n);
+  const tr1 = (v: number) => v.toFixed(1).replace(".", ",");
+  if (abs >= 1e9) return `₺${tr1(n / 1e9)} Mr`;
+  if (abs >= 1e6) return `₺${tr1(n / 1e6)} Mn`;
+  if (abs >= 1e3) return `₺${tr1(n / 1e3)} B`;
+  return fmtMoney(n);
+}
+
 const numFmt = new Intl.NumberFormat("tr-TR");
 export function fmtNum(n: number) {
   return numFmt.format(n);
