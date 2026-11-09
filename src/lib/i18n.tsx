@@ -181,7 +181,7 @@ const tr: Dict = {
   "profile.guestBody": "Profilinizi düzenlemek ve verilerinizi kaydetmek için giriş yapın.",
 
 
-  "overview.title": "Genel Bakış",
+  "overview.title": "İşletme Fırsatlarını Keşfedin",
   "overview.subtitle": "Pazarınızdan gerçek zamanlı yapay zekâ sinyalleri",
   "overview.newScan": "Yeni tarama",
   "stat.analyzed": "Analiz Edilen İşletme",
