@@ -2,7 +2,7 @@
 export function DotIo({ className = "" }: { className?: string }) {
   return (
     <span
-      className={`ml-1.5 inline-flex items-center self-center rounded-full bg-gradient-to-r from-primary to-chart-3 px-2 py-[2px] text-[0.42em] font-extrabold lowercase tracking-[0.14em] text-primary-foreground shadow-[var(--shadow-glow)] ${className}`}
+      className={`ml-1.5 inline-flex items-center self-center rounded-sm bg-foreground px-1.5 py-1 text-[0.5em] leading-none font-bold lowercase tracking-normal text-background ${className}`}
     >
       .io
     </span>
@@ -18,7 +18,7 @@ export function BrandWordmark({
   className?: string;
 }) {
   return (
-    <span className={`inline-flex items-baseline font-bold tracking-tight ${className}`}>
+    <span className={`inline-flex items-baseline font-bold tracking-normal ${className}`}>
       Cly<span className="gradient-text">{name}</span>
       <DotIo />
     </span>

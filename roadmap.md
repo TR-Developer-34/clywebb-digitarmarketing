@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Done
+- [ ] Current request: remove PRO PLAN label, simplify .io badge, tier-aware upgrade invitations, improve navigation, refine Pro color
 - [x] Radar distance: Free 750 m, Pro 2 km, Pro Plus 5 km (also enforced on server)
 - [x] Monthly scans: Pro 100, Pro Plus 250
 - [x] Dark mode open to everyone; Pro gets new Mars theme
