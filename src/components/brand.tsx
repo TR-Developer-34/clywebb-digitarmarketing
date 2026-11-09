@@ -2,7 +2,7 @@
 export function DotIo({ className = "" }: { className?: string }) {
   return (
     <span
-      className={`ml-1 inline-flex items-center rounded-md border border-primary/40 bg-gradient-to-r from-primary/25 to-chart-3/25 px-1.5 py-[1px] align-middle text-[0.5em] font-bold lowercase tracking-[0.22em] text-primary shadow-[var(--shadow-glow)] ${className}`}
+      className={`ml-1.5 inline-flex items-center self-center rounded-full bg-gradient-to-r from-primary to-chart-3 px-2 py-[2px] text-[0.42em] font-extrabold lowercase tracking-[0.14em] text-primary-foreground shadow-[var(--shadow-glow)] ${className}`}
     >
       .io
     </span>
