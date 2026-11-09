@@ -181,7 +181,7 @@ const tr: Dict = {
   "profile.guestBody": "Profilinizi düzenlemek ve verilerinizi kaydetmek için giriş yapın.",
 
 
-  "overview.title": "Genel Bakış",
+  "overview.title": "İşletme Fırsatlarını Keşfedin",
   "overview.subtitle": "Pazarınızdan gerçek zamanlı yapay zekâ sinyalleri",
   "overview.newScan": "Yeni tarama",
   "stat.analyzed": "Analiz Edilen İşletme",
@@ -553,7 +553,7 @@ const en: Dict = {
   "profile.guestTitle": "Sign in to your account",
   "profile.guestBody": "Sign in to edit your profile and save your data.",
 
-  "overview.title": "Overview",
+  "overview.title": "Discover Business Leads",
   "overview.subtitle": "Real-time AI signals across your market",
   "overview.newScan": "New scan",
   "stat.analyzed": "Businesses Analyzed",
