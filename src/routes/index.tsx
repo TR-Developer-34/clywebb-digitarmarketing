@@ -15,7 +15,7 @@ import { TierBadge } from "@/components/tier-badge";
 import { MetricBar } from "@/components/metric-bar";
 
 import { businesses, growthSeries } from "@/lib/mock-data";
-import { useI18n, fmtMoney, fmtNum, tIndustry, tCity } from "@/lib/i18n";
+import { useI18n, fmtMoney, fmtMoneyCompact, fmtNum, tIndustry, tCity } from "@/lib/i18n";
 import { getRealisticCosts } from "@/lib/costs.functions";
 import { getDiscoverStatus } from "@/lib/tier.functions";
 import { useTier, TIER_QUOTAS } from "@/lib/tier";
@@ -315,7 +315,7 @@ function Overview() {
           />
           <StatCard
             label={t("stat.revenue")}
-            value={fmtMoney(Math.round(totalRevenue * 14 * scanMultiplier))}
+            value={fmtMoneyCompact(Math.round(totalRevenue * 14 * scanMultiplier))}
             delta="+11.7%"
             icon={<Wallet className="h-5 w-5" />}
           />
