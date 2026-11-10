@@ -48,6 +48,7 @@
 }
 
 :root {
+  --theme-pro-preview: linear-gradient(135deg, oklch(0.18 0.006 160), oklch(0.72 0.15 162));
   --radius: 0.875rem;
 
   /* Deep space dark theme */
@@ -309,54 +310,49 @@ html.theme-white .gradient-text {
   box-shadow: var(--shadow-glow);
 }
 
-/* Pro — Mars: koyu kızıl-toprak zemin, yumuşak pas/turuncu vurgular */
+/* Pro — emerald accents on neutral graphite; retain the saved theme identifier. */
 html.theme-mars {
-  --background: oklch(0.15 0.025 35);
-  --foreground: oklch(0.96 0.015 60);
-  --card: oklch(0.19 0.03 35);
-  --card-foreground: oklch(0.96 0.015 60);
-  --popover: oklch(0.17 0.028 35);
-  --popover-foreground: oklch(0.96 0.015 60);
-  --primary: oklch(0.70 0.15 40);
-  --primary-foreground: oklch(0.14 0.02 35);
-  --secondary: oklch(0.23 0.035 35);
-  --secondary-foreground: oklch(0.95 0.015 60);
-  --muted: oklch(0.21 0.03 35);
-  --muted-foreground: oklch(0.74 0.03 50);
-  --accent: oklch(0.28 0.05 38);
-  --accent-foreground: oklch(0.96 0.015 60);
-  --border: oklch(0.85 0.06 50 / 10%);
-  --input: oklch(0.85 0.06 50 / 12%);
-  --ring: oklch(0.70 0.15 40);
-  --chart-1: oklch(0.70 0.15 40);
-  --chart-2: oklch(0.78 0.12 70);
-  --chart-3: oklch(0.60 0.13 25);
-  --sidebar: oklch(0.12 0.022 35);
-  --sidebar-foreground: oklch(0.93 0.015 60);
-  --sidebar-primary: oklch(0.70 0.15 40);
-  --sidebar-primary-foreground: oklch(0.14 0.02 35);
-  --sidebar-accent: oklch(0.21 0.03 35);
-  --sidebar-accent-foreground: oklch(0.96 0.015 60);
-  --sidebar-border: oklch(0.85 0.06 50 / 10%);
-  --sidebar-ring: oklch(0.70 0.15 40);
-  --gradient-primary: linear-gradient(135deg, oklch(0.66 0.16 38), oklch(0.55 0.14 25));
-  --gradient-glow: radial-gradient(60% 60% at 50% 0%, oklch(0.65 0.15 40 / 0.22), transparent 70%);
-  --shadow-glow: 0 10px 40px -10px oklch(0.60 0.16 38 / 0.5);
+  --background: oklch(0.16 0.004 160);
+  --foreground: oklch(0.97 0.005 160);
+  --card: oklch(0.21 0.006 160);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.76 0.15 162);
+  --primary-foreground: oklch(0.16 0.015 162);
+  --secondary: oklch(0.26 0.006 160);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: oklch(0.74 0.012 160);
+  --accent: oklch(0.30 0.035 162);
+  --accent-foreground: var(--foreground);
+  --border: oklch(0.92 0.015 160 / 14%);
+  --input: oklch(0.92 0.015 160 / 18%);
+  --ring: var(--primary);
+  --chart-1: var(--primary);
+  --chart-2: oklch(0.78 0.12 210);
+  --chart-3: oklch(0.82 0.14 85);
+  --sidebar: oklch(0.18 0.004 160);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --gradient-primary: linear-gradient(135deg, var(--primary), oklch(0.70 0.12 180));
+  --gradient-glow: none;
+  --shadow-glow: 0 4px 16px -8px oklch(0.76 0.15 162 / 25%);
 }
-html.theme-mars body {
-  background-image:
-    radial-gradient(1200px 700px at 80% -10%, oklch(0.55 0.14 38 / 0.16), transparent 60%),
-    radial-gradient(900px 500px at -10% 20%, oklch(0.40 0.10 25 / 0.18), transparent 60%);
+html.theme-mars body { background-image: none; }
+html.theme-mars .glass {
+  background: var(--card) !important;
+  border-color: var(--border) !important;
 }
-html.theme-mars .glass, html.theme-mars [class~="glass"] {
-  background: oklch(0.19 0.03 35 / 0.72) !important;
-  border-color: oklch(0.85 0.06 50 / 0.09) !important;
-}
-html.theme-mars .glass-strong, html.theme-mars [class~="glass-strong"] {
-  background: oklch(0.15 0.025 35 / 0.92) !important;
-  border-color: oklch(0.85 0.06 50 / 0.10) !important;
+html.theme-mars .glass-strong {
+  background: var(--sidebar) !important;
+  border-color: var(--border) !important;
 }
 html.theme-mars .gradient-text {
-  background-image: linear-gradient(135deg, oklch(0.85 0.12 70), oklch(0.68 0.16 38)) !important;
-  -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important;
+  background-image: var(--gradient-primary) !important;
 }

@@ -1,0 +1,5 @@
+# Project conventions
+- Keep next-tier recommendations in a pure presentation helper and reuse one invitation component; this prevents inconsistent offers without changing entitlements.
+- Use intent-based route preloading and retain Query-managed freshness; navigation should warm page code without caching user permissions.
+- Keep theme colors and theme-picker swatches in global semantic CSS tokens so previews match the actual theme.
+- Render business result lists incrementally while keeping filters, map data, counts and exports based on all matching results; large card trees should not delay navigation.

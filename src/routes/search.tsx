@@ -27,6 +27,7 @@ import {
 import { useMemo, useState } from "react";
 import { useTier } from "@/lib/tier";
 import { useAuth } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
 
 type SortKey = "score" | "revenue" | "reviews" | "name" | "employees" | "growth" | "recent";
 type RuleKey = "verified" | "adsActive" | "hasEcommerce" | "chain" | "independent" | "growing" | "stale";
@@ -79,6 +80,7 @@ function SearchPage() {
   const [rules, setRules] = useState<RuleKey[]>([]);
   const [ruleMode, setRuleMode] = useState<"all" | "any">("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [resultPage, setResultPage] = useState({ source: null as typeof allBusinesses | null, count: 24 });
 
 
   const cityLabel = (c: string) => (c === "All cities" ? t("search.allCities") : tCity(t, c));
@@ -188,6 +190,8 @@ function SearchPage() {
     return sorted;
   }, [query, city, industry, minScore, sortKey, website, minRevenue, onlyNew,
     size, competition, minRating, minReviewCount, minSocial, foundedAfter, priceLevel, rules, ruleMode, overrides]);
+  const visibleCount = resultPage.source === results ? resultPage.count : 24;
+  const displayedResults = results.slice(0, visibleCount);
 
   const sortLabel = (k: SortKey) => ({
     score: tr ? "Skor (yüksek → düşük)" : "Score (high → low)",
@@ -533,7 +537,7 @@ function SearchPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {results.map((b) => (
+                    {displayedResults.map((b) => (
                       <tr key={b.id} className="border-b border-border last:border-0 hover:bg-primary/5">
                         <td className="px-4 py-3">
                           <Link to="/business/$id" params={{ id: b.id }} className="font-medium hover:text-primary">
@@ -561,7 +565,7 @@ function SearchPage() {
 
             {results.length > 0 && view === "grid" && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lg:gap-4">
-                {results.map((b) => (
+                {displayedResults.map((b) => (
                   <Link
                     key={b.id}
                     to="/business/$id"
@@ -620,6 +624,13 @@ function SearchPage() {
                     </div>
                   </Link>
                 ))}
+              </div>
+            )}
+            {visibleCount < results.length && (
+              <div className="mt-4 flex justify-center">
+                <Button variant="outline" onClick={() => setResultPage({ source: results, count: visibleCount + 24 })}>
+                  {tr ? "Daha fazla işletme" : "More businesses"}<ChevronDown />
+                </Button>
               </div>
             )}
           </div>

@@ -174,6 +174,8 @@ export const Route = createFileRoute("/")({
           "ClyWebb uses AI to discover high-intent businesses across Türkiye and turn them into qualified leads.",
       },
       { property: "og:title", content: "ClyWebb — AI Business Intelligence" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         property: "og:description",
         content:

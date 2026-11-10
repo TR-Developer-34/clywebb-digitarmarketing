@@ -9,6 +9,10 @@ export const Route = createFileRoute("/kvkk")({
     meta: [
       { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/kvkk" },
       { title: "KVKK & Gizlilik — ClyWebb" },
+      { property: "og:title", content: "KVKK & Gizlilik — ClyWebb" },
+      { property: "og:description", content: "ClyWebb kişisel veri işleme amaçları ve KVKK kapsamındaki haklarınız." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         name: "description",
         content:

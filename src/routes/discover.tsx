@@ -17,6 +17,10 @@ export const Route = createFileRoute("/discover")({
     meta: [
       { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/discover" },
       { title: "Keşfet — ClyWebb" },
+      { property: "og:title", content: "Keşfet — ClyWebb" },
+      { property: "og:description", content: "Trend şehirlerde ve sektörlerde yeni ClyWebb işletme fırsatlarını keşfedin." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "description", content: "Türkiye genelinde trend şehirler, sektörler ve harita üzerinde serbest işletme keşfi." },
     ],
   }),

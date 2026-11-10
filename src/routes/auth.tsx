@@ -12,6 +12,10 @@ export const Route = createFileRoute("/auth")({
     meta: [
       { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/auth" },
       { title: "Giriş — ClyWebb" },
+      { property: "og:title", content: "Giriş — ClyWebb" },
+      { property: "og:description", content: "İşletme fırsatlarını keşfetmek için ClyWebb hesabınıza giriş yapın veya kayıt olun." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "description", content: "ClyWebb hesabınıza giriş yapın veya yeni bir hesap oluşturun." },
     ],
   }),

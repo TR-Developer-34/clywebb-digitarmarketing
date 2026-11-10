@@ -14,7 +14,6 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { I18nProvider } from "../lib/i18n";
 import { AuthProvider } from "../lib/auth";
 import { TierProvider } from "../lib/tier";
-import { SplashScreen } from "../components/splash-screen";
 import { ClyBot } from "../components/clybot";
 import { Toaster } from "../components/ui/sonner";
 
@@ -94,8 +93,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:site", content: "@Lovable" },
       { name: "twitter:title", content: "ClyWebb — Yapay Zekâ ile Müşteri Bulma" },
       { name: "twitter:description", content: "Dijital marketinde müşteri bulmayı en kısa süreye indiren uygulama" },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/493f297b-66d6-44b2-aefe-a00cdb571d7c" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/493f297b-66d6-44b2-aefe-a00cdb571d7c" },
     ],
     links: [
       {
@@ -132,7 +129,6 @@ function RootComponent() {
       <I18nProvider>
         <AuthProvider>
           <TierProvider>
-            <SplashScreen />
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
             <ClyBot />

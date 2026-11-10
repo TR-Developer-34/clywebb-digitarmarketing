@@ -17,6 +17,10 @@ export const Route = createFileRoute("/profile")({
     meta: [
       { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/profile" },
       { title: "Profil — ClyWebb" },
+      { property: "og:title", content: "Profil — ClyWebb" },
+      { property: "og:description", content: "ClyWebb hesap bilgileri, abonelik ve tema ayarları." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "description", content: "Hesap, şirket bilgileri, bildirim ve uygulama ayarları, KVKK ve gizlilik." },
     ],
   }),
@@ -285,7 +289,7 @@ function TierAndThemeSection() {
   const themes: { id: Theme; label: string; swatch: string }[] = [
     { id: "white", label: lang === "tr" ? "Beyaz (Free)" : "White (Free)", swatch: "linear-gradient(135deg,#ffffff,#e2e8f0)" },
     { id: "navy", label: lang === "tr" ? "Koyu mod (herkes)" : "Dark mode (everyone)", swatch: "linear-gradient(135deg,#000000,#1f1f1f)" },
-    { id: "mars", label: lang === "tr" ? "Mars (Pro)" : "Mars (Pro)", swatch: "linear-gradient(135deg,#3a1a10,#c2562a,#e8a15a)" },
+    { id: "mars", label: lang === "tr" ? "Zümrüt (Pro)" : "Emerald (Pro)", swatch: "var(--theme-pro-preview)" },
     { id: "space", label: lang === "tr" ? "Uzay Teması (Pro Plus)" : "Space Theme (Pro Plus)", swatch: "linear-gradient(135deg,#1a1046,#7c3aed,#ec4899)" },
   ];
 

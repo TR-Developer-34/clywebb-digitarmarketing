@@ -15,6 +15,10 @@ export const Route = createFileRoute("/users")({
     meta: [
       { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/users" },
       { title: "Kullanıcı Yönetimi — ClyWebb" },
+      { property: "og:title", content: "Kullanıcı Yönetimi — ClyWebb" },
+      { property: "og:description", content: "ClyWebb yetkili kullanıcı ve rol yönetimi." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "description", content: "Moderatörler için kullanıcı listesi, rol atama ve beta yetkilendirmesi." },
       { name: "robots", content: "noindex" },
     ],

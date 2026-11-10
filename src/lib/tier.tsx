@@ -83,6 +83,7 @@ export function TierProvider({ children }: { children: ReactNode }) {
       }
       const res = await getMyTier();
       setTierState(res.tier);
+      setThemeState(readTheme(defaultThemeForTier(res.tier)));
     } catch {
       setTierState("free");
     } finally {

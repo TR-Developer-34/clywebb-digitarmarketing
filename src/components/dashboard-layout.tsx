@@ -27,6 +27,7 @@ import { TierBadge } from "@/components/tier-badge";
 import { AnnouncementsBell } from "@/components/announcements-bell";
 import { BrandWordmark } from "@/components/brand";
 import { UsageMeter } from "@/components/usage-meter";
+import { UpgradeInvitation } from "@/components/upgrade-invitation";
 
 export function DashboardLayout({
   children,
@@ -110,7 +111,10 @@ export function DashboardLayout({
           </div>
         </header>
 
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 lg:py-8">{children}</main>
+        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+          <div className="mb-4 flex justify-end lg:hidden"><UpgradeInvitation compact /></div>
+          {children}
+        </main>
         <KvkkConsentGate />
       </div>
     </div>
@@ -274,22 +278,7 @@ function SidebarInner({
 
       <UsageMeter variant="block" />
 
-      <div className="m-3 p-4 rounded-2xl glass relative overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-60"
-          style={{ background: "var(--gradient-glow)" }}
-        />
-        <div className="relative">
-          <div className="flex items-center gap-2 text-xs font-semibold text-primary uppercase tracking-wider">
-            <Sparkles className="h-3.5 w-3.5" /> {t("pro.title")}
-          </div>
-          <p className="mt-2 text-sm font-medium">{t("pro.headline")}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{t("pro.body")}</p>
-          <button className="mt-3 w-full py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-chart-3 text-primary-foreground hover:opacity-90 transition">
-            {t("pro.cta")}
-          </button>
-        </div>
-      </div>
+      <UpgradeInvitation />
     </>
   );
 }

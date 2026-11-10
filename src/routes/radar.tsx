@@ -17,6 +17,10 @@ export const Route = createFileRoute("/radar")({
     meta: [
       { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/radar" },
       { title: "Radar — ClyWebb" },
+      { property: "og:title", content: "Radar — ClyWebb" },
+      { property: "og:description", content: "Yakındaki işletmeleri haritada keşfedin ve dijital pazarlama fırsatlarını inceleyin." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         name: "description",
         content:
