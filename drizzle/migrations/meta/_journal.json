@@ -64,6 +64,13 @@
       "when": 1794013950751,
       "tag": "0008_business_overrides_contact_gate",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796213967274,
+      "tag": "0009_page_logs_and_live_announcements",
+      "breakpoints": true
     }
   ]
 }

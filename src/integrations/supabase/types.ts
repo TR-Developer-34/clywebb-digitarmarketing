@@ -24,10 +24,12 @@ export type Database = {
           ip_address: string | null
           latitude: number | null
           longitude: number | null
+          path: string | null
           region: string | null
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           city?: string | null
@@ -37,6 +39,7 @@ export type Database = {
           ip_address?: string | null
           latitude?: number | null
           longitude?: number | null
+          path?: string | null
           region?: string | null
           user_agent?: string | null
           user_id: string
@@ -50,6 +53,7 @@ export type Database = {
           ip_address?: string | null
           latitude?: number | null
           longitude?: number | null
+          path?: string | null
           region?: string | null
           user_agent?: string | null
           user_id?: string
@@ -60,19 +64,20 @@ export type Database = {
         Row: {
           generated_at: string
           key: string
-          payload: Json
+          payload: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           generated_at?: string
           key: string
-          payload: Json
+          payload: NonNullable<Json>
           updated_at?: string
         }
         Update: {
           generated_at?: string
           key?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
@@ -88,6 +93,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -123,6 +129,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           business_id: string
           city?: string | null
@@ -164,6 +171,7 @@ export type Database = {
           user_id: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           business_name: string
           city?: string | null
@@ -201,6 +209,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           month: string
@@ -224,6 +233,7 @@ export type Database = {
           note: string | null
           target_user: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor: string
@@ -253,6 +263,7 @@ export type Database = {
           thread_id: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           channels?: string[]
@@ -297,6 +308,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           addon_pack?: string | null
           amount_try: number
@@ -331,6 +343,7 @@ export type Database = {
           key: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           key: string
@@ -358,6 +371,7 @@ export type Database = {
           updated_at: string
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string | null
@@ -395,6 +409,7 @@ export type Database = {
           user_id: string
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           bucket: string
           count?: number
@@ -415,6 +430,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           tier?: string
           updated_at?: string
@@ -436,6 +452,7 @@ export type Database = {
           role: string
           thread_id: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           content: string
@@ -474,6 +491,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assigned_to?: string | null
           created_at?: string
@@ -506,6 +524,7 @@ export type Database = {
           user_id: string
           view_credits: number
         }
+        ComputedFields: never
         Insert: {
           roam_credits?: number
           scan_credits?: number
@@ -529,6 +548,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -560,9 +580,9 @@ export type Database = {
         }
         Returns: boolean
       }
-      consume_discover_view: { Args: never; Returns: Json }
+      consume_discover_view: { Args: Record<PropertyKey, never>; Returns: Json }
       get_business_overrides: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           business_id: string
           city: string
@@ -574,7 +594,7 @@ export type Database = {
           phone: string
         }[]
       }
-      get_my_tier: { Args: never; Returns: string }
+      get_my_tier: { Args: Record<PropertyKey, never>; Returns: string }
       grant_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -589,7 +609,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_staff: { Args: never; Returns: boolean }
+      is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       kvkk_correct_profile: {
         Args: {
           _city: string
@@ -611,7 +631,7 @@ export type Database = {
         Returns: undefined
       }
       list_moderator_targets: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           email: string
           last_seen: string
@@ -619,8 +639,11 @@ export type Database = {
           user_id: string
         }[]
       }
-      request_beta_role: { Args: never; Returns: undefined }
-      revoke_beta_role: { Args: never; Returns: undefined }
+      request_beta_role: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      revoke_beta_role: { Args: Record<PropertyKey, never>; Returns: undefined }
       revoke_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

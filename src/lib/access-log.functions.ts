@@ -89,11 +89,12 @@ async function resolveGeo(h: Headers, ip: string | null): Promise<Geo> {
  */
 export const recordAccess = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { action: "sign_in" | "sign_up"; userAgent?: string }) => {
-    if (input?.action !== "sign_in" && input?.action !== "sign_up") {
+  .inputValidator((input: { action: "sign_in" | "sign_up" | "page_view"; userAgent?: string; path?: string }) => {
+    if (input?.action !== "sign_in" && input?.action !== "sign_up" && input?.action !== "page_view") {
       throw new Error("Invalid action");
     }
-    return { action: input.action, userAgent: (input.userAgent ?? "").slice(0, 400) };
+    const path = typeof input.path === "string" && input.path.startsWith("/") ? input.path.slice(0, 200) : null;
+    return { action: input.action, userAgent: (input.userAgent ?? "").slice(0, 400), path };
   })
   .handler(async ({ data, context }): Promise<{ ok: boolean }> => {
     const headers = getRequestHeaders() as unknown as Headers;
@@ -103,6 +104,7 @@ export const recordAccess = createServerFn({ method: "POST" })
     const { error } = await context.supabase.from("access_logs").insert({
       user_id: context.userId,
       action: data.action,
+      path: data.path,
       ip_address: geo.ip,
       country: geo.country,
       region: geo.region,

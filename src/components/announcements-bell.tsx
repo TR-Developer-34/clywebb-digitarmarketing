@@ -50,10 +50,18 @@ export function AnnouncementsBell() {
       if (!cancelled) setItems((data ?? []) as Announcement[]);
     };
     void load();
-    const timer = window.setInterval(load, 120000);
+    const timer = window.setInterval(load, 60000);
+    const channel = supabase
+      .channel(`announcements-${Math.random().toString(36).slice(2)}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "announcements" }, () => void load())
+      .subscribe();
+    const onFocus = () => void load();
+    window.addEventListener("focus", onFocus);
     return () => {
       cancelled = true;
       window.clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+      void supabase.removeChannel(channel);
     };
   }, [user]);
 

@@ -257,6 +257,7 @@ function Toggle({ label, defaultOn, storageKey }: { label: string; defaultOn?: b
     setOn(next);
     if (storageKey) {
       try { localStorage.setItem(`clywebb.${storageKey}`, next ? "1" : "0"); } catch {}
+      if (storageKey === "app.compact") document.documentElement.classList.toggle("compact", next);
     }
   };
   return (

@@ -119,11 +119,11 @@ function PlanDetailPage() {
       label: TR ? "Destek" : "Support",
       value:
         planTier === "free"
-          ? t("pricing.f.emailSupport")
+          ? t("pricing.f.emailSupportNo")
           : planTier === "pro"
             ? t("pricing.f.prioritySupport")
             : t("pricing.f.dedicated"),
-      ok: true,
+      ok: planTier !== "free",
       tt: "pricing.tt.support",
     },
   ];

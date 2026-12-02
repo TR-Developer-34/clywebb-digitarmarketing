@@ -3,8 +3,8 @@
 ## Done
 - [x] Remove PRO PLAN label; solid .io badge; Free→Pro / Pro→Pro Plus invitations; intent preloading and staged business list; emerald Pro palette
 - [ ] Signed-in Pro upgrade invitation verification — needs an active preview account session
-- [x] Radar distance: Free 750 m, Pro 2 km, Pro Plus 5 km (also enforced on server)
-- [x] Monthly scans: Pro 100, Pro Plus 250
+- [x] Radar distance: Free 250 m, Pro 1 km, Pro Plus 2 km; scans Pro 50, Pro Plus 200
+- [x] Add-on prices: roam 100₺, views 125₺/250₺; page-by-page logs; live announcements; compact view
 - [x] Dark mode open to everyone; Pro gets new Mars theme
 - [x] CSV/Excel export Pro Plus only (moderators too)
 
@@ -22,3 +22,4 @@
 - [ ] Audit bots + report area; "engineer bots" limited to safe automatic fixes (data, not code)
 - [ ] Permanent fix for "connection reset"
 - [ ] Morning AI briefing email (yesterday's sales, open support chats) — blocked: needs an email sender domain
+- [ ] Free users verify their own email with a code — needs an email sender domain

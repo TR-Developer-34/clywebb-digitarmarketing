@@ -28,20 +28,20 @@ export const TIER_QUOTAS: Record<
 > = {
   free: {
     monthlyScans: 10,
-    radarRadiusM: 750,
+    radarRadiusM: 250,
     discoverMonthlyViews: 0,
     discoverAllowed: false,
   },
   pro: {
-    monthlyScans: 100,
-    radarRadiusM: 2000,
+    monthlyScans: 50,
+    radarRadiusM: 1000,
     discoverMonthlyViews: 6,
     discoverAllowed: true,
   },
 
   proPlus: {
-    monthlyScans: 250,
-    radarRadiusM: 5000,
+    monthlyScans: 200,
+    radarRadiusM: 2000,
     discoverMonthlyViews: 12,
     discoverAllowed: true,
   },
@@ -93,6 +93,7 @@ export function TierProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setThemeState(readTheme("white"));
+    try { document.documentElement.classList.toggle("compact", localStorage.getItem("clywebb.app.compact") === "1"); } catch {}
     void refreshTier();
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {

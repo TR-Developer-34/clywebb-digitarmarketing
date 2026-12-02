@@ -16,8 +16,8 @@ export function UpgradeInvitation({ compact = false }: { compact?: boolean }) {
   const name = pro ? "Pro" : "Pro Plus";
   const label = lang === "tr" ? `${name}’a geç` : `Upgrade to ${name}`;
   const benefit = lang === "tr"
-    ? pro ? "100 aylık tarama · 2 km radar" : "250 aylık tarama · 5 km radar · CSV/Excel"
-    : pro ? "100 monthly scans · 2 km radar" : "250 monthly scans · 5 km radar · CSV/Excel";
+    ? pro ? "50 aylık tarama · 1 km radar" : "200 aylık tarama · 2 km radar · CSV/Excel"
+    : pro ? "50 monthly scans · 1 km radar" : "200 monthly scans · 2 km radar · CSV/Excel";
   if (compact) return <Button asChild size="sm"><Link to="/plans/$tier" params={{ tier: target }}>{label}<ArrowUpRight /></Link></Button>;
   return (
     <section className="mx-3 my-4 border-t border-border pt-4" aria-label={lang === "tr" ? "Paket yükseltme" : "Plan upgrade"}>

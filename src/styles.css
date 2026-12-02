@@ -356,3 +356,19 @@ html.theme-mars .glass-strong {
 html.theme-mars .gradient-text {
   background-image: var(--gradient-primary) !important;
 }
+
+/* Compact view: denser spacing and smaller type everywhere */
+html.compact { font-size: 14px; }
+html.compact main { padding-top: 1rem; padding-bottom: 1rem; }
+html.compact .space-y-6 > :not(:last-child) { margin-bottom: 1rem; }
+html.compact .p-5, html.compact .p-6, html.compact .lg\:p-6 { padding: 0.875rem; }
+
+/* Animated greeting card */
+.greet-card { border: 1px solid color-mix(in oklab, var(--primary) 25%, transparent); }
+.greet-sheen {
+  background: linear-gradient(110deg, transparent 30%, color-mix(in oklab, var(--primary) 14%, transparent) 50%, transparent 70%);
+  background-size: 250% 100%;
+  animation: greet-sheen 6s ease-in-out infinite;
+}
+@keyframes greet-sheen { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+@media (prefers-reduced-motion: reduce) { .greet-sheen { animation: none; } }

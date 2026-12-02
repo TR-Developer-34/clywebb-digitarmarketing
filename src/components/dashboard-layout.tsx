@@ -17,7 +17,8 @@ import {
   MessageCircle,
   CreditCard,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { recordAccess } from "@/lib/access-log.functions";
 import { KvkkConsentGate } from "@/components/kvkk-consent";
 import { cn } from "@/lib/utils";
 import { useI18n, type Lang } from "@/lib/i18n";
@@ -43,6 +44,14 @@ export function DashboardLayout({
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [mobileOpen, setMobileOpen] = useState(false);
   const { lang, setLang } = useI18n();
+
+  const { user } = useAuth();
+  const lastLogged = useRef<string | null>(null);
+  useEffect(() => {
+    if (!user || lastLogged.current === pathname) return;
+    lastLogged.current = pathname;
+    void recordAccess({ data: { action: "page_view", path: pathname, userAgent: navigator.userAgent } }).catch(() => {});
+  }, [user, pathname]);
 
   const isActive = (to: string, exact?: boolean) =>
     exact ? pathname === to : pathname === to || pathname.startsWith(to + "/");

@@ -273,7 +273,8 @@ function Overview() {
     >
       <div className="space-y-6">
         {/* Tier-aware greeting */}
-        <div className="rounded-2xl glass p-5 lg:p-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="greet-card relative overflow-hidden rounded-2xl glass p-5 lg:p-6 flex flex-wrap items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-500">
+          <span aria-hidden className="greet-sheen pointer-events-none absolute inset-0" />
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-lg lg:text-xl font-bold truncate">
@@ -359,7 +360,7 @@ function Overview() {
               <p className="mt-1 text-xl font-bold tabular-nums">
                 {(quotas.radarRadiusM / 1000).toLocaleString()} km
               </p>
-              <QuotaBar used={quotas.radarRadiusM} limit={5000} />
+              <QuotaBar used={quotas.radarRadiusM} limit={2000} />
             </div>
           </div>
         </section>
@@ -621,7 +622,7 @@ function Overview() {
                   { label: t("pricing.f.aiNo"), ok: false, tt: "pricing.tt.aiNo" },
                   { label: t("pricing.f.exportNo"), ok: false, tt: "pricing.tt.exportNo" },
                   { label: t("pricing.f.apiNo"), ok: false, tt: "pricing.tt.apiNo" },
-                  { label: t("pricing.f.emailSupport"), ok: true, tt: "pricing.tt.support" },
+                  { label: t("pricing.f.emailSupportNo"), ok: false, tt: "pricing.tt.support" },
                 ],
               },
               {
@@ -808,7 +809,7 @@ function Overview() {
                     {
                       label: t("pricing.cf.support"),
                       tt: "pricing.tt.support",
-                      free: t("pricing.f.emailSupport"),
+                      free: t("pricing.f.emailSupportNo"),
                       pro: t("pricing.f.prioritySupport"),
                       proPlus: t("pricing.f.dedicated"),
                       okFree: true, okPro: true, okPlus: true,
