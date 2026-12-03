@@ -212,6 +212,16 @@ function PlanDetailPage() {
             ))}
           </ul>
 
+          {planTier !== "free" && (
+            <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-xl border border-border p-4 text-sm">
+              <div><p className="text-[11px] text-muted-foreground">{TR ? "Ödenecek tutar" : "Total due"}</p><p className="font-bold tabular-nums">{fmtMoney(PRICE[planTier])}</p></div>
+              <div><p className="text-[11px] text-muted-foreground">{TR ? "Aylık tarama" : "Monthly scans"}</p><p className="font-bold tabular-nums">{String(q.monthlyScans)}</p></div>
+              <div><p className="text-[11px] text-muted-foreground">{TR ? "Radar çapı" : "Radar radius"}</p><p className="font-bold tabular-nums">{q.radarRadiusM >= 1000 ? `${q.radarRadiusM / 1000} km` : `${q.radarRadiusM} m`}</p></div>
+              <div><p className="text-[11px] text-muted-foreground">{TR ? "Tarama başı" : "Per scan"}</p><p className="font-bold tabular-nums">{typeof q.monthlyScans === "number" ? fmtMoney(Math.round(PRICE[planTier] / q.monthlyScans)) : "—"}</p></div>
+              <p className="col-span-full text-[11px] text-muted-foreground">{TR ? "Ödeme onaylandığında paketiniz otomatik olarak aktif olur." : "Your plan activates automatically once payment is confirmed."}</p>
+            </div>
+          )}
+
           <div className="mt-6 flex flex-wrap gap-3">
             {isCurrent ? (
               <span className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-primary/15 text-primary">

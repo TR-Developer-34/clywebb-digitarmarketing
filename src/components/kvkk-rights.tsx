@@ -100,6 +100,7 @@ export function KvkkRightsSection({ tr }: { tr: boolean }) {
         <ShieldCheck className="h-4 w-4 text-primary" />
         <h2 className="text-sm font-semibold">{tr ? "KVKK hakları yönetimi" : "KVKK rights management"}</h2>
       </div>
+      <p className="text-[11px] text-muted-foreground mb-3">{tr ? "Her satırda: görüntüle, güncelle, dışa aktar ve kalıcı sil. Bu işlemler yalnızca moderatör ve admin hesaplarıyla yapılabilir; diğer hesaplar sunucu tarafından reddedilir." : "Per row: view, update, export, erase permanently. Only moderator and admin accounts can do this; others are rejected by the server."}</p>
       <div className="grid gap-4 lg:grid-cols-2">
         <div>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr ? "Üye ara (ad)" : "Search member (name)"}
@@ -116,6 +117,7 @@ export function KvkkRightsSection({ tr }: { tr: boolean }) {
                 <button title={tr ? "Görüntüle" : "View"} onClick={() => pick(u, "view")} className="p-1.5 rounded hover:bg-white/10"><Eye className="h-3.5 w-3.5" /></button>
                 <button title={tr ? "Düzelt" : "Correct"} onClick={() => pick(u, "edit")} className="p-1.5 rounded hover:bg-white/10"><Pencil className="h-3.5 w-3.5" /></button>
                 <button title={tr ? "Dışa aktar" : "Export"} onClick={() => void exportJson(u)} className="p-1.5 rounded hover:bg-white/10"><Download className="h-3.5 w-3.5" /></button>
+                <button title={tr ? "Kalıcı sil" : "Erase permanently"} onClick={() => { setSel(u); setMode(null); setEraseArm(true); }} className="p-1.5 rounded hover:bg-destructive/20 text-destructive"><Trash2 className="h-3.5 w-3.5" /></button>
               </li>
             ))}
           </ul>

@@ -1,3 +1,4 @@
+import { EmailVerify } from "@/components/email-verify";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Badge } from "@/components/ui-bits";
@@ -151,6 +152,7 @@ function ProfilePage() {
               <Field label={t("profile.phone")} value={phone} onChange={setPhone} />
               <Field label={t("profile.city")} value={city} onChange={setCity} />
             </div>
+            <div className="mt-3"><EmailVerify /></div>
           </Section>
 
           <Section icon={<Bell className="h-4 w-4" />} title={t("profile.notifications")}>
