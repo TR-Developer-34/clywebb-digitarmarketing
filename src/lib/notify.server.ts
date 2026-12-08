@@ -15,49 +15,8 @@ export function isActive(target: ModeratorTarget) {
   return Date.now() - new Date(target.last_seen).getTime() < ACTIVE_WINDOW_MS;
 }
 
-async function sendEmail(to: string, subject: string, text: string) {
-  const key = process.env["RESEND_API_KEY"];
-  const from = process.env["SUPPORT_FROM_EMAIL"] ?? "ClyWebb <destek@clywebb.io>";
-  if (!key) return false;
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-      body: JSON.stringify({ from, to: [to], subject, text }),
-    });
-    if (!res.ok) console.error("[notify] email failed:", res.status);
-    return res.ok;
-  } catch (e) {
-    console.error("[notify] email error:", e instanceof Error ? e.message : e);
-    return false;
-  }
-}
-
-async function sendSms(to: string, body: string) {
-  const sid = process.env["TWILIO_ACCOUNT_SID"];
-  const token = process.env["TWILIO_AUTH_TOKEN"];
-  const from = process.env["TWILIO_FROM_NUMBER"];
-  if (!sid || !token || !from) return false;
-  try {
-    const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
-      method: "POST",
-      headers: {
-        authorization: `Basic ${Buffer.from(`${sid}:${token}`).toString("base64")}`,
-        "content-type": "application/x-www-form-urlencoded",
-      },
-      body: new URLSearchParams({ To: to, From: from, Body: body }),
-    });
-    if (!res.ok) console.error("[notify] sms failed:", res.status);
-    return res.ok;
-  } catch (e) {
-    console.error("[notify] sms error:", e instanceof Error ? e.message : e);
-    return false;
-  }
-}
-
 /**
- * Tüm moderatörlere (aktif ve aktif olmayan) bildirim gönderir:
- * uygulama içi kayıt + e-posta + SMS (anahtarlar tanımlıysa).
+ * Ana destek alanına atanmış moderatörlere ve adminlere kalıcı bildirim gönderir.
  */
 export async function notifyModerators(args: {
   threadId: string;
@@ -69,11 +28,19 @@ export async function notifyModerators(args: {
     console.error("[notify] moderator list failed:", error.message);
     return { notified: 0 };
   }
-  const targets = (data ?? []) as ModeratorTarget[];
+  const { data: thread, error: threadError } = await supabaseAdmin.from("support_threads").select("category").eq("id", args.threadId).single();
+  if (threadError) throw new Error("Destek alanı alınamadı.");
+  const [{ data: assignments, error: assignmentError }, { data: admins, error: adminError }] = await Promise.all([
+    supabaseAdmin.from("moderator_support_assignments").select("moderator_id").eq("category", thread.category),
+    supabaseAdmin.from("user_roles").select("user_id").eq("role", "admin"),
+  ]);
+  if (assignmentError || adminError) throw new Error("Bildirim alıcıları alınamadı.");
+  const recipients = new Set([...(assignments ?? []).map(a => a.moderator_id), ...(admins ?? []).map(a => a.user_id)]);
+  const targets = ((data ?? []) as ModeratorTarget[]).filter(t => recipients.has(t.user_id));
   if (targets.length === 0) return { notified: 0 };
 
-  const link = `${process.env["PUBLIC_APP_URL"] ?? "https://clywebb.io"}/support`;
-  const text = `${args.body}\n\nSohbete git: ${link}`;
+  const link = `${process.env["PUBLIC_APP_URL"] ?? "https://clywebb-digitarmarketing.lovable.app"}/support`;
+
 
   const rows: {
     moderator_id: string;
@@ -85,18 +52,17 @@ export async function notifyModerators(args: {
 
   for (const t of targets) {
     const channels = ["app"];
-    if (t.email && (await sendEmail(t.email, args.title, text))) channels.push("email");
-    if (t.phone && (await sendSms(t.phone, `${args.title} — ${args.body}`))) channels.push("sms");
+
     rows.push({
       moderator_id: t.user_id,
       thread_id: args.threadId,
       title: args.title,
-      body: args.body,
+      body: `${args.body}\n\nSohbete git: ${link}`,
       channels,
     });
   }
 
   const { error: insErr } = await supabaseAdmin.from("moderator_notifications").insert(rows);
-  if (insErr) console.error("[notify] insert failed:", insErr.message);
+  if (insErr) throw new Error("Uygulama içi bildirim kaydedilemedi.");
   return { notified: rows.length };
 }

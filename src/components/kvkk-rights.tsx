@@ -23,14 +23,16 @@ const PURPOSES_EN = [
 ];
 
 async function collect(uid: string) {
-  const [p, logs, orders, threads, subs] = await Promise.all([
+  const [p, logs, orders, threads, subs, account] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", uid).maybeSingle(),
     supabase.from("access_logs").select("action, ip_address, city, country, created_at").eq("user_id", uid).order("created_at", { ascending: false }).limit(200),
     supabase.from("payment_orders").select("merchant_oid, tier, amount_try, provider, status, created_at").eq("user_id", uid),
     supabase.from("support_threads").select("id, subject, status, created_at").eq("user_id", uid),
     supabase.from("subscriptions").select("tier, updated_at").eq("user_id", uid).maybeSingle(),
+    supabase.rpc("kvkk_account_email", { _target: uid }),
   ]);
-  return { profile: p.data, subscription: subs.data, access_logs: logs.data ?? [], payment_orders: orders.data ?? [], support_threads: threads.data ?? [] };
+  if (account.error) throw new Error("E-posta bilgisi alınamadı.");
+  return { account: account.data?.[0] ?? null, profile: p.data, subscription: subs.data, access_logs: logs.data ?? [], payment_orders: orders.data ?? [], support_threads: threads.data ?? [] };
 }
 
 export function KvkkRightsSection({ tr }: { tr: boolean }) {
@@ -135,6 +137,8 @@ export function KvkkRightsSection({ tr }: { tr: boolean }) {
           {sel && mode === "view" && (
             detail.isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : detail.data && (
               <div className="space-y-2 text-xs">
+                <p><b>E-posta:</b> {detail.data.account?.email ?? "—"}</p>
+                <p><b>Doğrulama:</b> {detail.data.account?.email_confirmed_at ? `Doğrulanmış hesap · ${new Date(detail.data.account.email_confirmed_at).toLocaleString("tr-TR")}` : "E-posta doğrulanmadı"}</p>
                 <p><b>{tr ? "Paket" : "Plan"}:</b> {detail.data.subscription?.tier ?? "free"}</p>
                 <p><b>{tr ? "Telefon / Şehir" : "Phone / City"}:</b> {sel.phone ?? "—"} / {sel.city ?? "—"}</p>
                 <p><b>{tr ? "Erişim kaydı" : "Access logs"}:</b> {detail.data.access_logs.length} — {tr ? "son" : "last"}: {detail.data.access_logs[0]?.ip_address ?? "—"} {detail.data.access_logs[0]?.city ?? ""}</p>

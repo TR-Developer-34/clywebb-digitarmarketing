@@ -125,6 +125,11 @@ function KvkkPage() {
             }
           />
 
+          <Section
+            title={TR ? "8. E-posta doğrulama ve destek aydınlatması" : "8. Email verification and support notice"}
+            body={TR ? "E-posta adresiniz ve doğrulama durumunuz hesap güvenliği için tutulur. Destek başlığınız ve sohbet mesajlarınız sorunun çözümü amacıyla işlenir. Ana alana atanmış çözüm moderatörlerine uygulama içi bildirim gönderilir; gerektiğinde başka moderatörler de yardımcı olabilir. WhatsApp bildirimi etkinleştirildiğinde bildirim başlığı ve sohbet bağlantısı paylaşılır, mesajınızın tamamı bildirimde yer almaz. KVKK talepleriniz kapsamında yetkili ekip hesap bilgilerinizin güncellenmesini ve silinmesini yönetebilir." : "Your email and verification status are used for account security. Support categories and messages are processed to resolve your issue. Assigned specialists receive in-app alerts and other moderators may assist. If WhatsApp alerts are enabled, only the alert title and chat link are shared, not your full message. Authorised staff can manage correction and erasure requests."}
+          />
+
           <div className="pt-4 border-t border-border flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
             <span>
               {TR ? "Son güncelleme: 10 Haziran 2026" : "Last updated: June 10, 2026"}

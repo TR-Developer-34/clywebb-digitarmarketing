@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { validSupportCategory, supportCategoryLabel, type SupportCategory } from "@/lib/support-categories";
 
 export type SupportRole = "user" | "bot" | "moderator" | "system";
 export type ThreadStatus = "bot" | "escalated" | "moderator" | "closed";
@@ -15,6 +16,7 @@ export type SupportThread = {
   id: string;
   status: ThreadStatus;
   subject: string;
+  category: SupportCategory;
   last_message_at: string;
 };
 
@@ -65,12 +67,17 @@ async function botReply(history: { role: SupportRole; content: string }[]) {
 /** Kullanıcının açık sohbetini döner, yoksa oluşturur. */
 export const openThread = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
+  .inputValidator((input: { category: string }) => {
+    if (!input || !validSupportCategory(input.category)) throw new Error("Destek başlığı seçin.");
+    return { category: input.category };
+  })
   .handler(
-    async ({ context }): Promise<{ thread: SupportThread; messages: SupportMessage[] }> => {
+    async ({ data: input, context }): Promise<{ thread: SupportThread; messages: SupportMessage[] }> => {
       const { data: existing } = await context.supabase
         .from("support_threads")
-        .select("id, status, subject, last_message_at")
+        .select("id, status, subject, category, last_message_at")
         .eq("user_id", context.userId)
+        .eq("category", input.category)
         .neq("status", "closed")
         .order("last_message_at", { ascending: false })
         .limit(1)
@@ -80,8 +87,8 @@ export const openThread = createServerFn({ method: "POST" })
       if (!thread) {
         const { data, error } = await context.supabase
           .from("support_threads")
-          .insert({ user_id: context.userId, subject: "ClyBot" })
-          .select("id, status, subject, last_message_at")
+          .insert({ user_id: context.userId, subject: supportCategoryLabel(input.category), category: input.category })
+          .select("id, status, subject, category, last_message_at")
           .single();
         if (error) throw new Error("Sohbet başlatılamadı.");
         thread = data as SupportThread;
@@ -141,7 +148,7 @@ export const sendSupportMessage = createServerFn({ method: "POST" })
         .select("id, status, user_id")
         .eq("id", data.threadId)
         .maybeSingle();
-      if (!thread) throw new Error("Sohbet bulunamadı.");
+      if (!thread || thread.user_id !== context.userId) throw new Error("Sohbet bulunamadı.");
 
       await context.supabase.from("support_messages").insert({
         thread_id: thread.id,
@@ -190,7 +197,7 @@ export const sendSupportMessage = createServerFn({ method: "POST" })
           await notifyModerators({
             threadId: thread.id,
             title: "ClyBot: yetkili desteği gerekiyor",
-            body: `Bir kullanıcının sorunu ClyBot tarafından çözülemedi.\n\nSon mesaj: "${data.text.slice(0, 300)}"`,
+            body: "Ana destek alanınızda ClyBot tarafından çözülemeyen bir sorun var. Ayrıntılar için destek kutusunu açın.",
           });
         }
       }
@@ -213,6 +220,8 @@ export const escalateThread = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }): Promise<{ ok: boolean }> => {
+    const { data: ownThread } = await context.supabase.from("support_threads").select("user_id").eq("id", data.threadId).maybeSingle();
+    if (ownThread?.user_id !== context.userId) throw new Error("Sohbet bulunamadı.");
     const { data: updated, error } = await context.supabase
       .from("support_threads")
       .update({ status: "escalated" })
@@ -247,7 +256,7 @@ export const listSupportThreads = createServerFn({ method: "GET" })
   .handler(async ({ context }): Promise<ModeratorThread[]> => {
     const { data } = await context.supabase
       .from("support_threads")
-      .select("id, status, subject, last_message_at, user_id, assigned_to")
+      .select("id, status, subject, category, last_message_at, user_id, assigned_to")
       .order("last_message_at", { ascending: false })
       .limit(100);
     const threads = (data ?? []) as Omit<ModeratorThread, "preview">[];
@@ -313,16 +322,22 @@ export const closeThread = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }) => {
-    await context.supabase.from("support_messages").insert({
+    const { data: thread } = await context.supabase.from("support_threads").select("category").eq("id", data.threadId).maybeSingle();
+    if (!thread) throw new Error("Sohbet bulunamadı.");
+    const { data: permitted } = await context.supabase.rpc("can_handle_support", { _category: thread.category });
+    if (!permitted) throw new Error("Bu destek alanında yetkiniz yok.");
+    const { error: messageError } = await context.supabase.from("support_messages").insert({
       thread_id: data.threadId,
       role: "system",
       content: "Sohbet yetkili tarafından kapatıldı.",
       author_id: context.userId,
     });
-    await context.supabase
+    if (messageError) throw new Error("Sohbet kapatılamadı.");
+    const { error: closeError } = await context.supabase
       .from("support_threads")
       .update({ status: "closed" })
       .eq("id", data.threadId);
+    if (closeError) throw new Error("Sohbet kapatılamadı.");
     return { ok: true };
   });
 

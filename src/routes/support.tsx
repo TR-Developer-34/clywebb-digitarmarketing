@@ -1,3 +1,6 @@
+import { SUPPORT_CATEGORIES } from "@/lib/support-categories";
+import { SupportSpecialities } from "@/components/support-specialities";
+import { supabase } from "@/integrations/supabase/client";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -47,7 +50,7 @@ export const Route = createFileRoute("/support")({
 function SupportInbox() {
   const { lang } = useI18n();
   const TR = lang === "tr";
-  const { user } = useAuth();
+  const { user, isModerator } = useAuth();
 
   const fetchThreads = useServerFn(listSupportThreads);
   const fetchMessages = useServerFn(getThreadMessages);
@@ -68,14 +71,14 @@ function SupportInbox() {
   const { data: threads = [], refetch } = useQuery({
     queryKey: ["support-threads", user?.id ?? "anon"],
     queryFn: () => fetchThreads() as Promise<ModeratorThread[]>,
-    enabled: Boolean(user),
+    enabled: Boolean(user && isModerator),
     refetchInterval: 15_000,
   });
 
   const { data: notifications = [], refetch: refetchNotifs } = useQuery({
     queryKey: ["moderator-notifications", user?.id ?? "anon"],
     queryFn: () => fetchNotifs(),
-    enabled: Boolean(user),
+    enabled: Boolean(user && isModerator),
     refetchInterval: 30_000,
   });
 
@@ -145,7 +148,17 @@ function SupportInbox() {
   const statusText = (s: string) =>
     TR ? (s === "paid" ? "Ödendi" : s === "failed" ? "Başarısız" : "Bekliyor") : s === "paid" ? "Paid" : s === "failed" ? "Failed" : "Pending";
 
+  useEffect(() => {
+    if (!user || !isModerator) return;
+    const channel = supabase.channel(`support-inbox-${user.id}-${Math.random()}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "moderator_notifications", filter: `moderator_id=eq.${user.id}` }, () => void refetchNotifs())
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "support_threads" }, () => void refetch())
+      .subscribe(status => { if (status === "SUBSCRIBED") { void refetch(); void refetchNotifs(); } });
+    return () => { void supabase.removeChannel(channel); };
+  }, [user, isModerator, refetch, refetchNotifs]);
   const unread = notifications.filter((n) => !n.read_at);
+
+  if (!isModerator) return <DashboardLayout title="Destek kutusu"><p className="text-sm text-muted-foreground">Bu sayfa yalnızca moderatör ve admin hesapları içindir.</p></DashboardLayout>;
 
   return (
     <DashboardLayout
@@ -156,6 +169,7 @@ function SupportInbox() {
           : "Chats ClyBot could not resolve. Replying hands the chat over from the bot to you."
       }
     >
+      <SupportSpecialities />
       {unread.length > 0 && (
         <div className="mb-5 rounded-xl border border-chart-3/40 bg-chart-3/10 p-4">
           <p className="flex items-center gap-2 text-sm font-semibold">
@@ -195,7 +209,7 @@ function SupportInbox() {
               {TR ? "Henüz destek sohbeti yok." : "No support chats yet."}
             </p>
           )}
-          {threads.map((th) => (
+          {SUPPORT_CATEGORIES.map(category => <div key={category.id}><h2 className="bg-muted/30 px-4 py-3 text-xs font-semibold text-primary">{category.label} · {threads.filter(t => t.category === category.id).length}</h2>{threads.filter(t => t.category === category.id).map((th) => (
             <button
               key={th.id}
               type="button"
@@ -226,7 +240,7 @@ function SupportInbox() {
               </span>
               <span className="mt-1 block truncate text-xs text-muted-foreground">{th.preview}</span>
             </button>
-          ))}
+          ))}</div>)}
         </aside>
 
         <section className="rounded-xl border border-border bg-card/50 flex flex-col min-h-[50vh]">

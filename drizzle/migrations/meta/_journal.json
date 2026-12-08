@@ -78,6 +78,20 @@
       "when": 1796721598466,
       "tag": "0010_selected_security_consent_roles_checkout",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796738204235,
+      "tag": "0011_support_specialities_and_user_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796738277809,
+      "tag": "0012_allow_staff_support_handover",
+      "breakpoints": true
     }
   ]
 }

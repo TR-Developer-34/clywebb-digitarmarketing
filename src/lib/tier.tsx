@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
 import { getMyTier, setUserTier } from "@/lib/tier.functions";
+import { permittedTheme } from "@/lib/theme-access";
 import { supabase } from "@/integrations/supabase/client";
 
 export type Tier = "free" | "pro" | "proPlus";
@@ -79,20 +80,22 @@ export function TierProvider({ children }: { children: ReactNode }) {
       const { data } = await supabase.auth.getSession();
       if (!data.session) {
         setTierState("free");
+        setThemeState(permittedTheme("free", readTheme("white")));
         return;
       }
       const res = await getMyTier();
       setTierState(res.tier);
-      setThemeState(readTheme(defaultThemeForTier(res.tier)));
+      setThemeState(permittedTheme(res.tier, readTheme(defaultThemeForTier(res.tier))));
     } catch {
       setTierState("free");
+      setThemeState(permittedTheme("free", readTheme("white")));
     } finally {
       setTierLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    setThemeState(readTheme("white"));
+    setThemeState(permittedTheme("free", readTheme("white")));
     try { document.documentElement.classList.toggle("compact", localStorage.getItem("clywebb.app.compact") === "1"); } catch {}
     void refreshTier();
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
@@ -131,9 +134,9 @@ export function TierProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const setTheme = (t: Theme) => setThemeState(t);
+  const setTheme = (t: Theme) => setThemeState(permittedTheme(tier, t));
   const saveTheme = () => {
-    try { localStorage.setItem(THEME_KEY, theme); } catch {}
+    try { localStorage.setItem(THEME_KEY, permittedTheme(tier, theme)); } catch {}
   };
 
   return (

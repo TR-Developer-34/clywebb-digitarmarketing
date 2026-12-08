@@ -294,6 +294,33 @@ export type Database = {
           },
         ]
       }
+      moderator_support_assignments: {
+        Row: {
+          category: string
+          moderator_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          moderator_id: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          moderator_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "moderator_support_assignments_moderator_id_fkey"
+            columns: ["moderator_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payment_orders: {
         Row: {
           addon_pack: string | null
@@ -485,6 +512,7 @@ export type Database = {
       support_threads: {
         Row: {
           assigned_to: string | null
+          category: string
           created_at: string
           guest_key: string | null
           id: string
@@ -497,6 +525,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           assigned_to?: string | null
+          category?: string
           created_at?: string
           guest_key?: string | null
           id?: string
@@ -508,6 +537,7 @@ export type Database = {
         }
         Update: {
           assigned_to?: string | null
+          category?: string
           created_at?: string
           guest_key?: string | null
           id?: string
@@ -544,6 +574,52 @@ export type Database = {
         }
         Relationships: []
       }
+      user_notifications: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          read_at: string | null
+          thread_id: string | null
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          thread_id?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          thread_id?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_notifications_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "support_threads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -574,6 +650,7 @@ export type Database = {
       accept_kvkk: { Args: { _version: string }; Returns: undefined }
       apply_paid_order: { Args: { _merchant_oid: string }; Returns: undefined }
       approve_order: { Args: { _merchant_oid: string }; Returns: undefined }
+      can_handle_support: { Args: { _category: string }; Returns: boolean }
       check_rate_limit: {
         Args: {
           _bucket: string
@@ -613,6 +690,13 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
+      kvkk_account_email: {
+        Args: { _target: string }
+        Returns: {
+          email: string
+          email_confirmed_at: string
+        }[]
+      }
       kvkk_correct_profile: {
         Args: {
           _city: string

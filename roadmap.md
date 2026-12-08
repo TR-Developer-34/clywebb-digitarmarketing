@@ -34,6 +34,8 @@
 - [ ] Own-domain verification emails — waiting for sender-domain setup
 - [ ] Verified account email in KVKK; disclosure notice
 - [ ] Four support categories and admin-managed moderator specialities
-- [ ] Category-scoped permissions and in-app notifications
+- [ ] Primary-category notifications, staff-only conversations, and cross-category handover
 - [ ] WhatsApp alerts — waiting for Business connection
 - [ ] Enforce package theme selection including saved preferences
+
+- [ ] Moderators can move to another category when needed; primary speciality determines alerts

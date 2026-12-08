@@ -1,0 +1,1 @@
+CREATE OR REPLACE FUNCTION public.can_handle_support(_category text) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT _category IN ('package','usage','addon','other') AND (public.has_role(auth.uid(),'admin') OR public.has_role(auth.uid(),'moderator')); $$;

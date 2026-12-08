@@ -13,6 +13,8 @@ import { useI18n } from "@/lib/i18n";
 import { approvePendingOrder, listSupportThreads, type ModeratorThread } from "@/lib/support.functions";
 import { businesses } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
+import { SupportSpecialities } from "@/components/support-specialities";
+import { SUPPORT_CATEGORIES } from "@/lib/support-categories";
 import { KvkkRightsSection } from "@/components/kvkk-rights";
 
 export const Route = createFileRoute("/moderator")({
@@ -113,6 +115,7 @@ function ModeratorPanel() {
       title={TR ? "Moderatör paneli" : "Moderator panel"}
       subtitle={TR ? "Yükseltme onayları, destek sohbetleri ve işletmeler" : "Upgrade approvals, support chats and businesses"}
     >
+      <SupportSpecialities />
       <div className="grid gap-3 sm:grid-cols-3 mb-5">
         <Kpi icon={Clock} label={TR ? "Bekleyen yükseltme" : "Pending upgrades"} value={pending.data?.length ?? 0} />
         <Kpi icon={MessageCircle} label={TR ? "Açık sohbet" : "Open chats"} value={openThreads.length} />
@@ -183,7 +186,7 @@ function ModeratorPanel() {
             </Link>
           </div>
           <ul className="space-y-2 text-xs max-h-[420px] overflow-y-auto">
-            {(threads.data ?? []).slice(0, 40).map((t) => (
+            {SUPPORT_CATEGORIES.map(category => <li key={category.id} className="space-y-2"><h3 className="mt-3 font-semibold text-primary">{category.label} · {(threads.data ?? []).filter(t => t.category === category.id && t.status !== "closed").length}</h3><ul className="space-y-2">{(threads.data ?? []).filter(t => t.category === category.id).slice(0, 40).map((t) => (
               <li key={t.id} className="flex items-center gap-2 rounded-lg bg-muted/40 px-3 py-2">
                 <span className="min-w-0 flex-1 truncate">{t.preview || t.subject}</span>
                 <span
@@ -195,7 +198,7 @@ function ModeratorPanel() {
                   {t.status === "escalated" ? (TR ? "Yetkili bekliyor" : "Needs agent") : t.status === "moderator" ? (TR ? "Yetkilide" : "With agent") : t.status === "closed" ? (TR ? "Kapalı" : "Closed") : "ClyBot"}
                 </span>
               </li>
-            ))}
+            ))}</ul></li>)}
             {!threads.data?.length && <li className="text-muted-foreground">{TR ? "Sohbet yok." : "No chats."}</li>}
           </ul>
         </section>

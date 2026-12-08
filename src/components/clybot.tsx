@@ -13,6 +13,8 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { SUPPORT_CATEGORIES, supportCategoryLabel, type SupportCategory } from "@/lib/support-categories";
+import { Link } from "@tanstack/react-router";
 
 /** Her sayfada açılabilen ClyBot destek sohbeti. */
 export function ClyBot() {
@@ -26,6 +28,8 @@ export function ClyBot() {
   const escalate = useServerFn(escalateThread);
 
   const [isOpen, setIsOpen] = useState(false);
+  const [category, setCategory] = useState<SupportCategory | null>(null);
+  const [opening, setOpening] = useState(false);
   const [threadId, setThreadId] = useState<string | null>(null);
   const [status, setStatus] = useState<ThreadStatus>("bot");
   const [messages, setMessages] = useState<SupportMessage[]>([]);
@@ -35,15 +39,22 @@ export function ClyBot() {
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!isOpen || !user) return;
-    void open()
+    if (!isOpen || !user || !category) return;
+    let alive = true;
+    setOpening(true);
+    setThreadId(null);
+    setMessages([]);
+    void open({ data: { category } })
       .then((res) => {
+        if (!alive) return;
         setThreadId(res.thread.id);
         setStatus(res.thread.status);
         setMessages(res.messages);
       })
-      .catch(() => undefined);
-  }, [isOpen, user, open]);
+      .catch(() => { if (alive) toast.error("Sohbet açılamadı. Tekrar deneyin."); })
+      .finally(() => { if (alive) setOpening(false); });
+    return () => { alive = false; };
+  }, [isOpen, user, category, open]);
 
   // Moderatör devraldığında yanıtları yakalamak için hafif yoklama
   useEffect(() => {
@@ -145,6 +156,7 @@ export function ClyBot() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold">ClyBot</span>
+              {category && <span className="block text-[11px] text-primary">{supportCategoryLabel(category)}</span>}
               <span className="block text-[11px] text-muted-foreground">{statusLabel}</span>
             </span>
             <button
@@ -158,7 +170,13 @@ export function ClyBot() {
           </header>
 
           <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
-            {messages.length === 0 && (
+            {!category && <div className="space-y-3">
+              <h2 className="text-sm font-semibold">Hangi konuda yardıma ihtiyacınız var?</h2>
+              {SUPPORT_CATEGORIES.map(c => <button key={c.id} type="button" onClick={() => setCategory(c.id)} className="block w-full rounded-xl border border-border bg-muted/40 p-3 text-left text-sm hover:border-primary">{c.label}</button>)}
+              <p className="text-[11px] text-muted-foreground">Aydınlatma metni: Seçtiğiniz başlık, mesajlarınız ve hesap bilgileriniz destek sunmak için işlenir. Konunuzun çözüm moderatörüne bildirim gönderilir; gerektiğinde başka bir moderatör yardımcı olabilir. Bildirimlerde mesajınızın tamamı paylaşılmaz. <Link to="/kvkk" className="text-primary underline">KVKK ve haklarınız</Link></p>
+            </div>}
+            {opening && <p className="text-xs text-muted-foreground">Sohbet açılıyor…</p>}
+            {category && messages.length === 0 && !opening && (
               <p className="text-sm text-muted-foreground">
                 {TR
                   ? "Merhaba! Ben ClyBot. Paketler, ödeme, radar veya keşfet ile ilgili sorununuzu yazın; çözemezsem yetkili bir moderatöre aktarırım."
@@ -207,10 +225,13 @@ export function ClyBot() {
           </div>
 
           <div className="border-t border-border p-3">
+            {category && <button type="button" disabled={busy} onClick={() => { setCategory(null); setThreadId(null); setMessages([]); }} className="mb-2 text-xs text-primary">Başka bir konu seç</button>}
             <div className="flex items-end gap-2">
               <textarea
                 ref={inputRef}
                 rows={2}
+                disabled={!threadId || opening}
+                aria-label="Destek mesajı"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => {
@@ -225,7 +246,7 @@ export function ClyBot() {
               <button
                 type="button"
                 onClick={() => void submit()}
-                disabled={busy || !text.trim()}
+                disabled={busy || !text.trim() || !threadId}
                 aria-label={TR ? "Gönder" : "Send"}
                 className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground disabled:opacity-50"
               >

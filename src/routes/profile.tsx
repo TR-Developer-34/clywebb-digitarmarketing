@@ -1,3 +1,4 @@
+import { canUseTheme } from "@/lib/theme-access";
 import { EmailVerify } from "@/components/email-verify";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
@@ -358,16 +359,20 @@ function TierAndThemeSection() {
         {themes.map((th) => {
           const active = theme === th.id;
           const suggested = defaultThemeForTier(tier) === th.id;
+          const allowed = canUseTheme(tier, th.id);
           return (
             <button
               key={th.id}
+              disabled={!allowed}
+              aria-label={`${th.label}${allowed ? "" : " · Paket yükseltme gerekli"}`}
               onClick={() => setTheme(th.id)}
-              className={`relative p-3 rounded-xl border text-left transition ${
+              className={`relative p-3 rounded-xl border text-left transition disabled:opacity-50 disabled:cursor-not-allowed ${
                 active ? "border-primary/60 bg-primary/10" : "border-border bg-white/[0.03] hover:border-primary/30"
               }`}
             >
               <div className="h-10 w-full rounded-lg mb-2" style={{ background: th.swatch }} />
               <p className="text-xs font-semibold">{th.label}</p>
+              {!allowed && <p className="mt-1 text-[11px] text-muted-foreground">Paket yükseltme gerekli</p>}
               {suggested && (
                 <span className="absolute top-2 right-2 text-[9px] px-1.5 py-0.5 rounded-full bg-primary/20 text-primary font-semibold">
                   {lang === "tr" ? "Önerilen" : "Suggested"}
