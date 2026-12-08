@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { validateCheckoutOrigin, validPaypalOrderId, ownsPendingPaypalOrder } from "@/lib/payment-security";
 
 export type PaidTier = "pro" | "proPlus";
 export type Provider = "paytr" | "paypal" | "iyzico";
@@ -19,8 +20,7 @@ export const startCheckout = createServerFn({ method: "POST" })
   .inputValidator((input: CheckoutInput) => {
     if (!input || !["pro", "proPlus"].includes(input.tier)) throw new Error("Geçersiz paket");
     if (!["paytr", "paypal", "iyzico"].includes(input.provider)) throw new Error("Geçersiz sağlayıcı");
-    if (!/^https?:\/\//.test(input.origin ?? "")) throw new Error("Geçersiz adres");
-    return input;
+    return { ...input, origin: validateCheckoutOrigin(input.origin) };
   })
   .handler(async ({ data, context }): Promise<{ url: string } | { error: string }> => {
     const payments = await import("@/lib/payments.server");
@@ -48,7 +48,15 @@ export const startCheckout = createServerFn({ method: "POST" })
         returnUrl: `${data.origin}/plans/${slug}?paypal=return`,
         cancelUrl: `${data.origin}/plans/${slug}?payment=cancel`,
       });
-      return "error" in res ? { error: res.error } : { url: res.url };
+      if ("error" in res) return { error: res.error };
+      const { error: referenceError } = await supabaseAdmin
+        .from("payment_orders")
+        .update({ provider_order_id: res.orderId })
+        .eq("merchant_oid", merchantOid)
+        .eq("user_id", context.userId)
+        .eq("provider", "paypal");
+      if (referenceError) return { error: "order_failed" };
+      return { url: res.url };
     }
 
     const req = getRequest();
@@ -86,8 +94,8 @@ export const startCheckout = createServerFn({ method: "POST" })
 export const startAddonCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { packId: string; origin: string }) => {
-    if (!/^https?:\/\//.test(input?.origin ?? "")) throw new Error("Geçersiz adres");
-    return input;
+    if (!input || typeof input.packId !== "string") throw new Error("Geçersiz istek");
+    return { ...input, origin: validateCheckoutOrigin(input.origin) };
   })
   .handler(async ({ data, context }): Promise<{ url: string } | { error: string }> => {
     const { findPack } = await import("@/lib/addons");
@@ -143,23 +151,22 @@ export const getMyCredits = createServerFn({ method: "GET" })
 export const capturePaypal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { orderId: string }) => {
-    if (!input?.orderId) throw new Error("Geçersiz istek");
+    if (!validPaypalOrderId(input?.orderId)) throw new Error("Geçersiz istek");
     return input;
   })
   .handler(async ({ data, context }): Promise<{ ok: boolean; tier?: string }> => {
-    const payments = await import("@/lib/payments.server");
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    // Sahiplik kontrolü: yakalamadan önce siparişin bu kullanıcıya ait olduğunu doğrula.
-    const ref = await payments.getPaypalOrderRef(data.orderId);
-    if (!ref) return { ok: false };
-    const { data: owned } = await supabaseAdmin
+    // Authorize against the local record before making any provider request.
+    const { data: owned } = await context.supabase
       .from("payment_orders")
-      .select("user_id, status")
-      .eq("merchant_oid", ref)
+      .select("user_id, status, provider, provider_order_id, merchant_oid, tier")
+      .eq("provider_order_id", data.orderId)
+      .eq("user_id", context.userId)
       .eq("provider", "paypal")
       .maybeSingle();
-    if (!owned || owned.user_id !== context.userId || owned.status !== "pending") return { ok: false };
+    if (!owned || !ownsPendingPaypalOrder(owned, context.userId, data.orderId)) return { ok: false };
+    const payments = await import("@/lib/payments.server");
+    const ref = await payments.getPaypalOrderRef(data.orderId);
+    if (ref !== owned.merchant_oid) return { ok: false };
 
     const res = await payments.capturePaypalOrder(data.orderId);
     if (res.ok && res.merchantOid !== ref) return { ok: false };
@@ -167,13 +174,7 @@ export const capturePaypal = createServerFn({ method: "POST" })
       console.error("[payments] paypal capture failed:", res.error);
       return { ok: false };
     }
-    const { data: order } = await supabaseAdmin
-      .from("payment_orders")
-      .select("user_id, tier")
-      .eq("merchant_oid", res.merchantOid)
-      .maybeSingle();
-    if (!order || order.user_id !== context.userId) return { ok: false };
-
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.rpc("apply_paid_order", {
       _merchant_oid: res.merchantOid,
     });
@@ -181,7 +182,7 @@ export const capturePaypal = createServerFn({ method: "POST" })
       console.error("[payments] apply_paid_order failed:", error.message);
       return { ok: false };
     }
-    return { ok: true, tier: order.tier };
+    return { ok: true, tier: owned.tier };
   });
 
 /** Kullanıcının son ödeme kaydının durumu (PayTR dönüşünde kontrol için). */

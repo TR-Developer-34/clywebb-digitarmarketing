@@ -303,6 +303,7 @@ export type Database = {
           id: string
           merchant_oid: string
           provider: string
+          provider_order_id: string | null
           status: string
           tier: string
           updated_at: string
@@ -317,6 +318,7 @@ export type Database = {
           id?: string
           merchant_oid: string
           provider?: string
+          provider_order_id?: string | null
           status?: string
           tier: string
           updated_at?: string
@@ -330,6 +332,7 @@ export type Database = {
           id?: string
           merchant_oid?: string
           provider?: string
+          provider_order_id?: string | null
           status?: string
           tier?: string
           updated_at?: string

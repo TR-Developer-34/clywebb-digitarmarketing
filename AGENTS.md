@@ -3,3 +3,5 @@
 - Use intent-based route preloading and retain Query-managed freshness; navigation should warm page code without caching user permissions.
 - Keep theme colors and theme-picker swatches in global semantic CSS tokens so previews match the actual theme.
 - Render business result lists incrementally while keeping filters, map data, counts and exports based on all matching results; large card trees should not delay navigation.
+- Validate checkout origins through the shared allowlist and persist provider references before redirecting; local ownership must precede provider lookups.
+- Access logging trusts only validated edge IP headers accompanied by hosting request metadata; absent trusted metadata records unknown location rather than caller claims.

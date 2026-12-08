@@ -1,5 +1,11 @@
 # Roadmap
 
+## Selected security fixes
+- [ ] Protect consent fields and staff-role lookup; block self-approval of purchases
+- [ ] Restrict checkout destinations and check local ownership before PayPal requests
+- [ ] Ignore caller-supplied forwarding addresses in access logs
+- [ ] Require provider verification for all manual approvals — awaiting confirmation because this changes manual delivery
+
 ## Done
 - [x] Remove PRO PLAN label; solid .io badge; Free→Pro / Pro→Pro Plus invitations; intent preloading and staged business list; emerald Pro palette
 - [ ] Signed-in Pro upgrade invitation verification — needs an active preview account session

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestHeaders, getRequestIP } from "@tanstack/react-start/server";
+import { getRequestHeaders, getRequest } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { trustedAccessIp } from "@/lib/access-ip";
 
 type Geo = {
   ip: string | null;
@@ -10,27 +11,6 @@ type Geo = {
   latitude: number | null;
   longitude: number | null;
 };
-
-/** Proxy/CDN başlıklarından gerçek istemci IP'sini çıkarır. */
-function resolveIp(h: Headers): string | null {
-  const direct =
-    h.get("cf-connecting-ip") ??
-    h.get("true-client-ip") ??
-    h.get("x-real-ip") ??
-    null;
-  if (direct) return direct.trim();
-
-  const xff = h.get("x-forwarded-for");
-  if (xff) {
-    const first = xff.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  try {
-    return getRequestIP({ xForwardedFor: true }) ?? null;
-  } catch {
-    return null;
-  }
-}
 
 const isPrivate = (ip: string | null) =>
   !ip ||
@@ -98,8 +78,10 @@ export const recordAccess = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }): Promise<{ ok: boolean }> => {
     const headers = getRequestHeaders() as unknown as Headers;
-    const ip = resolveIp(headers);
-    const geo = await resolveGeo(headers, ip);
+    const request = getRequest();
+    const edgeMetadata: unknown = "cf" in request ? request.cf : null;
+    const ip = trustedAccessIp(headers, edgeMetadata);
+    const geo = await resolveGeo(ip ? headers : new Headers(), ip);
 
     const { error } = await context.supabase.from("access_logs").insert({
       user_id: context.userId,

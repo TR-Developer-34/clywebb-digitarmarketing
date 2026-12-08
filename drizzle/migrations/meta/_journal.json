@@ -71,6 +71,13 @@
       "when": 1796213967274,
       "tag": "0009_page_logs_and_live_announcements",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796721598466,
+      "tag": "0010_selected_security_consent_roles_checkout",
+      "breakpoints": true
     }
   ]
 }
