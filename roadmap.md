@@ -1,9 +1,9 @@
 # Roadmap
 
 ## Selected security fixes
-- [ ] Protect consent fields and staff-role lookup; block self-approval of purchases
-- [ ] Restrict checkout destinations and check local ownership before PayPal requests
-- [ ] Ignore caller-supplied forwarding addresses in access logs
+- [x] Protect consent fields and staff-role lookup; block self-approval of purchases
+- [x] Restrict checkout destinations and check local ownership before PayPal requests
+- [x] Ignore caller-supplied forwarding addresses in access logs
 - [ ] Require provider verification for all manual approvals — awaiting confirmation because this changes manual delivery
 
 ## Done
