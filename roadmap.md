@@ -29,3 +29,11 @@
 - [ ] Permanent fix for "connection reset"
 - [ ] Morning AI briefing email (yesterday's sales, open support chats) — blocked: needs an email sender domain
 - [ ] Free users verify their own email with a code — needs an email sender domain
+
+## Current request
+- [ ] Own-domain verification emails — waiting for sender-domain setup
+- [ ] Verified account email in KVKK; disclosure notice
+- [ ] Four support categories and admin-managed moderator specialities
+- [ ] Category-scoped permissions and in-app notifications
+- [ ] WhatsApp alerts — waiting for Business connection
+- [ ] Enforce package theme selection including saved preferences
