@@ -5,12 +5,12 @@ import { useBusinessOverrides, mergeBusiness, OVERRIDES_KEY } from "@/lib/busine
 import type { Business } from "@/lib/mock-data";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Clock, MessageCircle, Building2, CheckCircle2, Loader2, Pencil, EyeOff, Eye, Trash2, RotateCcw } from "lucide-react";
+import { Clock, MessageCircle, Building2, Loader2, Pencil, EyeOff, Eye, Trash2, RotateCcw } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
-import { approvePendingOrder, listSupportThreads, type ModeratorThread } from "@/lib/support.functions";
+import { listSupportThreads, type ModeratorThread } from "@/lib/support.functions";
 import { businesses } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 import { SupportSpecialities } from "@/components/support-specialities";
@@ -37,10 +37,8 @@ function ModeratorPanel() {
   const { user, isModerator, loading } = useAuth();
   const { lang } = useI18n();
   const TR = lang === "tr";
-  const approve = useServerFn(approvePendingOrder);
   const fetchThreads = useServerFn(listSupportThreads);
   const [q, setQ] = useState("");
-  const [busyId, setBusyId] = useState<string | null>(null);
 
   const enabled = Boolean(user && isModerator);
 
@@ -124,6 +122,7 @@ function ModeratorPanel() {
 
       <section className="rounded-2xl glass p-5 mb-5">
         <h2 className="text-sm font-semibold mb-3">{TR ? "Bekleyen paket yükseltmeleri" : "Pending upgrades"}</h2>
+        <p className="mb-3 text-xs text-muted-foreground">{TR ? "Ödeme yalnızca sağlayıcı tarafından doğrulanınca paket veya ek haklar otomatik açılır. Manuel ödeme onayı kapalıdır." : "Plans and add-ons activate automatically only after provider verification. Manual payment approval is disabled."}</p>
         {pending.data?.length ? (
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
@@ -150,22 +149,7 @@ function ModeratorPanel() {
                     <td className="pr-3 font-mono">{o.merchant_oid}</td>
                     <td className="pr-3 text-muted-foreground">{o.failed_reason ?? "—"}</td>
                     <td>
-                      <button
-                        type="button"
-                        disabled={busyId === o.id}
-                        onClick={async () => {
-                          setBusyId(o.id);
-                          const r = await approve({ data: { merchantOid: o.merchant_oid } });
-                          setBusyId(null);
-                          if (r.ok) toast.success(TR ? "Onaylandı, paket açıldı." : "Approved, plan activated.");
-                          else toast.error(TR ? "Onaylanamadı." : "Could not approve.");
-                          void pending.refetch();
-                        }}
-                        className="inline-flex items-center gap-1 rounded-md bg-primary px-2 py-1 font-semibold text-primary-foreground disabled:opacity-50"
-                      >
-                        <CheckCircle2 className="h-3 w-3" />
-                        {TR ? "Onayla" : "Approve"}
-                      </button>
+                      <span className="text-muted-foreground">{TR ? "Sağlayıcı doğrulaması bekleniyor" : "Awaiting provider verification"}</span>
                     </td>
                   </tr>
                 ))}

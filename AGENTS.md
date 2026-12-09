@@ -5,3 +5,5 @@
 - Render business result lists incrementally while keeping filters, map data, counts and exports based on all matching results; large card trees should not delay navigation.
 - Validate checkout origins through the shared allowlist and persist provider references before redirecting; local ownership must precede provider lookups.
 - Access logging trusts only validated edge IP headers accompanied by hosting request metadata; absent trusted metadata records unknown location rather than caller claims.
+
+- Manual payment approval is disabled; legacy approval actions are read-only and only verified provider handlers may fulfil orders, preventing staff from fabricating payment.

@@ -15,7 +15,6 @@ import {
   markNotificationRead,
   getUserOrders,
   deliverPackage,
-  approvePendingOrder,
   type ModeratorThread,
   type SupportMessage,
 } from "@/lib/support.functions";
@@ -65,7 +64,6 @@ function SupportInbox() {
   const [busy, setBusy] = useState(false);
   const fetchOrders = useServerFn(getUserOrders);
   const deliver = useServerFn(deliverPackage);
-  const approve = useServerFn(approvePendingOrder);
   const [menu, setMenu] = useState<{ x: number; y: number; thread: ModeratorThread } | null>(null);
 
   const { data: threads = [], refetch } = useQuery({
@@ -288,19 +286,7 @@ function SupportInbox() {
                             {statusText(o.status)}
                           </span>
                           {o.status === "pending" && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                void approve({ data: { merchantOid: o.merchant_oid } }).then((r) => {
-                                  if (r.ok) toast.success(TR ? "Ödeme onaylandı, paket açıldı." : "Approved, plan activated.");
-                                  else toast.error(TR ? "Onaylanamadı." : "Could not approve.");
-                                  void refetchOrders();
-                                })
-                              }
-                              className="rounded-md border border-primary/40 px-2 py-0.5 text-[10px] font-semibold text-primary hover:bg-primary/10"
-                            >
-                              {TR ? "Onayla" : "Approve"}
-                            </button>
+                            <span className="text-[10px] text-muted-foreground">{TR ? "Sağlayıcı doğrulaması bekleniyor" : "Awaiting provider verification"}</span>
                           )}
                         </li>
                       ))}

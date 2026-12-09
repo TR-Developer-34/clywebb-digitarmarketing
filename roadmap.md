@@ -4,7 +4,7 @@
 - [x] Protect consent fields and staff-role lookup; block self-approval of purchases
 - [x] Restrict checkout destinations and check local ownership before PayPal requests
 - [x] Ignore caller-supplied forwarding addresses in access logs
-- [ ] Require provider verification for all manual approvals — awaiting confirmation because this changes manual delivery
+- [x] Disable unverified manual payment approvals; preserve verified provider fulfilment
 
 ## Done
 - [x] Remove PRO PLAN label; solid .io badge; Free→Pro / Pro→Pro Plus invitations; intent preloading and staged business list; emerald Pro palette

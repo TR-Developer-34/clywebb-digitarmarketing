@@ -1,3 +1,4 @@
+import { confirmedOrderStatus } from "@/lib/payment-approval";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { validSupportCategory, supportCategoryLabel, type SupportCategory } from "@/lib/support-categories";
@@ -428,7 +429,7 @@ export const markNotificationRead = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Moderatör: bekleyen bir ödemeyi onaylar ve paketi açar. */
+/** Legacy action is read-only; only verified provider paths may fulfil orders. */
 export const approvePendingOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { merchantOid: string }) => {
@@ -436,6 +437,12 @@ export const approvePendingOrder = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }): Promise<{ ok: boolean }> => {
-    const { error } = await context.supabase.rpc("approve_order", { _merchant_oid: data.merchantOid });
-    return { ok: !error };
+    const [{ data: mod }, { data: admin }] = await Promise.all([
+      context.supabase.rpc("has_role", { _user_id: context.userId, _role: "moderator" }),
+      context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
+    ]);
+    if (!mod && !admin) return { ok: false };
+    const { data: order, error } = await context.supabase.from("payment_orders")
+      .select("status").eq("merchant_oid", data.merchantOid).maybeSingle();
+    return { ok: !error && confirmedOrderStatus(order, Boolean(mod || admin)) };
   });
