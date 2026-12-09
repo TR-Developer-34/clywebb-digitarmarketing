@@ -372,3 +372,34 @@ html.compact .p-5, html.compact .p-6, html.compact .lg\:p-6 { padding: 0.875rem;
 }
 @keyframes greet-sheen { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
 @media (prefers-reduced-motion: reduce) { .greet-sheen { animation: none; } }
+
+/* Isolated, always-dark code showcase; independent of plan themes. */
+.radar-showcase {
+  --terminal-background: oklch(0.17 0.015 265);
+  --terminal-surface: oklch(0.21 0.016 265);
+  --terminal-text: oklch(0.91 0.016 265);
+  --terminal-muted: oklch(0.69 0.025 265);
+  --terminal-border: oklch(0.38 0.025 265);
+  --terminal-keyword: oklch(0.80 0.13 330);
+  --terminal-function: oklch(0.82 0.10 245);
+  --terminal-string: oklch(0.84 0.12 160);
+  --terminal-close: oklch(0.72 0.18 25);
+  --terminal-minimize: oklch(0.83 0.15 85);
+  --terminal-expand: oklch(0.77 0.15 155);
+  border: 1px solid var(--border);
+  background: linear-gradient(120deg, color-mix(in oklab, var(--primary) 7%, var(--card)), var(--card));
+}
+.radar-terminal { background: var(--terminal-background); color: var(--terminal-text); border: 1px solid var(--terminal-border); }
+.terminal-bar { background: var(--terminal-surface); color: var(--terminal-muted); }
+.terminal-dot { width: 8px; height: 8px; border-radius: 50%; }
+.terminal-dot-close { background: var(--terminal-close); }
+.terminal-dot-minimize { background: var(--terminal-minimize); }
+.terminal-dot-expand { background: var(--terminal-expand); }
+.terminal-comment, .terminal-number { color: var(--terminal-muted); }
+.terminal-keyword { color: var(--terminal-keyword); }
+.terminal-function, .terminal-property { color: var(--terminal-function); }
+.terminal-string, .terminal-output { color: var(--terminal-string); }
+.terminal-output { text-shadow: 0 0 14px color-mix(in oklab, var(--terminal-string) 25%, transparent); }
+.terminal-line { animation: terminal-reveal 450ms ease-out both; }
+@keyframes terminal-reveal { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .terminal-line { animation: none; } }

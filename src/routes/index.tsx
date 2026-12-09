@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/dashboard-layout";
+import { RadarTerminal } from "@/components/radar-terminal";
 import { StatCard, Badge, FeatureRow } from "@/components/ui-bits";
 import {
   Tooltip as UITooltip,
@@ -272,6 +273,7 @@ function Overview() {
       }
     >
       <div className="space-y-6">
+        <RadarTerminal />
         {/* Tier-aware greeting */}
         <div className="greet-card relative overflow-hidden rounded-2xl glass p-5 lg:p-6 flex flex-wrap items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-500">
           <span aria-hidden className="greet-sheen pointer-events-none absolute inset-0" />

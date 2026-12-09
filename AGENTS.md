@@ -7,3 +7,4 @@
 - Access logging trusts only validated edge IP headers accompanied by hosting request metadata; absent trusted metadata records unknown location rather than caller claims.
 
 - Manual payment approval is disabled; legacy approval actions are read-only and only verified provider handlers may fulfil orders, preventing staff from fabricating payment.
+- Keep the homepage radar terminal presentation-only, with scoped semantic colors and finite reduced-motion-aware animation; illustrative scans must never execute or consume quota.

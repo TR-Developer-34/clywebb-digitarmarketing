@@ -1,0 +1,64 @@
+import type { ReactNode } from "react";
+import { Code2, Radar } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
+
+/** Presentation only: never executes the displayed scan or consumes quota. */
+export function RadarTerminal() {
+  const { lang } = useI18n();
+  const tr = lang === "tr";
+  const lines: ReactNode[] = [
+    <span className="terminal-comment">// ClyWebb Gerçek Zamanlı AI Radarı</span>,
+    <><span className="terminal-keyword">const</span> results = <span className="terminal-keyword">await</span> <span className="terminal-function">clywebb.radar.scan</span>({"{"}</>,
+    <>  <span className="terminal-property">region</span>: <span className="terminal-string">"İstanbul / Kadıköy"</span>,</>,
+    <>  <span className="terminal-property">radius</span>: <span className="terminal-string">"2km"</span>,</>,
+    <>  <span className="terminal-property">target</span>: [<span className="terminal-string">"Eksik Web Sitesi"</span>,</>,
+    <>           <span className="terminal-string">"Düşük Google Puanı"</span>]</>,
+    <>{"});"}</>,
+    <span className="terminal-output">// &gt; 48 potansiyel müşteri adayı tespit edildi [AI Skoru: 96]</span>,
+  ];
+
+  return (
+    <section aria-label={tr ? "ClyWebb radar vitrini" : "ClyWebb radar showcase"} className="radar-showcase grid min-w-0 gap-6 rounded-2xl p-5 sm:p-6 xl:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] xl:items-center">
+      <div className="min-w-0">
+        <div className="mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary">
+          <Radar className="h-4 w-4" aria-hidden="true" /> ClyWebb AI Radar
+        </div>
+        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          {tr ? "Doğru işletme. Yeni fırsatlar." : "The right businesses. New opportunities."}
+        </h2>
+        <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
+          {tr ? "Bölgenizdeki işletmeleri keşfedin, dijital ihtiyaçlarını görün ve bir sonraki müşterinizi bulun." : "Discover nearby businesses, explore their digital needs and find your next customer."}
+        </p>
+        <p className="mt-4 text-xs text-muted-foreground">
+          {tr ? "Örnek gösterim · Gerçek tarama başlatmaz, paket hakkı kullanmaz." : "Illustrative demo · Does not run a scan or use your quota."}
+        </p>
+      </div>
+      <div className="radar-terminal min-w-0 overflow-hidden rounded-xl">
+        <div className="terminal-bar flex items-center gap-3 px-4 py-3">
+          <div aria-hidden="true" className="flex shrink-0 gap-1.5">
+            <span className="terminal-dot terminal-dot-close" />
+            <span className="terminal-dot terminal-dot-minimize" />
+            <span className="terminal-dot terminal-dot-expand" />
+          </div>
+          <span className="flex min-w-0 items-center gap-2 font-mono text-xs">
+            <Code2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> radar-scanner.ts
+          </span>
+        </div>
+        <div className="terminal-code px-3 py-5 sm:px-4">
+          <code className="block font-mono text-[11px] leading-6 sm:text-xs">
+            {lines.map((line, index) => (
+              <span className="terminal-line grid grid-cols-[1.25rem_minmax(0,1fr)] gap-3" key={index} style={{ animationDelay: `${index * 80}ms` }}>
+                <span aria-hidden="true" className="terminal-number select-none text-right">{index + 1}</span>
+                <span className="min-w-0 whitespace-pre-wrap break-words">{line}</span>
+              </span>
+            ))}
+          </code>
+        </div>
+        <div className="terminal-bar flex items-center justify-between gap-3 px-4 py-2 font-mono text-[10px]">
+          <span>TypeScript</span>
+          <span className="terminal-string">{tr ? "Örnek radar çıktısı" : "Sample radar output"}</span>
+        </div>
+      </div>
+    </section>
+  );
+}
