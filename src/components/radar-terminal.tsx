@@ -3,7 +3,7 @@ import { Code2, Radar } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
 /** Presentation only: never executes the displayed scan or consumes quota. */
-export function RadarTerminal() {
+export function RadarTerminal({ editorOnly = false }: { editorOnly?: boolean }) {
   const { lang } = useI18n();
   const tr = lang === "tr";
   const lines: ReactNode[] = [
@@ -18,8 +18,8 @@ export function RadarTerminal() {
   ];
 
   return (
-    <section aria-label={tr ? "ClyWebb radar vitrini" : "ClyWebb radar showcase"} className="radar-showcase grid min-w-0 gap-6 rounded-2xl p-5 sm:p-6 xl:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] xl:items-center">
-      <div className="min-w-0">
+    <section aria-label={tr ? "ClyWebb radar vitrini" : "ClyWebb radar showcase"} className={editorOnly ? "radar-showcase radar-showcase-editor min-w-0" : "radar-showcase grid min-w-0 gap-6 rounded-2xl p-5 sm:p-6 xl:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] xl:items-center"}>
+      {!editorOnly && <div className="min-w-0">
         <div className="mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary">
           <Radar className="h-4 w-4" aria-hidden="true" /> ClyWebb AI Radar
         </div>
@@ -32,7 +32,7 @@ export function RadarTerminal() {
         <p className="mt-4 text-xs text-muted-foreground">
           {tr ? "Örnek gösterim · Gerçek tarama başlatmaz, paket hakkı kullanmaz." : "Illustrative demo · Does not run a scan or use your quota."}
         </p>
-      </div>
+      </div>}
       <div className="radar-terminal min-w-0 overflow-hidden rounded-xl">
         <div className="terminal-bar flex items-center gap-3 px-4 py-3">
           <div aria-hidden="true" className="flex shrink-0 gap-1.5">

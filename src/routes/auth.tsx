@@ -7,6 +7,8 @@ import { Sparkles, Loader2, Mail, Lock, User as UserIcon } from "lucide-react";
 import { BrandWordmark } from "@/components/brand";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (search: Record<string, unknown>): { mode?: string } =>
+    typeof search["mode"] === "string" ? { mode: search["mode"] } : {},
   head: () => ({
     links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/auth" }],
     meta: [
@@ -26,7 +28,9 @@ function AuthPage() {
   const { user, loading, signIn, signUp } = useAuth();
   const { lang } = useI18n();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const search = Route.useSearch();
+  const mode = search.mode === "signup" ? "signup" : "signin";
+  const setMode = (next: "signin" | "signup") => { void navigate({ to: "/auth", search: { mode: next }, replace: true }); };
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");

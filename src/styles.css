@@ -403,3 +403,13 @@ html.compact .p-5, html.compact .p-6, html.compact .lg\:p-6 { padding: 0.875rem;
 .terminal-line { animation: terminal-reveal 450ms ease-out both; }
 @keyframes terminal-reveal { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .terminal-line { animation: none; } }
+
+.public-hero {
+  background: radial-gradient(ellipse at 80% 20%, color-mix(in oklab, var(--primary) 9%, transparent), transparent 60%);
+}
+.radar-showcase-editor { border: 0; background: transparent; }
+.public-site a:focus-visible, .public-site button:focus-visible, .public-site summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+.public-site summary::-webkit-details-marker { display: none; }

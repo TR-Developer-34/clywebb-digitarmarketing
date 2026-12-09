@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { RadarTerminal } from "@/components/radar-terminal";
+import { PublicLanding } from "@/components/public-landing";
+import { homeAudience } from "@/lib/home-audience";
 import { StatCard, Badge, FeatureRow } from "@/components/ui-bits";
 import {
   Tooltip as UITooltip,
@@ -168,7 +170,7 @@ export const Route = createFileRoute("/")({
     links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/" }],
     meta: [
       { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/" },
-      { title: "ClyWebb — AI Business Intelligence Dashboard" },
+      { title: "ClyWebb — İşletmeleri Keşfedin, Yeni Müşteriler Bulun" },
       {
         name: "description",
         content:
@@ -201,8 +203,13 @@ export const Route = createFileRoute("/")({
       },
     ],
   }),
-  component: Overview,
+  component: HomePage,
 });
+
+function HomePage() {
+  const { user } = useAuth();
+  return homeAudience(user?.id) === "member" ? <Overview /> : <PublicLanding />;
+}
 
 function QuotaBar({ used, limit }: { used: number; limit: number }) {
   const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
