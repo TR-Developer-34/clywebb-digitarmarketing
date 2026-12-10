@@ -1,8 +1,8 @@
 # Roadmap
 
 ## Public website
-- [ ] Show product introduction, plan limits and member-login/registration links to signed-out visitors; preserve the member panel
-- [ ] Check desktop/mobile navigation, registration tabs, and audience selection
+- [x] Show product introduction, plan limits and member-login/registration links to signed-out visitors; preserve the member panel
+- [x] Check desktop/mobile navigation, registration tabs, and audience selection
 
 ## Selected security fixes
 - [x] Protect consent fields and staff-role lookup; block self-approval of purchases
