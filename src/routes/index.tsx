@@ -3,7 +3,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/dashboard-layout";
-import { RadarTerminal } from "@/components/radar-terminal";
 import { PublicLanding } from "@/components/public-landing";
 import { homeAudience } from "@/lib/home-audience";
 import { StatCard, Badge, FeatureRow } from "@/components/ui-bits";
@@ -280,7 +279,41 @@ function Overview() {
       }
     >
       <div className="space-y-6">
-        <RadarTerminal />
+        {/* Quick actions */}
+        <section aria-label={t("ov.quick")} className="rounded-2xl glass p-5 lg:p-6">
+          <h2 className="text-base font-semibold mb-4">{t("ov.quick")}</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {quickActions.map((a) =>
+              a.locked ? (
+                <div
+                  key={a.to}
+                  className="p-4 rounded-xl bg-muted/30 border border-border opacity-60"
+                >
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <Lock className="h-4 w-4" />
+                    <p className="text-sm font-semibold">{a.title}</p>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">{t("ov.noDiscover")}</p>
+                </div>
+              ) : (
+                <Link
+                  key={a.to}
+                  to={a.to}
+                  className="p-4 rounded-xl bg-muted/40 border border-border hover:border-primary/40 transition group"
+                >
+                  <div className="flex items-center gap-2 text-primary">
+                    {a.icon}
+                    <p className="text-sm font-semibold text-foreground group-hover:text-primary transition">
+                      {a.title}
+                    </p>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">{a.sub}</p>
+                </Link>
+              ),
+            )}
+          </div>
+        </section>
+
         {/* Tier-aware greeting */}
         <div className="greet-card relative overflow-hidden rounded-2xl glass p-5 lg:p-6 flex flex-wrap items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-500">
           <span aria-hidden className="greet-sheen pointer-events-none absolute inset-0" />
@@ -371,41 +404,6 @@ function Overview() {
               </p>
               <QuotaBar used={quotas.radarRadiusM} limit={2000} />
             </div>
-          </div>
-        </section>
-
-        {/* Quick actions */}
-        <section className="rounded-2xl glass p-5 lg:p-6">
-          <h2 className="text-base font-semibold mb-4">{t("ov.quick")}</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {quickActions.map((a) =>
-              a.locked ? (
-                <div
-                  key={a.to}
-                  className="p-4 rounded-xl bg-white/[0.02] border border-border opacity-60"
-                >
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <Lock className="h-4 w-4" />
-                    <p className="text-sm font-semibold">{a.title}</p>
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-1">{t("ov.noDiscover")}</p>
-                </div>
-              ) : (
-                <Link
-                  key={a.to}
-                  to={a.to}
-                  className="p-4 rounded-xl bg-white/[0.03] border border-border hover:border-primary/40 transition group"
-                >
-                  <div className="flex items-center gap-2 text-primary">
-                    {a.icon}
-                    <p className="text-sm font-semibold text-foreground group-hover:text-primary transition">
-                      {a.title}
-                    </p>
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-1">{a.sub}</p>
-                </Link>
-              ),
-            )}
           </div>
         </section>
 

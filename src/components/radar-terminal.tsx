@@ -1,11 +1,12 @@
-import type { ReactNode } from "react";
-import { Code2, Radar } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Code2, Radar, RotateCcw } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
 /** Presentation only: never executes the displayed scan or consumes quota. */
 export function RadarTerminal({ editorOnly = false }: { editorOnly?: boolean }) {
   const { lang } = useI18n();
   const tr = lang === "tr";
+  const [replay, setReplay] = useState(0);
   const lines: ReactNode[] = [
     <span className="terminal-comment">// ClyWebb Gerçek Zamanlı AI Radarı</span>,
     <><span className="terminal-keyword">const</span> results = <span className="terminal-keyword">await</span> <span className="terminal-function">clywebb.radar.scan</span>({"{"}</>,
@@ -33,7 +34,7 @@ export function RadarTerminal({ editorOnly = false }: { editorOnly?: boolean }) 
           {tr ? "Örnek gösterim · Gerçek tarama başlatmaz, paket hakkı kullanmaz." : "Illustrative demo · Does not run a scan or use your quota."}
         </p>
       </div>}
-      <div className="radar-terminal min-w-0 overflow-hidden rounded-xl">
+      <div key={replay} className="radar-terminal terminal-storm relative min-w-0 overflow-hidden rounded-xl" data-testid="terminal-animation" data-replay={replay}>
         <div className="terminal-bar flex items-center gap-3 px-4 py-3">
           <div aria-hidden="true" className="flex shrink-0 gap-1.5">
             <span className="terminal-dot terminal-dot-close" />
@@ -56,7 +57,9 @@ export function RadarTerminal({ editorOnly = false }: { editorOnly?: boolean }) 
         </div>
         <div className="terminal-bar flex items-center justify-between gap-3 px-4 py-2 font-mono text-[10px]">
           <span>TypeScript</span>
-          <span className="terminal-string">{tr ? "Örnek radar çıktısı" : "Sample radar output"}</span>
+          <button type="button" onClick={() => setReplay(value => value + 1)} className="terminal-replay inline-flex items-center gap-1.5 rounded px-2 py-1" aria-label={tr ? "Sessiz animasyonu tekrar oynat" : "Replay silent animation"}>
+            <RotateCcw className="h-3 w-3" aria-hidden="true" />{tr ? "Örneği oynat" : "Replay demo"}
+          </button>
         </div>
       </div>
     </section>

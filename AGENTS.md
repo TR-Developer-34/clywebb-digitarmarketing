@@ -8,5 +8,7 @@
 
 - Manual payment approval is disabled; legacy approval actions are read-only and only verified provider handlers may fulfil orders, preventing staff from fabricating payment.
 - Keep the homepage radar terminal presentation-only, with scoped semantic colors and finite reduced-motion-aware animation; illustrative scans must never execute or consume quota.
+- Render the radar terminal only on the public landing page; member overview begins with existing quick actions rather than a duplicate product demo.
+- Scope public wordmark refinements and motion to the public website; use finite CSS entrance/sweep effects with reduced-motion fallbacks rather than screenshot-derived form handlers or sound libraries.
 - Keep the public website and member overview separate at the homepage using the existing auth session; marketing must not mount dashboard queries for visitors, and server authorisation remains unchanged.
 - Use the optional auth mode search parameter for registration/member-login links so browser navigation and form tabs agree without replacing authentication logic.

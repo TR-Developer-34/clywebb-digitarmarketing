@@ -1,6 +1,8 @@
 # Roadmap
 
 ## Public website
+- [ ] Refine public wordmark and silent motion; replace repeated member demo with existing quick actions
+- [ ] Verify public replay, mobile layout, reduced motion and authenticated panel
 - [x] Show product introduction, plan limits and member-login/registration links to signed-out visitors; preserve the member panel
 - [x] Check desktop/mobile navigation, registration tabs, and audience selection
 

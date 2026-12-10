@@ -24,7 +24,7 @@ export function PublicLanding() {
       <a href="#public-main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-background focus:p-3">{text("İçeriğe geç", "Skip to content")}</a>
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-5 sm:px-8">
-          <Link to="/" aria-label="ClyWebb" className="shrink-0"><BrandWordmark className="text-xl sm:text-2xl" /></Link>
+          <Link to="/" aria-label="ClyWebb" className="public-brand shrink-0"><BrandWordmark className="text-xl sm:text-2xl" /></Link>
           <nav aria-label={text("Site menüsü", "Website navigation")} className="hidden items-center gap-7 text-sm text-muted-foreground lg:flex">
             <a href="#ozellikler" className="hover:text-foreground">{text("Nasıl çalışır?", "How it works")}</a>
             <a href="#paketler" className="hover:text-foreground">{text("Paketler", "Plans")}</a>
@@ -40,7 +40,7 @@ export function PublicLanding() {
       <main id="public-main">
         <section className="public-hero relative overflow-hidden border-b border-border">
           <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-            <div className="relative min-w-0">
+            <div className="public-intro relative min-w-0">
               <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/5 px-3 py-1.5 text-xs font-semibold text-primary"><span className="h-1.5 w-1.5 rounded-full bg-primary" />{text("Dijital hizmetler için akıllı işletme keşfi", "Smart business discovery for digital services")}</p>
               <h1 className="text-4xl font-semibold leading-[1.12] tracking-tight sm:text-5xl xl:text-6xl">{text("Bir sonraki müşteriniz", "Your next customer")}<br /><span className="text-primary">{text("sandığınızdan yakın.", "is closer than you think.")}</span></h1>
               <p className="mt-6 max-w-lg text-base leading-relaxed text-muted-foreground">{text("ClyWebb ile işletmeleri keşfedin, dijital ihtiyaçlarını anlayın ve yeni müşteri fırsatlarına odaklanın. Radar, işletme analizi ve keşif araçları tek bir panelde.", "Discover businesses, understand their digital needs and focus on new customer opportunities. Radar, business insights and discovery tools in one dashboard.")}</p>
