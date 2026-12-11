@@ -12,3 +12,4 @@
 - Scope public wordmark refinements and motion to the public website; use finite CSS entrance/sweep effects with reduced-motion fallbacks rather than screenshot-derived form handlers or sound libraries.
 - Keep the public website and member overview separate at the homepage using the existing auth session; marketing must not mount dashboard queries for visitors, and server authorisation remains unchanged.
 - Use the optional auth mode search parameter for registration/member-login links so browser navigation and form tabs agree without replacing authentication logic.
+- Match verification UI to configured auth templates: use standard links until code-bearing custom emails are installed; never resend signup confirmation for an already-confirmed address.

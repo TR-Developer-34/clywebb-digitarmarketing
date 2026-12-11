@@ -1,5 +1,10 @@
 # Roadmap
 
+## Email verification
+- [x] Replace misleading code UI with actual confirmation-link flow and prevent redundant confirmed-address sends
+- [ ] Enable mandatory signup email confirmation after delivery is verified; preserve existing moderator/admin access
+- [ ] Custom verification codes — waiting for sender-domain setup and code-bearing auth templates
+
 ## Public website
 - [x] Refine public wordmark and silent motion; replace repeated member demo with existing quick actions
 - [x] Verify public replay, mobile layout, reduced motion and authenticated panel
