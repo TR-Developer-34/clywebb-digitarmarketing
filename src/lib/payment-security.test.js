@@ -4,6 +4,7 @@ import { trustedAccessIp } from "./access-ip";
 
 describe("checkout security", () => {
   test("published checkout stays on the app", () => {
+    expect(validateCheckoutOrigin("https://clywebio.lovable.app")).toBe("https://clywebio.lovable.app");
     expect(validateCheckoutOrigin("https://clywebb-digitarmarketing.lovable.app")).toBe("https://clywebb-digitarmarketing.lovable.app");
     expect(() => validateCheckoutOrigin("https://attacker.example")).toThrow();
     expect(() => validateCheckoutOrigin("https://clywebb-digitarmarketing.lovable.app.attacker.example")).toThrow();

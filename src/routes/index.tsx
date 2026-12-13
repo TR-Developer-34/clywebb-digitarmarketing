@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { PublicLanding } from "@/components/public-landing";
+import { RadarCreditPanel } from "@/components/radar-credit-panel";
+import { useRadarCredits } from "@/lib/radar-credits";
 import { homeAudience } from "@/lib/home-audience";
 import { StatCard, Badge, FeatureRow } from "@/components/ui-bits";
 import {
@@ -227,6 +229,7 @@ function Overview() {
   const { user, profile } = useAuth();
   const { tier, tierLoading } = useTier();
   const quotas = TIER_QUOTAS[tier];
+  const { data: radarCredits } = useRadarCredits();
 
   const fetchDiscover = useServerFn(getDiscoverStatus);
   const { data: discover } = useQuery({
@@ -314,6 +317,8 @@ function Overview() {
           </div>
         </section>
 
+        <RadarCreditPanel />
+
         {/* Tier-aware greeting */}
         <div className="greet-card relative overflow-hidden rounded-2xl glass p-5 lg:p-6 flex flex-wrap items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-500">
           <span aria-hidden className="greet-sheen pointer-events-none absolute inset-0" />
@@ -379,9 +384,9 @@ function Overview() {
             <div className="p-4 rounded-xl bg-white/[0.03] border border-border">
               <p className="text-xs text-muted-foreground">{t("ov.scans")}</p>
               <p className="mt-1 text-xl font-bold tabular-nums">
-                {quotas.monthlyScans === "unlimited" ? t("ov.unlimited") : fmtNum(quotas.monthlyScans)}
+                {radarCredits?.unlimited ? t("ov.unlimited") : radarCredits ? `${radarCredits.packageRemaining}/${radarCredits.limit}` : "—"}
               </p>
-              {quotas.monthlyScans !== "unlimited" && <QuotaBar used={0} limit={quotas.monthlyScans} />}
+              {radarCredits && !radarCredits.unlimited && <QuotaBar used={radarCredits.used} limit={radarCredits.limit} />}
             </div>
             <div className="p-4 rounded-xl bg-white/[0.03] border border-border">
               <p className="text-xs text-muted-foreground">{t("ov.discover")}</p>

@@ -432,6 +432,102 @@ export type Database = {
         }
         Relationships: []
       }
+      radar_business_unlocks: {
+        Row: {
+          created_at: string
+          month: string
+          place_id: string
+          source: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          month: string
+          place_id: string
+          source: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          month?: string
+          place_id?: string
+          source?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "radar_business_unlocks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      radar_credit_transactions: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          month: string
+          source: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          created_at?: string
+          id: string
+          month: string
+          source: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          month?: string
+          source?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "radar_credit_transactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      radar_monthly_usage: {
+        Row: {
+          count: number
+          month: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          count?: number
+          month: string
+          user_id: string
+        }
+        Update: {
+          count?: number
+          month?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "radar_monthly_usage_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       rate_limits: {
         Row: {
           bucket: string
@@ -661,6 +757,10 @@ export type Database = {
         Returns: boolean
       }
       consume_discover_view: { Args: Record<PropertyKey, never>; Returns: Json }
+      consume_radar_businesses: {
+        Args: { _place_ids: string[] }
+        Returns: Json
+      }
       get_business_overrides: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -674,6 +774,7 @@ export type Database = {
           phone: string
         }[]
       }
+      get_my_radar_credits: { Args: Record<PropertyKey, never>; Returns: Json }
       get_my_tier: { Args: Record<PropertyKey, never>; Returns: string }
       grant_role: {
         Args: {

@@ -10,6 +10,9 @@ import { Radar, MapPin, Loader2, Globe, Phone, Star, Search, Megaphone, Sparkles
 import { useTier, TIER_QUOTAS } from "@/lib/tier";
 import { TierBadge } from "@/components/tier-badge";
 import { Link } from "@tanstack/react-router";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/lib/auth";
+import { RadarCreditPanel } from "@/components/radar-credit-panel";
 
 export const Route = createFileRoute("/radar")({
   head: () => ({
@@ -70,6 +73,8 @@ function readCssVar(name: string, fallback: string): string {
 function RadarPage() {
   const { t, lang } = useI18n();
   const { tier, theme } = useTier();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
   const radiusM = TIER_QUOTAS[tier].radarRadiusM;
   const mapRef = useRef<HTMLDivElement | null>(null);
   const mapInstance = useRef<google.maps.Map | null>(null);
@@ -80,18 +85,7 @@ function RadarPage() {
   const infoRef = useRef<google.maps.InfoWindow | null>(null);
 
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
-  const [places, setPlaces] = useState<Array<RadarPlace & { _ts: number }>>(() => {
-    if (typeof window === "undefined") return [];
-    try {
-      const raw = localStorage.getItem("cly.radar.cache.v1");
-      if (!raw) return [];
-      const arr = JSON.parse(raw) as Array<RadarPlace & { _ts: number }>;
-      const cutoff = Date.now() - 4 * 60 * 60 * 1000; // 4h TTL
-      return arr.filter((p) => p._ts >= cutoff);
-    } catch {
-      return [];
-    }
-  });
+  const [places, setPlaces] = useState<Array<RadarPlace & { _ts: number }>>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<RadarPlace | null>(null);
@@ -99,14 +93,35 @@ function RadarPage() {
   const [minRating, setMinRating] = useState(0);
   const [sortBy, setSortBy] = useState<"need" | "rating" | "reviews">("need");
   const fetchNearby = useServerFn(searchNearbyBusinesses);
+  const [creditNotice, setCreditNotice] = useState<string | null>(null);
+  const scan = useMutation({
+    mutationFn: fetchNearby,
+    onSuccess: (res) => {
+      const now = Date.now();
+      setPlaces(prev => {
+        const merged = new Map(prev.filter(p => p._ts >= now - 4 * 60 * 60 * 1000).map(p => [p.id, p]));
+        for (const place of res.places) merged.set(place.id, { ...place, _ts: now });
+        return [...merged.values()];
+      });
+      const c = res.credits;
+      setCreditNotice(c.unlimited ? (lang === "tr" ? "Yetkili hesabınız kredi kullanmadan taradı." : "Staff scan completed without spending credits.") :
+        lang === "tr" ? `${c.packageCharged + c.addonCharged} yeni işletme açıldı: ${c.packageCharged} paket hakkı, ${c.addonCharged} ek kredi. ${c.blocked} yeni işletme kalan hak nedeniyle açılmadı.` :
+        `${c.packageCharged + c.addonCharged} new businesses unlocked: ${c.packageCharged} plan credits, ${c.addonCharged} extra credits. ${c.blocked} new businesses remain locked.`);
+    },
+    onError: (e) => setError(e instanceof Error ? e.message : "Radar taraması tamamlanamadı."),
+    onSettled: () => {
+      setLoading(false);
+      void queryClient.invalidateQueries({ queryKey: ["radar-credits"] });
+    },
+  });
 
-  // Persist cache
+  // Balances and unlocks live in Cloud; do not share browser result caches between accounts.
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    try {
-      localStorage.setItem("cly.radar.cache.v1", JSON.stringify(places));
-    } catch {}
-  }, [places]);
+    setPlaces([]);
+    setSelected(null);
+    setCreditNotice(null);
+    try { localStorage.removeItem("cly.radar.cache.v1"); } catch {}
+  }, [user?.id, tier]);
 
   // Init map
   useEffect(() => {
@@ -186,8 +201,10 @@ function RadarPage() {
   }, [lang, tier]);
 
 
-  const locateAndScan = useCallback(() => {
+  const locateAndScan = () => {
+    if (loading) return;
     setError(null);
+    setCreditNotice(null);
     if (!navigator.geolocation) {
       setError(lang === "tr" ? "Konum desteklenmiyor" : "Geolocation not supported");
       return;
@@ -198,6 +215,7 @@ function RadarPage() {
       (pos) => {
         const c = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         setCoords({ ...c });
+        scan.mutate({ data: { ...c, radius: radiusM } });
       },
       (err) => {
         setLoading(false);
@@ -209,35 +227,7 @@ function RadarPage() {
       },
       { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
     );
-  }, [lang]);
-
-  // Run scan whenever coords change
-  useEffect(() => {
-    if (!coords) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        setLoading(true);
-        const res = await fetchNearby({ data: { ...coords, radius: radiusM } });
-        if (!cancelled) {
-          const now = Date.now();
-          const cutoff = now - 4 * 60 * 60 * 1000;
-          setPlaces((prev) => {
-            const map = new Map(prev.filter((p) => p._ts >= cutoff).map((p) => [p.id, p]));
-            for (const p of res.places) map.set(p.id, { ...p, _ts: now });
-            return Array.from(map.values());
-          });
-        }
-      } catch (e: any) {
-        if (!cancelled) setError(String(e?.message ?? e));
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [coords, fetchNearby, radiusM]);
+  };
 
   // Update map markers
   useEffect(() => {
@@ -314,7 +304,7 @@ function RadarPage() {
   return (
     <DashboardLayout
       title={t("radar.title")}
-      subtitle={`${(radiusM / 1000).toFixed(0)} km ${lang === "tr" ? "yarıçapındaki işletmeleri tarayın ve reklam ihtiyacını görün" : "radius scan of nearby businesses and their ad-need score"}`}
+      subtitle={`${radiusM < 1000 ? `${radiusM} m` : `${radiusM / 1000} km`} ${lang === "tr" ? "yarıçapındaki işletmeleri tarayın ve reklam ihtiyacını görün" : "radius scan of nearby businesses and their ad-need score"}`}
       actions={
         <button
           onClick={locateAndScan}
@@ -330,6 +320,8 @@ function RadarPage() {
         </button>
       }
     >
+      <div className="mb-5"><RadarCreditPanel /></div>
+      {creditNotice && <p role="status" className="mb-4 rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm">{creditNotice}</p>}
       <div className="grid grid-cols-1 xl:grid-cols-5 gap-4 lg:gap-6">
         {/* Map */}
         <div className="xl:col-span-3 rounded-2xl glass p-3 lg:p-4">
@@ -352,7 +344,7 @@ function RadarPage() {
             className="w-full h-[420px] lg:h-[560px] rounded-xl overflow-hidden bg-[oklch(0.16_0.02_260)]"
           />
           {error && (
-            <p className="mt-2 text-xs text-destructive">{error}</p>
+            <p role="alert" className="mt-2 text-xs text-destructive">{error}</p>
           )}
         </div>
 

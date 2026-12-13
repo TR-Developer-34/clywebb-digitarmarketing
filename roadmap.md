@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Email verification
+- [ ] Set up sender domain and code-bearing auth templates, verify delivery, then enable mandatory signup confirmation; preserve current staff accounts
 - [x] Replace misleading code UI with actual confirmation-link flow and prevent redundant confirmed-address sends
 - [ ] Enable mandatory signup email confirmation after delivery is verified; preserve existing moderator/admin access
 - [ ] Custom verification codes — waiting for sender-domain setup and code-bearing auth templates
@@ -43,6 +44,9 @@
 - [ ] Free users verify their own email with a code — needs an email sender domain
 
 ## Current request
+- [x] Add persistent radar credit panel with balance and recent usage
+- [x] Charge one credit per newly unlocked business, deduplicate previous unlocks and cap new results by remaining rights
+- [x] Verify monthly/package/add-on consumption, concurrent requests, staff exemption and member panel
 - [ ] Own-domain verification emails — waiting for sender-domain setup
 - [ ] Verified account email in KVKK; disclosure notice
 - [ ] Four support categories and admin-managed moderator specialities

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { radarResultForTier } from "@/lib/radar-entitlements";
+import { unlockRadarResults } from "@/lib/radar-credit-rules";
 
 export type RadarPlace = {
   id: string;
@@ -198,5 +199,13 @@ export const searchNearbyBusinesses = createServerFn({ method: "POST" })
         };
       });
 
-    return { places: places.map((place) => radarResultForTier(place, tierData, staff === true)) };
+    // Failed provider searches never reach this atomic debit. Only unlocked results leave the server.
+    return unlockRadarResults(
+      places.sort((a, b) => b.adNeed - a.adNeed).map((place) => radarResultForTier(place, tierData, staff === true)),
+      async (ids) => {
+        const { data: credits, error } = await context.supabase.rpc("consume_radar_businesses", { _place_ids: ids });
+        if (error) throw new Error("Radar kredi kontrolü tamamlanamadı; sonuçlar açılmadı.");
+        return credits;
+      },
+    );
   });

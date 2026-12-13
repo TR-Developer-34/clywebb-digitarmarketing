@@ -26,7 +26,7 @@ export const Route = createFileRoute("/store")({
 
 const KINDS: Record<AddonKind, { title: string; desc: string; unit: string; icon: typeof Compass }> = {
   roam: { title: "Serbest gezinme hakkı", desc: "Harita üzerinde serbestçe gezip işletme detayı açma hakkı. Free pakette de kullanılabilir.", unit: "hak", icon: Compass },
-  scan: { title: "Ek tarama hakkı", desc: "Aylık radar tarama hakkınıza eklenir, ay sonunda silinmez.", unit: "tarama", icon: Radar },
+  scan: { title: "Ek işletme tarama kredisi", desc: "Her yeni işletme 1 kredi kullanır. Aylık paket hakkınızdan sonra kullanılır ve ay sonunda silinmez.", unit: "işletme", icon: Radar },
   view: { title: "Ek işletme görüntüleme", desc: "Paket sınırının üzerinde daha fazla işletme detayını görüntüleyin.", unit: "işletme", icon: Building2 },
 };
 

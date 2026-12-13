@@ -106,6 +106,20 @@
       "when": 1797183778928,
       "tag": "0014_selected_business_notifications_role_security",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797184246492,
+      "tag": "0015_radar_monthly_credits_and_ledger",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797184333712,
+      "tag": "0016_radar_business_credit_unlocks",
+      "breakpoints": true
     }
   ]
 }

@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { useTier, TIER_QUOTAS } from "@/lib/tier";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { useRadarCredits } from "@/lib/radar-credits";
 import {
   Tooltip,
   TooltipContent,
@@ -40,6 +41,7 @@ export function UsageMeter({ variant = "pill" }: { variant?: "pill" | "block" })
   const { user } = useAuth();
   const { tier } = useTier();
   const quotas = TIER_QUOTAS[tier];
+  const { data: radarCredits } = useRadarCredits();
 
   const fetchDiscover = useServerFn(getDiscoverStatus);
   const { data } = useQuery({
@@ -80,7 +82,7 @@ export function UsageMeter({ variant = "pill" }: { variant?: "pill" | "block" })
       <p className="flex justify-between gap-6">
         <span className="text-muted-foreground">{t("ov.scans")}</span>
         <span className="tabular-nums font-medium">
-          {quotas.monthlyScans === "unlimited" ? t("ov.unlimited") : quotas.monthlyScans}
+          {radarCredits?.unlimited ? t("ov.unlimited") : radarCredits ? `${radarCredits.remaining} ${t("ov.remaining")}` : "—"}
         </span>
       </p>
       <p className="flex justify-between gap-6">
