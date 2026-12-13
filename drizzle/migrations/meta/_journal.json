@@ -127,6 +127,13 @@
       "when": 1797185275510,
       "tag": "0017_notification_preferences_and_support_verification",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797186001483,
+      "tag": "0018_progressive_action_guard",
+      "breakpoints": true
     }
   ]
 }

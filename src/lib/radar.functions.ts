@@ -76,6 +76,8 @@ export const searchNearbyBusinesses = createServerFn({ method: "POST" })
     return { lat: d.lat, lng: d.lng, radius };
   })
   .handler(async ({ data: input, context }) => {
+    const { enforceActionGuard } = await import("@/lib/guard.server");
+    await enforceActionGuard(context.supabase, "radar");
     // Paket yarıçap sınırını sunucuda uygula (istemciye güvenme).
     const { data: tierData, error: tierError } = await context.supabase.rpc("get_my_tier");
     const { data: staff, error: staffError } = await context.supabase.rpc("is_staff");

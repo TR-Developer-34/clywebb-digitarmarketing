@@ -224,6 +224,84 @@ export type Database = {
         }
         Relationships: []
       }
+      guard_action_state: {
+        Row: {
+          action: string
+          attempts: number
+          blocked_until: string | null
+          last_allowed_at: string | null
+          last_violation_at: string | null
+          strikes: number
+          user_id: string
+          window_started: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          attempts?: number
+          blocked_until?: string | null
+          last_allowed_at?: string | null
+          last_violation_at?: string | null
+          strikes?: number
+          user_id: string
+          window_started?: string
+        }
+        Update: {
+          action?: string
+          attempts?: number
+          blocked_until?: string | null
+          last_allowed_at?: string | null
+          last_violation_at?: string | null
+          strikes?: number
+          user_id?: string
+          window_started?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guard_action_state_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guard_incidents: {
+        Row: {
+          action: string
+          created_at: string
+          id: string
+          level: number
+          retry_seconds: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          created_at?: string
+          id?: string
+          level: number
+          retry_seconds: number
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          id?: string
+          level?: number
+          retry_seconds?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guard_incidents_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       kvkk_actions: {
         Row: {
           action: string
@@ -780,6 +858,7 @@ export type Database = {
       apply_paid_order: { Args: { _merchant_oid: string }; Returns: undefined }
       approve_order: { Args: { _merchant_oid: string }; Returns: undefined }
       can_handle_support: { Args: { _category: string }; Returns: boolean }
+      check_action_guard: { Args: { _action: string }; Returns: Json }
       check_rate_limit: {
         Args: {
           _bucket: string

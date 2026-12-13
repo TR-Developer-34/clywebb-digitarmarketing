@@ -23,6 +23,8 @@ export const startCheckout = createServerFn({ method: "POST" })
     return { ...input, origin: validateCheckoutOrigin(input.origin) };
   })
   .handler(async ({ data, context }): Promise<{ url: string } | { error: string }> => {
+    const { enforceActionGuard } = await import("@/lib/guard.server");
+    await enforceActionGuard(context.supabase, "checkout");
     const payments = await import("@/lib/payments.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -101,6 +103,8 @@ export const startAddonCheckout = createServerFn({ method: "POST" })
     const { findPack } = await import("@/lib/addons");
     const pack = findPack(data.packId);
     if (!pack) return { error: "invalid_pack" };
+    const { enforceActionGuard } = await import("@/lib/guard.server");
+    await enforceActionGuard(context.supabase, "checkout");
     const payments = await import("@/lib/payments.server");
     if (!payments.isIyzicoConfigured()) return { error: "iyzico_not_configured" };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

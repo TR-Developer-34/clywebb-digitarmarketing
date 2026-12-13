@@ -15,6 +15,7 @@ import { businesses } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 import { SupportSpecialities } from "@/components/support-specialities";
 import { SUPPORT_CATEGORIES } from "@/lib/support-categories";
+import { GuardPanel } from "@/components/guard-panel";
 import { KvkkRightsSection } from "@/components/kvkk-rights";
 
 export const Route = createFileRoute("/moderator")({
@@ -113,6 +114,7 @@ function ModeratorPanel() {
       title={TR ? "Moderatör paneli" : "Moderator panel"}
       subtitle={TR ? "Yükseltme onayları, destek sohbetleri ve işletmeler" : "Upgrade approvals, support chats and businesses"}
     >
+      <GuardPanel />
       <SupportSpecialities />
       <div className="grid gap-3 sm:grid-cols-3 mb-5">
         <Kpi icon={Clock} label={TR ? "Bekleyen yükseltme" : "Pending upgrades"} value={pending.data?.length ?? 0} />

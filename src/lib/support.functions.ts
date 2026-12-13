@@ -74,6 +74,8 @@ export const openThread = createServerFn({ method: "POST" })
   })
   .handler(
     async ({ data: input, context }): Promise<{ thread: SupportThread; messages: SupportMessage[] }> => {
+      const { enforceActionGuard } = await import("@/lib/guard.server");
+      await enforceActionGuard(context.supabase, "support");
       const { data: existing } = await context.supabase
         .from("support_threads")
         .select("id, status, subject, category, last_message_at")
@@ -151,6 +153,8 @@ export const sendSupportMessage = createServerFn({ method: "POST" })
         .maybeSingle();
       if (!thread || thread.user_id !== context.userId) throw new Error("Sohbet bulunamadı.");
 
+      const { enforceActionGuard } = await import("@/lib/guard.server");
+      await enforceActionGuard(context.supabase, "support");
       await context.supabase.from("support_messages").insert({
         thread_id: thread.id,
         role: "user",
@@ -223,6 +227,8 @@ export const escalateThread = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<{ ok: boolean }> => {
     const { data: ownThread } = await context.supabase.from("support_threads").select("user_id").eq("id", data.threadId).maybeSingle();
     if (ownThread?.user_id !== context.userId) throw new Error("Sohbet bulunamadı.");
+    const { enforceActionGuard } = await import("@/lib/guard.server");
+    await enforceActionGuard(context.supabase, "support");
     const { data: updated, error } = await context.supabase
       .from("support_threads")
       .update({ status: "escalated" })

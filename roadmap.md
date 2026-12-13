@@ -65,3 +65,10 @@
 - [ ] Make ClyBot history readable and reopen conversations from the account page
 - [ ] Split analytics into summary, intermediate and detailed views
 - [ ] Replace the boxed .io suffix with an integrated wordmark and verify desktop/mobile/reduced-motion UI
+
+## Guard and navy appearance — current request
+- [ ] Persist progressive cooldowns for rapid radar, support and checkout actions; enforce before work or credit debit
+- [ ] Add admin-only Guard incident reports; preserve role permissions and unlimited staff package rights
+- [ ] Show actionable waiting messages and countdowns without automatic retries
+- [ ] Lighten navy palette, add touch/keyboard/mouse button glow and silent pausable ambient motion
+- [ ] Test concurrent cooldowns, access isolation, visual interactions and reduced motion

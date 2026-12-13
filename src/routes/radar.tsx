@@ -12,6 +12,7 @@ import { TierBadge } from "@/components/tier-badge";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth";
+import { useGuardWait } from "@/lib/use-guard-wait";
 import { RadarCreditPanel } from "@/components/radar-credit-panel";
 
 export const Route = createFileRoute("/radar")({
@@ -94,7 +95,9 @@ function RadarPage() {
   const [sortBy, setSortBy] = useState<"need" | "rating" | "reviews">("need");
   const fetchNearby = useServerFn(searchNearbyBusinesses);
   const [creditNotice, setCreditNotice] = useState<string | null>(null);
+  const guardWait = useGuardWait();
   const scan = useMutation({
+    retry: false,
     mutationFn: fetchNearby,
     onSuccess: (res) => {
       const now = Date.now();
@@ -108,7 +111,7 @@ function RadarPage() {
         lang === "tr" ? `${c.packageCharged + c.addonCharged} yeni işletme açıldı: ${c.packageCharged} paket hakkı, ${c.addonCharged} ek kredi. ${c.blocked} yeni işletme kalan hak nedeniyle açılmadı.` :
         `${c.packageCharged + c.addonCharged} new businesses unlocked: ${c.packageCharged} plan credits, ${c.addonCharged} extra credits. ${c.blocked} new businesses remain locked.`);
     },
-    onError: (e) => setError(e instanceof Error ? e.message : "Radar taraması tamamlanamadı."),
+    onError: (e) => { guardWait.handleError(e); setError(e instanceof Error ? e.message : "Radar taraması tamamlanamadı."); },
     onSettled: () => {
       setLoading(false);
       void queryClient.invalidateQueries({ queryKey: ["radar-credits"] });
@@ -308,7 +311,7 @@ function RadarPage() {
       actions={
         <button
           onClick={locateAndScan}
-          disabled={loading}
+          disabled={loading || guardWait.remaining > 0}
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-chart-3 text-primary-foreground hover:opacity-90 disabled:opacity-60"
         >
           {loading ? (
@@ -316,11 +319,12 @@ function RadarPage() {
           ) : (
             <Radar className="h-4 w-4" />
           )}
-          {t("radar.scan")}
+          {guardWait.remaining > 0 ? `${guardWait.remaining} sn bekleyin` : t("radar.scan")}
         </button>
       }
     >
       <div className="mb-5"><RadarCreditPanel /></div>
+      {guardWait.remaining > 0 && <p role="status" className="mb-4 rounded-xl border border-warning/30 bg-warning/10 p-3 text-sm">Çok sık işlem yaptınız. Lütfen {guardWait.remaining} saniye ara verin. Bekletilen işlem kredi kullanmadı.</p>}
       {creditNotice && <p role="status" className="mb-4 rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm">{creditNotice}</p>}
       <div className="grid grid-cols-1 xl:grid-cols-5 gap-4 lg:gap-6">
         {/* Map */}

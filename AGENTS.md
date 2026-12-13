@@ -23,3 +23,7 @@
 - Keep radar balances, unlocks and usage history in Cloud and share one user-scoped Query/panel; browser result caches must not cross account boundaries.
 - Authentication email delivery uses the managed SDK handler under /lovable/email/auth; preserve its caller verification and bypass app redirects without creating queue infrastructure.
 - Keep email bodies white with ClyWebb blue accents and use the app's public URL independently of the sender domain; email DNS does not imply website hosting.
+
+- Enforce persistent, atomic per-account Guard admission before radar provider calls, support writes and checkout creation; reject with retry time rather than sleeping in Workers.
+- Guard cooldowns never change package entitlements or roles; only current admins may read real incident records and no client may edit Guard state.
+- Render visual atmosphere with semantic tokens and pausable, reduced-motion-aware animation; touch, keyboard and pointer feedback must remain visible without affecting actions.
