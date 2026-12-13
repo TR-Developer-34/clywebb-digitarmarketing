@@ -99,6 +99,13 @@
       "when": 1796821473488,
       "tag": "0013_disable_unverified_manual_payment_approval",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797183778928,
+      "tag": "0014_selected_business_notifications_role_security",
+      "breakpoints": true
     }
   ]
 }

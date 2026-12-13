@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { radarResultForTier } from "@/lib/radar-entitlements";
 
 export type RadarPlace = {
   id: string;
@@ -75,8 +76,9 @@ export const searchNearbyBusinesses = createServerFn({ method: "POST" })
   })
   .handler(async ({ data: input, context }) => {
     // Paket yarıçap sınırını sunucuda uygula (istemciye güvenme).
-    const { data: tierData } = await context.supabase.rpc("get_my_tier");
-    const { data: staff } = await context.supabase.rpc("is_staff");
+    const { data: tierData, error: tierError } = await context.supabase.rpc("get_my_tier");
+    const { data: staff, error: staffError } = await context.supabase.rpc("is_staff");
+    if (tierError || staffError) throw new Error("Paket hakları doğrulanamadı.");
     const maxR = staff ? 50000 : tierData === "proPlus" ? 2000 : tierData === "pro" ? 1000 : 250;
     const data = { ...input, radius: Math.min(input.radius, maxR) };
     const apiKey = process.env.GOOGLE_MAPS_API_KEY;
@@ -196,5 +198,5 @@ export const searchNearbyBusinesses = createServerFn({ method: "POST" })
         };
       });
 
-    return { places };
+    return { places: places.map((place) => radarResultForTier(place, tierData, staff === true)) };
   });

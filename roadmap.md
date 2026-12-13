@@ -12,6 +12,7 @@
 - [x] Check desktop/mobile navigation, registration tabs, and audience selection
 
 ## Selected security fixes
+- [x] Verify selected hidden-business, radar-detail, notification revocation and self-role fixes with ephemeral account and entitlement tests
 - [x] Protect consent fields and staff-role lookup; block self-approval of purchases
 - [x] Restrict checkout destinations and check local ownership before PayPal requests
 - [x] Ignore caller-supplied forwarding addresses in access logs

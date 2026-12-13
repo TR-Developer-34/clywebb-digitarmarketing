@@ -407,11 +407,15 @@ export const deliverPackage = createServerFn({ method: "POST" })
 export const listMyModeratorNotifications = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data } = await context.supabase
+    const { data: staff, error: roleError } = await context.supabase.rpc("is_staff");
+    if (roleError || staff !== true) return [];
+    const { data, error } = await context.supabase
       .from("moderator_notifications")
       .select("id, title, body, channels, thread_id, read_at, created_at")
+      .eq("moderator_id", context.userId)
       .order("created_at", { ascending: false })
       .limit(50);
+    if (error) throw new Error("Bildirimler yüklenemedi.");
     return data ?? [];
   });
 
@@ -422,11 +426,15 @@ export const markNotificationRead = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }) => {
-    await context.supabase
+    const { data: staff, error: roleError } = await context.supabase.rpc("is_staff");
+    if (roleError || staff !== true) return { ok: false };
+    const { data: updated, error } = await context.supabase
       .from("moderator_notifications")
       .update({ read_at: new Date().toISOString() })
-      .eq("id", data.id);
-    return { ok: true };
+      .eq("id", data.id)
+      .eq("moderator_id", context.userId)
+      .select("id");
+    return { ok: !error && (updated?.length ?? 0) === 1 };
   });
 
 /** Legacy action is read-only; only verified provider paths may fulfil orders. */
