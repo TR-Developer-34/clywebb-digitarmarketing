@@ -250,6 +250,7 @@ export type ModeratorThread = SupportThread & {
   user_id: string | null;
   assigned_to: string | null;
   preview: string;
+  verified: boolean;
 };
 
 export const listSupportThreads = createServerFn({ method: "GET" })

@@ -15,6 +15,8 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { SUPPORT_CATEGORIES, supportCategoryLabel, type SupportCategory } from "@/lib/support-categories";
 import { Link } from "@tanstack/react-router";
+import { VerifiedBadge } from "@/components/verified-badge";
+import { CLYBOT_OPEN_EVENT } from "@/lib/clybot-events";
 
 /** Her sayfada açılabilen ClyBot destek sohbeti. */
 export function ClyBot() {
@@ -37,6 +39,17 @@ export function ClyBot() {
   const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const openRequested = (event: Event) => {
+      const requested = (event as CustomEvent<SupportCategory>).detail;
+      if (!SUPPORT_CATEGORIES.some((item) => item.id === requested)) return;
+      setCategory(requested);
+      setIsOpen(true);
+    };
+    window.addEventListener(CLYBOT_OPEN_EVENT, openRequested);
+    return () => window.removeEventListener(CLYBOT_OPEN_EVENT, openRequested);
+  }, []);
 
   useEffect(() => {
     if (!isOpen || !user || !category) return;
@@ -155,7 +168,7 @@ export function ClyBot() {
               <LifeBuoy className="h-4 w-4" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold">ClyBot</span>
+              <span className="flex items-center gap-1.5 text-sm font-semibold">ClyBot <VerifiedBadge verified={Boolean(user.email_confirmed_at)} compact /></span>
               {category && <span className="block text-[11px] text-primary">{supportCategoryLabel(category)}</span>}
               <span className="block text-[11px] text-muted-foreground">{statusLabel}</span>
             </span>

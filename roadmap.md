@@ -57,3 +57,11 @@
 - [ ] Enforce package theme selection including saved preferences
 
 - [ ] Moderators can move to another category when needed; primary speciality determines alerts
+
+## Interface and personalisation — current request
+- [ ] Show verified-account badges in profile and support conversations without exposing email addresses
+- [ ] Persist notification preferences and apply them to the notification centre
+- [ ] Rebalance plan/theme presentation; add plan-appropriate dark themes and reduced-motion-aware animation
+- [ ] Make ClyBot history readable and reopen conversations from the account page
+- [ ] Split analytics into summary, intermediate and detailed views
+- [ ] Replace the boxed .io suffix with an integrated wordmark and verify desktop/mobile/reduced-motion UI

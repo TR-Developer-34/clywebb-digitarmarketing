@@ -48,7 +48,12 @@
 }
 
 :root {
+  --theme-white-preview: linear-gradient(135deg, oklch(0.99 0 0), oklch(0.90 0.025 255));
+  --theme-night-preview: linear-gradient(135deg, oklch(0.13 0.018 255), oklch(0.48 0.16 245));
   --theme-pro-preview: linear-gradient(135deg, oklch(0.18 0.006 160), oklch(0.72 0.15 162));
+  --theme-ocean-preview: linear-gradient(135deg, oklch(0.15 0.025 230), oklch(0.70 0.13 205));
+  --theme-space-preview: linear-gradient(135deg, oklch(0.16 0.02 260), oklch(0.70 0.20 255));
+  --theme-aurora-preview: linear-gradient(135deg, oklch(0.14 0.03 285), oklch(0.73 0.13 330), oklch(0.72 0.14 180));
   --radius: 0.875rem;
 
   /* Deep space dark theme */
@@ -291,6 +296,93 @@ html.theme-white .bg-white\/10 {
   color: transparent;
 }
 
+/* Pro — deep ocean, a dark cyan alternative with restrained ambient motion. */
+html.theme-ocean {
+  --background: oklch(0.14 0.025 230);
+  --foreground: oklch(0.96 0.015 210);
+  --card: oklch(0.19 0.035 225);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.73 0.13 205);
+  --primary-foreground: oklch(0.13 0.025 225);
+  --secondary: oklch(0.25 0.04 225);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: oklch(0.73 0.035 215);
+  --accent: oklch(0.30 0.065 215);
+  --accent-foreground: var(--foreground);
+  --border: oklch(0.85 0.05 215 / 15%);
+  --input: oklch(0.85 0.05 215 / 20%);
+  --ring: var(--primary);
+  --chart-1: var(--primary);
+  --chart-2: oklch(0.72 0.13 180);
+  --chart-3: oklch(0.72 0.16 250);
+  --sidebar: oklch(0.16 0.03 230);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --gradient-primary: linear-gradient(135deg, var(--primary), var(--chart-2));
+  --gradient-glow: radial-gradient(60% 60% at 50% 0%, oklch(0.73 0.13 205 / 24%), transparent 70%);
+  --shadow-glow: 0 10px 32px -14px oklch(0.73 0.13 205 / 40%);
+}
+html.theme-ocean body {
+  background-image: radial-gradient(900px 600px at 80% -10%, oklch(0.65 0.13 205 / 12%), transparent 65%);
+}
+html.theme-ocean .glass, html.theme-ocean .glass-strong {
+  background: color-mix(in oklab, var(--card) 88%, transparent) !important;
+  border-color: var(--border) !important;
+}
+
+/* Pro Plus — aurora, a premium dark theme with cyan and coral light. */
+html.theme-aurora {
+  --background: oklch(0.14 0.028 285);
+  --foreground: oklch(0.97 0.012 280);
+  --card: oklch(0.20 0.04 285);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.78 0.13 330);
+  --primary-foreground: oklch(0.16 0.03 310);
+  --secondary: oklch(0.26 0.045 285);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: oklch(0.75 0.03 290);
+  --accent: oklch(0.30 0.065 320);
+  --accent-foreground: var(--foreground);
+  --border: oklch(0.90 0.04 320 / 16%);
+  --input: oklch(0.90 0.04 320 / 20%);
+  --ring: var(--primary);
+  --chart-1: var(--primary);
+  --chart-2: oklch(0.74 0.14 180);
+  --chart-3: oklch(0.73 0.15 265);
+  --chart-4: oklch(0.80 0.14 85);
+  --sidebar: oklch(0.16 0.032 285);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --gradient-primary: linear-gradient(135deg, var(--primary), var(--chart-2));
+  --gradient-glow: radial-gradient(60% 60% at 50% 0%, oklch(0.78 0.13 330 / 22%), transparent 70%);
+  --shadow-glow: 0 12px 36px -14px oklch(0.78 0.13 330 / 36%);
+}
+html.theme-aurora body {
+  background-image:
+    radial-gradient(900px 600px at 85% -10%, oklch(0.70 0.14 180 / 10%), transparent 65%),
+    radial-gradient(700px 500px at -10% 25%, oklch(0.72 0.15 330 / 10%), transparent 65%);
+}
+html.theme-aurora .glass, html.theme-aurora .glass-strong {
+  background: color-mix(in oklab, var(--card) 88%, transparent) !important;
+  border-color: var(--border) !important;
+}
+
 /* Pro (black) tema: gradient-text neredeyse siyah kalıyordu — parlak beyaz/mavi ton */
 html.theme-navy .gradient-text {
   background-image: linear-gradient(135deg, oklch(0.98 0.005 250), oklch(0.72 0.02 250)) !important;
@@ -373,6 +465,43 @@ html.compact .p-5, html.compact .p-6, html.compact .lg\:p-6 { padding: 0.875rem;
 @keyframes greet-sheen { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
 @media (prefers-reduced-motion: reduce) { .greet-sheen { animation: none; } }
 
+.brand-domain {
+  margin-left: 0.18em;
+  color: var(--primary);
+  font-size: 0.62em;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+.dashboard-ambient {
+  display: none;
+  position: absolute;
+  inset: -8rem;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38rem 28rem at 78% 4%, color-mix(in oklab, var(--primary) 13%, transparent), transparent 70%),
+    radial-gradient(32rem 26rem at 12% 48%, color-mix(in oklab, var(--chart-2) 8%, transparent), transparent 72%);
+  opacity: 0.72;
+  animation: dashboard-ambient-drift 18s ease-in-out infinite alternate;
+}
+html.theme-ocean .dashboard-ambient,
+html.theme-space .dashboard-ambient,
+html.theme-aurora .dashboard-ambient { display: block; }
+.dashboard-main > div { animation: dashboard-page-enter 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes dashboard-ambient-drift {
+  from { transform: translate3d(-1.5%, -1%, 0) scale(0.98); }
+  to { transform: translate3d(1.5%, 1%, 0) scale(1.02); }
+}
+@keyframes dashboard-page-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-ambient, .dashboard-main > div { animation: none; }
+}
+
 /* Isolated, always-dark code showcase; independent of plan themes. */
 .radar-showcase {
   --terminal-background: oklch(0.17 0.015 265);
@@ -418,7 +547,7 @@ html.compact .p-5, html.compact .p-6, html.compact .lg\:p-6 { padding: 0.875rem;
 .public-brand { letter-spacing: -0.04em; }
 .public-brand > span { align-items: center; font-weight: 750; }
 .public-brand .gradient-text { background: none; color: var(--primary); background-clip: border-box; -webkit-text-fill-color: currentColor; }
-.public-brand > span > span:last-child { margin-left: 0.4rem; padding: 0.3rem 0.35rem; border-radius: 0.3rem; font-size: 0.45em; letter-spacing: 0; }
+.public-brand .brand-domain { font-size: 0.62em; }
 html:has(.public-site) { scroll-behavior: smooth; }
 .public-intro { animation: public-enter 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .public-site article { transition: transform 220ms ease, border-color 220ms ease; }

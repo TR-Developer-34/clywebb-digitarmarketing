@@ -670,6 +670,39 @@ export type Database = {
         }
         Relationships: []
       }
+      user_notification_preferences: {
+        Row: {
+          announcements_enabled: boolean
+          staff_alerts_enabled: boolean
+          support_replies_enabled: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          announcements_enabled?: boolean
+          staff_alerts_enabled?: boolean
+          support_replies_enabled?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          announcements_enabled?: boolean
+          staff_alerts_enabled?: boolean
+          support_replies_enabled?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_notification_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_notifications: {
         Row: {
           body: string
@@ -842,6 +875,13 @@ export type Database = {
       set_user_tier: {
         Args: { _target: string; _tier: string }
         Returns: undefined
+      }
+      support_account_verification: {
+        Args: { _user_ids: string[] }
+        Returns: {
+          user_id: string
+          verified: boolean
+        }[]
       }
     }
     Enums: {

@@ -1,12 +1,14 @@
 import { canUseTheme } from "@/lib/theme-access";
 import { EmailVerify } from "@/components/email-verify";
+import { VerifiedBadge } from "@/components/verified-badge";
+import { NotificationSettings } from "@/components/notification-settings";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Badge } from "@/components/ui-bits";
 import { TierBadge } from "@/components/tier-badge";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
-import { useTier, defaultThemeForTier, type Tier, type Theme } from "@/lib/tier";
+import { useTier, defaultThemeForTier, TIER_QUOTAS, type Tier, type Theme } from "@/lib/tier";
 import { useEffect, useState } from "react";
 import {
   Building2, Mail, Phone, Globe, MapPin, Shield, Bell, CreditCard,
@@ -107,6 +109,7 @@ function ProfilePage() {
             <p className="text-sm text-muted-foreground">{company || (lang === "tr" ? "Şirket yok" : "No company")}</p>
             <div className="mt-3 flex flex-wrap gap-1.5 items-center">
               <TierBadgeInProfile />
+              <VerifiedBadge verified={Boolean(user?.email_confirmed_at)} />
               {isModerator && <Badge variant="primary"><ShieldCheck className="h-3 w-3 inline mr-0.5" /> {lang === "tr" ? "Moderatör" : "Moderator"}</Badge>}
               {roles.includes("admin") && <Badge variant="success">Admin</Badge>}
               <Badge variant="success">KVKK ✓</Badge>
@@ -157,11 +160,7 @@ function ProfilePage() {
           </Section>
 
           <Section icon={<Bell className="h-4 w-4" />} title={t("profile.notifications")}>
-            <div className="space-y-2">
-              <Toggle storageKey="notif.opps" label={t("profile.notif.opps")} defaultOn />
-              <Toggle storageKey="notif.weekly" label={t("profile.notif.weekly")} defaultOn />
-              <Toggle storageKey="notif.radar" label={t("profile.notif.radar")} defaultOn />
-            </div>
+            <NotificationSettings />
           </Section>
 
           <TierAndThemeSection />
@@ -280,21 +279,23 @@ function TierBadgeInProfile() {
 
 function TierAndThemeSection() {
   const { lang } = useI18n();
-  const { tier, theme, setTier, setTheme, saveTheme } = useTier();
+  const { tier, theme, setTheme, saveTheme } = useTier();
   const [savedFlag, setSavedFlag] = useState(false);
-  const [tierError, setTierError] = useState<string | null>(null);
+  const tr = lang === "tr";
 
   const tiers: { id: Tier; label: string; price: string; desc: string }[] = [
-    { id: "free", label: "Free", price: "₺0", desc: lang === "tr" ? "Ücretsiz, temel özellikler" : "Free, core features" },
-    { id: "pro", label: "Pro", price: "₺500", desc: lang === "tr" ? "Aylık, kısmi AI önerileri" : "Monthly, partial AI insights" },
-    { id: "proPlus", label: "Pro Plus", price: "₺1.500", desc: lang === "tr" ? "Sınırsız, tam AI destek" : "Unlimited, full AI support" },
+    { id: "free", label: "Free", price: "₺0", desc: tr ? "Temel keşif" : "Core discovery" },
+    { id: "pro", label: "Pro", price: "₺500", desc: tr ? "Daha geniş radar" : "Wider radar" },
+    { id: "proPlus", label: "Pro Plus", price: "₺1.500", desc: tr ? "Tam analiz ve dışa aktarım" : "Full insights and exports" },
   ];
 
-  const themes: { id: Theme; label: string; swatch: string }[] = [
-    { id: "white", label: lang === "tr" ? "Beyaz (Free)" : "White (Free)", swatch: "linear-gradient(135deg,#ffffff,#e2e8f0)" },
-    { id: "navy", label: lang === "tr" ? "Koyu mod (herkes)" : "Dark mode (everyone)", swatch: "linear-gradient(135deg,#000000,#1f1f1f)" },
-    { id: "mars", label: lang === "tr" ? "Zümrüt (Pro)" : "Emerald (Pro)", swatch: "var(--theme-pro-preview)" },
-    { id: "space", label: lang === "tr" ? "Uzay Teması (Pro Plus)" : "Space Theme (Pro Plus)", swatch: "linear-gradient(135deg,#1a1046,#7c3aed,#ec4899)" },
+  const themes: { id: Theme; label: string; swatch: string; motion?: boolean }[] = [
+    { id: "white", label: tr ? "Açık · herkes" : "Light · everyone", swatch: "var(--theme-white-preview)" },
+    { id: "navy", label: tr ? "Gece · herkes" : "Night · everyone", swatch: "var(--theme-night-preview)" },
+    { id: "mars", label: tr ? "Zümrüt · Pro" : "Emerald · Pro", swatch: "var(--theme-pro-preview)" },
+    { id: "ocean", label: tr ? "Derin okyanus · Pro" : "Deep ocean · Pro", swatch: "var(--theme-ocean-preview)", motion: true },
+    { id: "space", label: tr ? "Uzay · Pro Plus" : "Space · Pro Plus", swatch: "var(--theme-space-preview)", motion: true },
+    { id: "aurora", label: tr ? "Kuzey ışığı · Pro Plus" : "Aurora · Pro Plus", swatch: "var(--theme-aurora-preview)", motion: true },
   ];
 
   const onSaveTheme = () => {
@@ -305,97 +306,74 @@ function TierAndThemeSection() {
 
   return (
     <section className="rounded-2xl glass p-5 lg:p-6">
-      <div className="flex items-center gap-2 mb-4">
-        <span className="text-primary"><Palette className="h-4 w-4" /></span>
-        <h3 className="text-sm font-semibold uppercase tracking-wider">
-          {lang === "tr" ? "Abonelik & Tema" : "Subscription & Theme"}
-        </h3>
+      <div className="mb-5 flex items-start gap-2">
+        <span className="mt-0.5 text-primary"><Palette className="h-4 w-4" /></span>
+        <div>
+          <h3 className="text-sm font-semibold uppercase tracking-wider">{tr ? "Abonelik & Tema" : "Subscription & Theme"}</h3>
+          <p className="mt-1 text-xs text-muted-foreground">{tr ? "Paketinizi ve kullanabildiğiniz renkleri birlikte karşılaştırın." : "Compare your plan and available colours together."}</p>
+        </div>
       </div>
 
-      {/* Tier selector */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-5">
-        {tiers.map((t) => {
-          const active = tier === t.id;
+      <div className="mb-6 grid grid-cols-1 gap-3 md:grid-cols-3">
+        {tiers.map((item) => {
+          const active = tier === item.id;
+          const canUpgrade = (tier === "free" && item.id === "pro") || (tier === "pro" && item.id === "proPlus");
+          const quota = TIER_QUOTAS[item.id];
           return (
-            <button
-              key={t.id}
-              onClick={async () => {
-                setTierError(null);
-                const res = await setTier(t.id);
-                if (!res.ok) {
-                  setTierError(
-                    lang === "tr"
-                      ? "Abonelik paketi yalnızca yetkili ekip tarafından değiştirilebilir."
-                      : "Your plan can only be changed by an authorized team member.",
-                  );
-                }
-              }}
-              className={`text-left p-3 rounded-xl border transition ${
-                active
-                  ? "border-primary/60 bg-primary/10"
-                  : "border-border bg-white/[0.03] hover:border-primary/30"
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <TierBadge tier={t.id} size="sm" />
-                {active && <Check className="h-4 w-4 text-primary" />}
+            <article key={item.id} className={`flex flex-col rounded-xl border p-4 ${active ? "border-primary/60 bg-primary/10" : "border-border bg-muted/20"}`}>
+              <div className="flex items-center justify-between gap-2">
+                <TierBadge tier={item.id} size="sm" />
+                {active && <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-primary"><Check className="h-3.5 w-3.5" />{tr ? "Mevcut" : "Current"}</span>}
               </div>
-              <p className="mt-2 text-lg font-bold">{t.price}
-                <span className="text-xs font-normal text-muted-foreground">/{lang === "tr" ? "ay" : "mo"}</span>
-              </p>
-              <p className="text-[11px] text-muted-foreground">{t.desc}</p>
-            </button>
+              <p className="mt-3 text-xl font-bold">{item.price}<span className="text-xs font-normal text-muted-foreground">/{tr ? "ay" : "mo"}</span></p>
+              <p className="mt-1 text-xs text-muted-foreground">{item.desc}</p>
+              <dl className="mt-3 space-y-1 text-[11px] text-muted-foreground">
+                <div className="flex justify-between gap-2"><dt>{tr ? "İşletme" : "Businesses"}</dt><dd className="font-semibold text-foreground">{quota.monthlyScans}/{tr ? "ay" : "mo"}</dd></div>
+                <div className="flex justify-between gap-2"><dt>Radar</dt><dd className="font-semibold text-foreground">{quota.radarRadiusM < 1000 ? `${quota.radarRadiusM} m` : `${quota.radarRadiusM / 1000} km`}</dd></div>
+              </dl>
+              {canUpgrade && <Link to="/plans/$tier" params={{ tier: item.id === "proPlus" ? "pro-plus" : item.id }} className="mt-4 inline-flex items-center justify-center rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground">{tr ? "Paketi incele" : "View plan"}</Link>}
+            </article>
           );
         })}
       </div>
 
-      {tierError && <p className="mb-4 text-xs text-destructive">{tierError}</p>}
-
-      {/* Theme selector */}
-      <p className="text-xs uppercase font-semibold tracking-wider text-muted-foreground mb-2">
-        {lang === "tr" ? "Tema" : "Theme"}
-      </p>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        {themes.map((th) => {
-          const active = theme === th.id;
-          const suggested = defaultThemeForTier(tier) === th.id;
-          const allowed = canUseTheme(tier, th.id);
+      <div className="mb-3 flex items-end justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider">{tr ? "Görünüm" : "Appearance"}</p>
+          <p className="mt-1 text-[11px] text-muted-foreground">{tr ? "Kilitli temalar paketiniz yükseldiğinde açılır." : "Locked themes unlock when your plan upgrades."}</p>
+        </div>
+        <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
+      </div>
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
+        {themes.map((item) => {
+          const active = theme === item.id;
+          const suggested = defaultThemeForTier(tier) === item.id;
+          const allowed = canUseTheme(tier, item.id);
           return (
             <button
-              key={th.id}
+              key={item.id}
+              type="button"
               disabled={!allowed}
-              aria-label={`${th.label}${allowed ? "" : " · Paket yükseltme gerekli"}`}
-              onClick={() => setTheme(th.id)}
-              className={`relative p-3 rounded-xl border text-left transition disabled:opacity-50 disabled:cursor-not-allowed ${
-                active ? "border-primary/60 bg-primary/10" : "border-border bg-white/[0.03] hover:border-primary/30"
-              }`}
+              aria-pressed={active}
+              aria-label={`${item.label}${allowed ? "" : tr ? " · Paket yükseltme gerekli" : " · Upgrade required"}`}
+              onClick={() => setTheme(item.id)}
+              className={`relative rounded-xl border p-3 text-left transition disabled:cursor-not-allowed disabled:opacity-45 ${active ? "border-primary/60 bg-primary/10" : "border-border bg-muted/20 hover:border-primary/30"}`}
             >
-              <div className="h-10 w-full rounded-lg mb-2" style={{ background: th.swatch }} />
-              <p className="text-xs font-semibold">{th.label}</p>
-              {!allowed && <p className="mt-1 text-[11px] text-muted-foreground">Paket yükseltme gerekli</p>}
-              {suggested && (
-                <span className="absolute top-2 right-2 text-[9px] px-1.5 py-0.5 rounded-full bg-primary/20 text-primary font-semibold">
-                  {lang === "tr" ? "Önerilen" : "Suggested"}
-                </span>
-              )}
-              {active && <Check className="absolute bottom-2 right-2 h-4 w-4 text-primary" />}
+              <div className="mb-2 h-12 w-full rounded-lg border border-border/60" style={{ background: item.swatch }} />
+              <p className="pr-5 text-xs font-semibold">{item.label}</p>
+              {item.motion && <p className="mt-1 text-[10px] text-muted-foreground">{tr ? "Sessiz hareketli zemin" : "Silent animated background"}</p>}
+              {!allowed && <p className="mt-1 text-[10px] text-muted-foreground">{tr ? "Paket yükseltme gerekli" : "Upgrade required"}</p>}
+              {suggested && <span className="absolute right-2 top-2 rounded-full bg-primary px-1.5 py-0.5 text-[8px] font-semibold text-primary-foreground">{tr ? "Önerilen" : "Suggested"}</span>}
+              {active && <Check className="absolute bottom-3 right-3 h-4 w-4 text-primary" />}
             </button>
           );
         })}
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-2">
-        <p className="text-[11px] text-muted-foreground">
-          {lang === "tr"
-            ? "Kaydet'e bastığında tema tercihen kalıcı olur."
-            : "Press save to persist your theme."}
-        </p>
-        <button
-          onClick={onSaveTheme}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-primary to-chart-3 text-primary-foreground hover:opacity-90"
-        >
-          <Save className="h-3.5 w-3.5" />
-          {savedFlag ? (lang === "tr" ? "Kaydedildi ✓" : "Saved ✓") : (lang === "tr" ? "Temayı kaydet" : "Save theme")}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+        <p className="max-w-md text-[11px] leading-relaxed text-muted-foreground">{tr ? "Seçim anında uygulanır; Temayı kaydet ile bu tarayıcıda kalıcı olur. Hareket azaltma ayarınız her zaman korunur." : "Selection applies immediately; Save theme keeps it in this browser. Your reduced-motion preference is always respected."}</p>
+        <button type="button" onClick={onSaveTheme} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90">
+          <Save className="h-3.5 w-3.5" />{savedFlag ? (tr ? "Kaydedildi ✓" : "Saved ✓") : tr ? "Temayı kaydet" : "Save theme"}
         </button>
       </div>
     </section>

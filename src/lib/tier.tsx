@@ -4,14 +4,14 @@ import { permittedTheme } from "@/lib/theme-access";
 import { supabase } from "@/integrations/supabase/client";
 
 export type Tier = "free" | "pro" | "proPlus";
-export type Theme = "white" | "navy" | "mars" | "space";
+export type Theme = "white" | "navy" | "mars" | "ocean" | "space" | "aurora";
 
 const THEME_KEY = "clywebb.theme.v1";
 
 
 
 export const defaultThemeForTier = (t: Tier): Theme =>
-  t === "free" ? "white" : t === "pro" ? "mars" : "space";
+  t === "free" ? "navy" : t === "pro" ? "mars" : "space";
 
 /** Kotalar — abonelik paketlerinin somut sınırları */
 export const TIER_QUOTAS: Record<
@@ -65,14 +65,14 @@ function readTheme(fallback: Theme): Theme {
   if (typeof window === "undefined") return fallback;
   try {
     const v = localStorage.getItem(THEME_KEY);
-    if (v === "white" || v === "navy" || v === "mars" || v === "space") return v;
+    if (["white", "navy", "mars", "ocean", "space", "aurora"].includes(v ?? "")) return v as Theme;
   } catch {}
   return fallback;
 }
 
 export function TierProvider({ children }: { children: ReactNode }) {
   const [tier, setTierState] = useState<Tier>("free");
-  const [theme, setThemeState] = useState<Theme>("white");
+  const [theme, setThemeState] = useState<Theme>("navy");
   const [tierLoading, setTierLoading] = useState(true);
 
   const refreshTier = useCallback(async () => {
@@ -80,7 +80,7 @@ export function TierProvider({ children }: { children: ReactNode }) {
       const { data } = await supabase.auth.getSession();
       if (!data.session) {
         setTierState("free");
-        setThemeState(permittedTheme("free", readTheme("white")));
+        setThemeState(permittedTheme("free", readTheme("navy")));
         return;
       }
       const res = await getMyTier();
@@ -88,14 +88,14 @@ export function TierProvider({ children }: { children: ReactNode }) {
       setThemeState(permittedTheme(res.tier, readTheme(defaultThemeForTier(res.tier))));
     } catch {
       setTierState("free");
-      setThemeState(permittedTheme("free", readTheme("white")));
+      setThemeState(permittedTheme("free", readTheme("navy")));
     } finally {
       setTierLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    setThemeState(permittedTheme("free", readTheme("white")));
+    setThemeState(permittedTheme("free", readTheme("navy")));
     try { document.documentElement.classList.toggle("compact", localStorage.getItem("clywebb.app.compact") === "1"); } catch {}
     void refreshTier();
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
@@ -109,7 +109,7 @@ export function TierProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (typeof document === "undefined") return;
     const root = document.documentElement;
-    root.classList.remove("theme-white", "theme-navy", "theme-mars", "theme-space");
+    root.classList.remove("theme-white", "theme-navy", "theme-mars", "theme-ocean", "theme-space", "theme-aurora");
     root.classList.add(`theme-${theme}`);
   }, [theme]);
 

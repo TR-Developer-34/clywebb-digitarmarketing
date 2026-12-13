@@ -57,7 +57,8 @@ export function DashboardLayout({
     exact ? pathname === to : pathname === to || pathname.startsWith(to + "/");
 
   return (
-    <div className="min-h-screen flex w-full">
+    <div className="relative isolate min-h-screen flex w-full overflow-x-clip">
+      <div aria-hidden="true" className="dashboard-ambient" />
       {/* Sidebar — desktop */}
       <aside className="hidden lg:flex w-64 shrink-0 flex-col glass-strong border-r border-border/60 sticky top-0 h-screen overflow-y-auto">
         <SidebarInner isActive={isActive} />
@@ -120,7 +121,7 @@ export function DashboardLayout({
           </div>
         </header>
 
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+        <main className="dashboard-main flex-1 px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
           <div className="mb-4 flex justify-end lg:hidden"><UpgradeInvitation compact /></div>
           {children}
         </main>

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { DashboardLayout } from "@/components/dashboard-layout";
+import { VerifiedBadge } from "@/components/verified-badge";
 import {
   listSupportThreads,
   getThreadMessages,

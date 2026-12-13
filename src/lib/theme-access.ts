@@ -1,8 +1,13 @@
-export type PackageTier = 'free' | 'pro' | 'proPlus';
-export type PackageTheme = 'white' | 'navy' | 'mars' | 'space';
+export type PackageTier = "free" | "pro" | "proPlus";
+export type PackageTheme = "white" | "navy" | "mars" | "ocean" | "space" | "aurora";
+
 export function canUseTheme(tier: PackageTier, theme: PackageTheme): boolean {
-  return theme === 'white' || theme === 'navy' || (theme === 'mars' && tier !== 'free') || (theme === 'space' && tier === 'proPlus');
+  if (theme === "white" || theme === "navy") return true;
+  if (theme === "mars" || theme === "ocean") return tier !== "free";
+  return tier === "proPlus";
 }
+
 export function permittedTheme(tier: PackageTier, theme: PackageTheme): PackageTheme {
-  return canUseTheme(tier, theme) ? theme : tier === 'free' ? 'white' : tier === 'pro' ? 'mars' : 'space';
+  if (canUseTheme(tier, theme)) return theme;
+  return tier === "free" ? "navy" : tier === "pro" ? "mars" : "space";
 }
