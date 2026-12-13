@@ -1,6 +1,8 @@
 # Roadmap
 
 ## Email verification
+- [x] Configure cly.studio.com.tr managed sending and branded authentication templates
+- [ ] Verify DNS and inbox delivery for cly.studio.com.tr before enabling mandatory confirmation; preserve current staff accounts
 - [ ] Set up sender domain and code-bearing auth templates, verify delivery, then enable mandatory signup confirmation; preserve current staff accounts
 - [x] Replace misleading code UI with actual confirmation-link flow and prevent redundant confirmed-address sends
 - [ ] Enable mandatory signup email confirmation after delivery is verified; preserve existing moderator/admin access

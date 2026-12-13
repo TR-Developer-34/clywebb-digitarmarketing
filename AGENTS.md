@@ -21,3 +21,5 @@
 - Debit radar credits only after successful provider results and return only unlocked IDs; map/list and credit summaries must use the same server response.
 - Run radar searches only from explicit scan actions, not coordinate/theme effects; render changes must not silently spend credits.
 - Keep radar balances, unlocks and usage history in Cloud and share one user-scoped Query/panel; browser result caches must not cross account boundaries.
+- Authentication email delivery uses the managed SDK handler under /lovable/email/auth; preserve its caller verification and bypass app redirects without creating queue infrastructure.
+- Keep email bodies white with ClyWebb blue accents and use the app's public URL independently of the sender domain; email DNS does not imply website hosting.
