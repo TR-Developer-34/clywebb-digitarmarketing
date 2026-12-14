@@ -49,7 +49,7 @@
 
 :root {
   --theme-white-preview: linear-gradient(135deg, oklch(0.99 0 0), oklch(0.90 0.025 255));
-  --theme-night-preview: linear-gradient(135deg, oklch(0.13 0.018 255), oklch(0.48 0.16 245));
+  --theme-night-preview: linear-gradient(135deg, oklch(0.24 0.047 258), oklch(0.78 0.13 245));
   --theme-pro-preview: linear-gradient(135deg, oklch(0.18 0.006 160), oklch(0.72 0.15 162));
   --theme-ocean-preview: linear-gradient(135deg, oklch(0.15 0.025 230), oklch(0.70 0.13 205));
   --theme-space-preview: linear-gradient(135deg, oklch(0.16 0.02 260), oklch(0.70 0.20 255));
@@ -123,58 +123,45 @@ html.theme-space {
   /* no overrides needed, :root already carries the space palette */
 }
 
-/* Pro — pure black (siyah) */
+/* Accessible sapphire navy — available to every tier. */
 html.theme-navy {
-  --background: oklch(0.10 0 0);
-  --foreground: oklch(0.97 0.005 250);
-  --card: oklch(0.14 0.005 260);
-  --card-foreground: oklch(0.97 0.005 250);
-  --popover: oklch(0.12 0.005 260);
-  --popover-foreground: oklch(0.97 0.005 250);
-  --primary: oklch(0.78 0.02 250);
-  --primary-foreground: oklch(0.10 0 0);
-  --secondary: oklch(0.18 0.005 260);
-  --secondary-foreground: oklch(0.96 0.005 250);
-  --muted: oklch(0.16 0.005 260);
-  --muted-foreground: oklch(0.70 0.01 250);
-  --accent: oklch(0.24 0.01 250);
-  --accent-foreground: oklch(0.97 0.005 250);
-  --border: oklch(1 0 0 / 8%);
-  --input: oklch(1 0 0 / 10%);
-  --ring: oklch(0.78 0.02 250);
-  --chart-1: oklch(0.78 0.02 250);
-  --chart-2: oklch(0.65 0.02 250);
-  --chart-3: oklch(0.55 0.02 250);
-  --sidebar: oklch(0.07 0 0);
-  --sidebar-foreground: oklch(0.92 0.005 250);
-  --sidebar-primary: oklch(0.78 0.02 250);
-  --sidebar-primary-foreground: oklch(0.10 0 0);
-  --sidebar-accent: oklch(0.16 0.005 260);
-  --sidebar-accent-foreground: oklch(0.97 0.005 250);
-  --sidebar-border: oklch(1 0 0 / 8%);
-  --sidebar-ring: oklch(0.78 0.02 250);
-  --gradient-primary: linear-gradient(135deg, oklch(0.30 0.005 250), oklch(0.10 0 0));
-  --gradient-glow: radial-gradient(60% 60% at 50% 0%, oklch(0.60 0.01 250 / 0.20), transparent 70%);
-  --shadow-glow: 0 10px 40px -10px oklch(0 0 0 / 0.7);
+  --background: oklch(0.24 0.047 258);
+  --foreground: oklch(0.97 0.012 250);
+  --card: oklch(0.29 0.048 258);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.28 0.045 258);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.78 0.13 245);
+  --primary-foreground: oklch(0.18 0.035 258);
+  --secondary: oklch(0.33 0.05 258);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.30 0.045 258);
+  --muted-foreground: oklch(0.79 0.03 250);
+  --accent: oklch(0.38 0.08 252);
+  --accent-foreground: var(--foreground);
+  --border: oklch(0.80 0.08 245 / 20%);
+  --input: oklch(0.80 0.08 245 / 24%);
+  --ring: var(--primary);
+  --chart-1: var(--primary);
+  --chart-2: oklch(0.77 0.12 200);
+  --chart-3: oklch(0.75 0.13 285);
+  --sidebar: oklch(0.22 0.04 258);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--primary);
+  --gradient-primary: linear-gradient(135deg, var(--primary), var(--chart-2));
+  --gradient-glow: radial-gradient(60% 60% at 50% 0%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 70%);
+  --shadow-glow: 0 8px 32px -8px color-mix(in oklab, var(--primary) 45%, transparent);
 }
-
 html.theme-navy body {
-  background-image:
-    radial-gradient(1200px 700px at 80% -10%, oklch(0.25 0.005 250 / 0.20), transparent 60%),
-    radial-gradient(900px 500px at -10% 20%, oklch(0.05 0 0 / 0.6), transparent 60%);
+  background-image: radial-gradient(1200px 700px at 80% -10%, color-mix(in oklab, var(--primary) 12%, transparent), transparent 60%);
 }
-
-/* Glass utilities in Pro (black) theme — keep them dark & subtle */
-html.theme-navy .glass,
-html.theme-navy [class~="glass"] {
-  background: oklch(0.14 0.005 260 / 0.75) !important;
-  border-color: oklch(1 0 0 / 0.07) !important;
-}
-html.theme-navy .glass-strong,
-html.theme-navy [class~="glass-strong"] {
-  background: oklch(0.10 0 0 / 0.92) !important;
-  border-color: oklch(1 0 0 / 0.08) !important;
-}
+html.theme-navy .glass { background: color-mix(in oklab, var(--card) 85%, transparent) !important; border-color: var(--border) !important; }
+html.theme-navy .glass-strong { background: color-mix(in oklab, var(--background) 94%, transparent) !important; border-color: var(--border) !important; }
 
 /* Free — beyaz / açık tema */
 html.theme-white {
@@ -574,4 +561,24 @@ html:has(.public-site) { scroll-behavior: smooth; }
   html:has(.public-site) { scroll-behavior: auto; }
   .public-intro, .terminal-storm, .terminal-storm::after { animation: none; }
   .public-site article, .public-site a, .public-site button { transition: none; transform: none; }
+}
+
+/* Silent ambience is decorative, bounded and can be paused. */
+.public-site { position: relative; isolation: isolate; }
+.public-site header, .public-site main, .public-site footer { position: relative; z-index: 1; }
+.public-ambient { position: absolute; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
+.public-ambient::before { content: ""; position: absolute; width: min(100%, 80rem); height: 60rem; top: 0; right: 0; background: radial-gradient(ellipse at 70% 20%, color-mix(in oklab, var(--primary) 14%, transparent), transparent 65%), radial-gradient(ellipse at 15% 60%, color-mix(in oklab, var(--chart-3) 12%, transparent), transparent 60%); animation: dashboard-ambient-drift 16s ease-in-out infinite alternate; }
+.public-site.motion-paused .public-ambient::before { animation-play-state: paused; }
+.public-cta { position: relative; overflow: hidden; isolation: isolate; transition: box-shadow 180ms ease, border-color 180ms ease, transform 180ms ease !important; }
+.public-cta::after { content: ""; pointer-events: none; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 20%, color-mix(in oklab, var(--foreground) 22%, transparent) 50%, transparent 80%); transform: translateX(-120%); }
+.public-cta:focus-visible, .public-cta:active { box-shadow: 0 0 0 1px var(--primary), 0 0 28px color-mix(in oklab, var(--primary) 45%, transparent); border-color: var(--primary); }
+.public-cta:active::after, .public-cta:focus-visible::after { animation: button-sheen 650ms ease-out both; }
+@media (hover: hover) {
+  .public-cta:hover { box-shadow: 0 0 0 1px var(--primary), 0 0 28px color-mix(in oklab, var(--primary) 45%, transparent); border-color: var(--primary); transform: translateY(-2px); }
+  .public-cta:hover::after { animation: button-sheen 650ms ease-out both; }
+}
+@keyframes button-sheen { to { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) {
+  .public-ambient::before, .public-cta::after { animation: none !important; }
+  .public-cta { transition: none !important; transform: none !important; }
 }

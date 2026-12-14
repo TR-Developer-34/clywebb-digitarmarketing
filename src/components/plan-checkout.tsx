@@ -10,6 +10,7 @@ import {
   getLatestOrder,
 } from "@/lib/payments.functions";
 import { useTier, type Tier } from "@/lib/tier";
+import { useGuardWait } from "@/lib/use-guard-wait";
 import { useI18n } from "@/lib/i18n";
 
 type PaidTier = "pro" | "proPlus";
@@ -23,6 +24,7 @@ export function PlanCheckout({ planTier, planName }: { planTier: Tier; planName:
   const TR = lang === "tr";
   const { refreshTier } = useTier();
   const qc = useQueryClient();
+  const guardWait = useGuardWait();
 
   const start = useServerFn(startCheckout);
   const capture = useServerFn(capturePaypal);
@@ -147,8 +149,9 @@ export function PlanCheckout({ planTier, planName }: { planTier: Tier; planName:
           ? "Ödeme başlatılamadı. Lütfen daha sonra tekrar deneyin."
           : "Could not start the payment. Please try again later.",
       );
-    } catch {
-      toast.error(TR ? "Ödeme başlatılamadı." : "Could not start the payment.");
+    } catch (error) {
+      guardWait.handleError(error);
+      toast.error(error instanceof Error ? error.message : "Ödeme başlatılamadı.");
     } finally {
       setBusy(null);
     }
@@ -180,11 +183,12 @@ export function PlanCheckout({ planTier, planName }: { planTier: Tier; planName:
 
   return (
     <div className="flex flex-wrap gap-3">
+      {guardWait.remaining > 0 && <p role="status" className="w-full text-sm text-warning">Lütfen {guardWait.remaining} saniye ara verin; ödeme başlatma geçici olarak durduruldu.</p>}
       {(available?.iyzico ?? true) && (
         <button
           type="button"
           onClick={() => void go("iyzico")}
-          disabled={busy !== null}
+          disabled={busy !== null || guardWait.remaining > 0}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-chart-3 text-primary-foreground hover:opacity-90 transition disabled:opacity-60"
         >
           {busy === "iyzico" ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
@@ -195,7 +199,7 @@ export function PlanCheckout({ planTier, planName }: { planTier: Tier; planName:
         <button
           type="button"
           onClick={() => void go("paytr")}
-          disabled={busy !== null}
+          disabled={busy !== null || guardWait.remaining > 0}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-chart-3 text-primary-foreground hover:opacity-90 transition disabled:opacity-60"
         >
           {busy === "paytr" ? (
@@ -210,7 +214,7 @@ export function PlanCheckout({ planTier, planName }: { planTier: Tier; planName:
         <button
           type="button"
           onClick={() => void go("paypal")}
-          disabled={busy !== null}
+          disabled={busy !== null || guardWait.remaining > 0}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold border border-border bg-white/[0.04] hover:bg-white/[0.08] transition disabled:opacity-60"
         >
           {busy === "paypal" ? (

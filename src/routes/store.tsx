@@ -59,8 +59,8 @@ function StorePage() {
       const r = await start({ data: { packId: id, origin: window.location.origin } });
       if ("url" in r) window.location.href = r.url;
       else toast.error(r.error === "iyzico_not_configured" ? "Kart ile ödeme henüz aktif değil." : "Ödeme başlatılamadı.");
-    } catch {
-      toast.error("Ödeme başlatılamadı.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Ödeme başlatılamadı.");
     } finally {
       setBusy(null);
     }

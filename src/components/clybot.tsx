@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { SUPPORT_CATEGORIES, supportCategoryLabel, type SupportCategory } from "@/lib/support-categories";
 import { Link } from "@tanstack/react-router";
 import { VerifiedBadge } from "@/components/verified-badge";
+import { useGuardWait } from "@/lib/use-guard-wait";
 import { CLYBOT_OPEN_EVENT } from "@/lib/clybot-events";
 
 /** Her sayfada açılabilen ClyBot destek sohbeti. */
@@ -37,6 +38,7 @@ export function ClyBot() {
   const [messages, setMessages] = useState<SupportMessage[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const guardWait = useGuardWait();
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -64,7 +66,7 @@ export function ClyBot() {
         setStatus(res.thread.status);
         setMessages(res.messages);
       })
-      .catch(() => { if (alive) toast.error("Sohbet açılamadı. Tekrar deneyin."); })
+      .catch((error: unknown) => { if (alive) { guardWait.handleError(error); toast.error(error instanceof Error ? error.message : "Sohbet açılamadı. Tekrar deneyin."); } })
       .finally(() => { if (alive) setOpening(false); });
     return () => { alive = false; };
   }, [isOpen, user, category, open]);
@@ -104,7 +106,7 @@ export function ClyBot() {
 
   const submit = async () => {
     const value = text.trim();
-    if (!value || !threadId || busy) return;
+    if (!value || !threadId || busy || guardWait.remaining > 0) return;
     setText("");
     setBusy(true);
     setMessages((prev) => [
@@ -120,13 +122,15 @@ export function ClyBot() {
       const res = await send({ data: { threadId, text: value } });
       setMessages(res.messages);
       setStatus(res.status);
-    } catch {
+    } catch (error) {
+      guardWait.handleError(error);
+      setText(value);
       setMessages((prev) => [
         ...prev,
         {
           id: `err-${Date.now()}`,
           role: "system",
-          content: TR ? "Mesaj gönderilemedi. Tekrar deneyin." : "Message could not be sent. Please retry.",
+          content: error instanceof Error ? error.message : "Mesaj gönderilemedi. Tekrar deneyin.",
           created_at: new Date().toISOString(),
         },
       ]);
@@ -238,6 +242,7 @@ export function ClyBot() {
           </div>
 
           <div className="border-t border-border p-3">
+            {guardWait.remaining > 0 && <p role="status" className="mb-2 text-xs text-warning">İşlem geçici olarak durduruldu. {guardWait.remaining} saniye ara verin.</p>}
             {category && <button type="button" disabled={busy} onClick={() => { setCategory(null); setThreadId(null); setMessages([]); }} className="mb-2 text-xs text-primary">Başka bir konu seç</button>}
             <div className="flex items-end gap-2">
               <textarea
@@ -259,7 +264,7 @@ export function ClyBot() {
               <button
                 type="button"
                 onClick={() => void submit()}
-                disabled={busy || !text.trim() || !threadId}
+                disabled={busy || guardWait.remaining > 0 || !text.trim() || !threadId}
                 aria-label={TR ? "Gönder" : "Send"}
                 className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground disabled:opacity-50"
               >
@@ -269,8 +274,9 @@ export function ClyBot() {
             {status === "bot" && threadId && (
               <button
                 type="button"
+                disabled={guardWait.remaining > 0}
                 onClick={() => {
-                  void escalate({ data: { threadId } }).then(() => setStatus("escalated"));
+                  void escalate({ data: { threadId } }).then(() => setStatus("escalated")).catch((error: unknown) => { guardWait.handleError(error); toast.error(error instanceof Error ? error.message : "İşlem tamamlanamadı."); });
                 }}
                 className="mt-2 text-[11px] text-muted-foreground hover:text-foreground transition"
               >

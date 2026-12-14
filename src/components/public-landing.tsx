@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Radar, Building2, ChartNoAxesCombined, Check, ShieldCheck, Compass, Plus, Minus } from "lucide-react";
 import { BrandWordmark } from "@/components/brand";
@@ -7,6 +8,7 @@ import { useI18n } from "@/lib/i18n";
 
 export function PublicLanding() {
   const { lang, setLang } = useI18n();
+  const [motionPaused, setMotionPaused] = useState(false);
   const tr = lang === "tr";
   const text = (turkish: string, english: string) => tr ? turkish : english;
   const features = [
@@ -20,7 +22,8 @@ export function PublicLanding() {
     { tier: "proPlus", name: "Pro Plus", price: "1.500", radius: "2 km", tagline: text("Daha geniş alan, daha çok işletme", "More reach, more businesses") },
   ];
   return (
-    <div className="public-site min-h-screen bg-background text-foreground">
+    <div className={`public-site min-h-screen bg-background text-foreground ${motionPaused ? "motion-paused" : ""}`}>
+      <div className="public-ambient" aria-hidden="true" />
       <a href="#public-main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-background focus:p-3">{text("İçeriğe geç", "Skip to content")}</a>
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-5 sm:px-8">
@@ -33,7 +36,7 @@ export function PublicLanding() {
           <div className="flex items-center gap-2 sm:gap-4">
             <button type="button" aria-label={text("Switch to English", "Türkçeye geç")} onClick={() => setLang(tr ? "en" : "tr")} className="hidden rounded-md px-2 py-2 text-xs text-muted-foreground hover:text-foreground sm:block">{tr ? "EN" : "TR"}</button>
             <Link to="/auth" search={{ mode: "signin" }} className="whitespace-nowrap text-xs font-semibold sm:text-sm">{text("Üye girişi", "Member login")}</Link>
-            <Link to="/auth" search={{ mode: "signup" }} className="hidden rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 sm:inline-flex">{text("Ücretsiz kayıt ol", "Sign up free")}</Link>
+            <Link to="/auth" search={{ mode: "signup" }} className="public-cta hidden rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 sm:inline-flex">{text("Ücretsiz kayıt ol", "Sign up free")}</Link>
           </div>
         </div>
       </header>
@@ -45,9 +48,10 @@ export function PublicLanding() {
               <h1 className="text-4xl font-semibold leading-[1.12] tracking-tight sm:text-5xl xl:text-6xl">{text("Bir sonraki müşteriniz", "Your next customer")}<br /><span className="text-primary">{text("sandığınızdan yakın.", "is closer than you think.")}</span></h1>
               <p className="mt-6 max-w-lg text-base leading-relaxed text-muted-foreground">{text("ClyWebb ile işletmeleri keşfedin, dijital ihtiyaçlarını anlayın ve yeni müşteri fırsatlarına odaklanın. Radar, işletme analizi ve keşif araçları tek bir panelde.", "Discover businesses, understand their digital needs and focus on new customer opportunities. Radar, business insights and discovery tools in one dashboard.")}</p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link to="/auth" search={{ mode: "signup" }} className="inline-flex items-center gap-3 rounded-xl bg-primary px-5 py-3.5 text-sm font-semibold text-primary-foreground hover:opacity-90">{text("Ücretsiz kayıt ol", "Sign up free")}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-                <a href="#ozellikler" className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3.5 text-sm font-medium">{text("Sistemi incele", "Explore ClyWebb")}<Compass className="h-4 w-4" aria-hidden="true" /></a>
+                <Link to="/auth" search={{ mode: "signup" }} className="public-cta inline-flex items-center gap-3 rounded-xl bg-primary px-5 py-3.5 text-sm font-semibold text-primary-foreground hover:opacity-90">{text("Ücretsiz kayıt ol", "Sign up free")}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+                <a href="#ozellikler" className="public-cta inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3.5 text-sm font-medium">{text("Sistemi incele", "Explore ClyWebb")}<Compass className="h-4 w-4" aria-hidden="true" /></a>
               </div>
+              <button type="button" aria-pressed={motionPaused} onClick={() => setMotionPaused(value => !value)} className="mt-5 rounded-lg border border-border px-3 py-2 text-xs text-muted-foreground">{motionPaused ? text("Arka plan hareketini aç", "Resume background motion") : text("Arka plan hareketini durdur", "Pause background motion")}</button>
               <p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground"><Check className="h-3.5 w-3.5 text-primary" aria-hidden="true" />{text("Free paketle başlayın · İhtiyacınıza göre yükseltin", "Start with Free · Upgrade when you need more")}</p>
             </div>
             <div className="relative min-w-0">
@@ -89,7 +93,7 @@ export function PublicLanding() {
           ].map(([question,answer]) => <details key={question} className="group border-b border-border py-5"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">{question}<Plus className="h-4 w-4 shrink-0 group-open:hidden" aria-hidden="true" /><Minus className="hidden h-4 w-4 shrink-0 group-open:block" aria-hidden="true" /></summary><p className="mt-4 text-sm leading-relaxed text-muted-foreground">{answer}</p></details>)}
         </section>
         <section className="mx-5 mb-16 rounded-2xl border border-primary/20 bg-primary/5 px-5 py-10 text-center sm:mx-8">
-          <h2 className="text-2xl font-semibold sm:text-3xl">{text("Yeni fırsatlara bir adım atın.", "Take a step towards new opportunities.")}</h2><p className="mt-3 text-sm text-muted-foreground">{text("ClyWebb’i tanıdınız. Şimdi kendi bölgenizi keşfedin.", "You’ve met ClyWebb. Now discover your own area.")}</p><Link to="/auth" search={{ mode: "signup" }} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground">{text("Ücretsiz kayıt ol", "Sign up free")}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+          <h2 className="text-2xl font-semibold sm:text-3xl">{text("Yeni fırsatlara bir adım atın.", "Take a step towards new opportunities.")}</h2><p className="mt-3 text-sm text-muted-foreground">{text("ClyWebb’i tanıdınız. Şimdi kendi bölgenizi keşfedin.", "You’ve met ClyWebb. Now discover your own area.")}</p><Link to="/auth" search={{ mode: "signup" }} className="public-cta mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground">{text("Ücretsiz kayıt ol", "Sign up free")}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
         </section>
       </main>
       <footer className="border-t border-border"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-5 py-7 sm:px-8"><div><BrandWordmark className="text-xl" /><p className="mt-2 text-xs text-muted-foreground">{text("İşletmeleri keşfedin. Fırsatlara odaklanın.", "Discover businesses. Focus on opportunities.")}</p></div><div className="flex items-center gap-5 text-xs text-muted-foreground"><Link to="/kvkk" className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4" aria-hidden="true" />{text("KVKK aydınlatma metni", "KVKK disclosure")}</Link><Link to="/auth" search={{ mode: "signin" }}>{text("Üye girişi", "Member login")}</Link></div></div></footer>
