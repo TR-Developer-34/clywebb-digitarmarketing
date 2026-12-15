@@ -27,3 +27,5 @@
 - Enforce persistent, atomic per-account Guard admission before radar provider calls, support writes and checkout creation; reject with retry time rather than sleeping in Workers.
 - Guard cooldowns never change package entitlements or roles; only current admins may read real incident records and no client may edit Guard state.
 - Render visual atmosphere with semantic tokens and pausable, reduced-motion-aware animation; touch, keyboard and pointer feedback must remain visible without affecting actions.
+
+- Keep the amber marketing palette scoped to .public-site and its illustrative hero in PublicAmberHero; never change member theme, auth, credit or payment logic for a public redesign.

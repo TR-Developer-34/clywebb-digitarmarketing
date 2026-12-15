@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Radar, Building2, ChartNoAxesCombined, Check, ShieldCheck, Compass, Plus, Minus } from "lucide-react";
+import { ArrowRight, Radar, Building2, ChartNoAxesCombined, Check, ShieldCheck, Plus, Minus } from "lucide-react";
 import { BrandWordmark } from "@/components/brand";
-import { RadarTerminal } from "@/components/radar-terminal";
+import { PublicAmberHero } from "@/components/public-amber-hero";
 import { TIER_QUOTAS, type Tier } from "@/lib/tier";
 import { useI18n } from "@/lib/i18n";
 
@@ -25,7 +25,7 @@ export function PublicLanding() {
     <div className={`public-site min-h-screen bg-background text-foreground ${motionPaused ? "motion-paused" : ""}`}>
       <div className="public-ambient" aria-hidden="true" />
       <a href="#public-main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-background focus:p-3">{text("İçeriğe geç", "Skip to content")}</a>
-      <header className="border-b border-border">
+      <header className="amber-header border-b border-border">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-5 sm:px-8">
           <Link to="/" aria-label="ClyWebb" className="public-brand shrink-0"><BrandWordmark className="text-xl sm:text-2xl" /></Link>
           <nav aria-label={text("Site menüsü", "Website navigation")} className="hidden items-center gap-7 text-sm text-muted-foreground lg:flex">
@@ -41,28 +41,7 @@ export function PublicLanding() {
         </div>
       </header>
       <main id="public-main">
-        <section className="public-hero relative overflow-hidden border-b border-border">
-          <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-            <div className="public-intro relative min-w-0">
-              <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/5 px-3 py-1.5 text-xs font-semibold text-primary"><span className="h-1.5 w-1.5 rounded-full bg-primary" />{text("Dijital hizmetler için akıllı işletme keşfi", "Smart business discovery for digital services")}</p>
-              <h1 className="text-4xl font-semibold leading-[1.12] tracking-tight sm:text-5xl xl:text-6xl">{text("Bir sonraki müşteriniz", "Your next customer")}<br /><span className="text-primary">{text("sandığınızdan yakın.", "is closer than you think.")}</span></h1>
-              <p className="mt-6 max-w-lg text-base leading-relaxed text-muted-foreground">{text("ClyWebb ile işletmeleri keşfedin, dijital ihtiyaçlarını anlayın ve yeni müşteri fırsatlarına odaklanın. Radar, işletme analizi ve keşif araçları tek bir panelde.", "Discover businesses, understand their digital needs and focus on new customer opportunities. Radar, business insights and discovery tools in one dashboard.")}</p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link to="/auth" search={{ mode: "signup" }} className="public-cta inline-flex items-center gap-3 rounded-xl bg-primary px-5 py-3.5 text-sm font-semibold text-primary-foreground hover:opacity-90">{text("Ücretsiz kayıt ol", "Sign up free")}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-                <a href="#ozellikler" className="public-cta inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3.5 text-sm font-medium">{text("Sistemi incele", "Explore ClyWebb")}<Compass className="h-4 w-4" aria-hidden="true" /></a>
-              </div>
-              <button type="button" aria-pressed={motionPaused} onClick={() => setMotionPaused(value => !value)} className="mt-5 rounded-lg border border-border px-3 py-2 text-xs text-muted-foreground">{motionPaused ? text("Arka plan hareketini aç", "Resume background motion") : text("Arka plan hareketini durdur", "Pause background motion")}</button>
-              <p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground"><Check className="h-3.5 w-3.5 text-primary" aria-hidden="true" />{text("Free paketle başlayın · İhtiyacınıza göre yükseltin", "Start with Free · Upgrade when you need more")}</p>
-            </div>
-            <div className="relative min-w-0">
-              <RadarTerminal editorOnly />
-              <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">{text("Örnek gösterimdir. Gerçek tarama başlatmaz ve paket hakkı kullanmaz.", "Illustrative demo. Does not run a real scan or use plan allowances.")}</p>
-            </div>
-          </div>
-          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-5 pb-8 text-sm text-muted-foreground sm:grid-cols-3 sm:px-8">
-            {[text("Konum odaklı radar", "Location-based radar"), text("Dijital ihtiyaç analizi", "Digital needs insights"), text("Paketinize uygun keşif", "Discovery that fits your plan")].map(label => <div key={label} className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" aria-hidden="true" />{label}</div>)}
-          </div>
-        </section>
+        <PublicAmberHero tr={tr} motionPaused={motionPaused} onToggleMotion={() => setMotionPaused(value => !value)} />
         <section id="ozellikler" aria-labelledby="features-title" className="mx-auto max-w-7xl scroll-mt-6 px-5 py-16 sm:px-8 sm:py-20">
           <p className="text-xs font-semibold uppercase tracking-widest text-primary">{text("Keşiften fırsata", "From discovery to opportunity")}</p>
           <h2 id="features-title" className="mt-3 text-3xl font-semibold tracking-tight">{text("Daha az arama. Daha net bir yön.", "Less searching. More direction.")}</h2>

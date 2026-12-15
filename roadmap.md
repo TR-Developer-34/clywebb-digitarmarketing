@@ -72,3 +72,7 @@
 - [ ] Show actionable waiting messages and countdowns without automatic retries
 - [ ] Lighten navy palette, add touch/keyboard/mouse button glow and silent pausable ambient motion
 - [ ] Test concurrent cooldowns, access isolation, visual interactions and reduced motion
+
+## Amber public website — current request
+- [x] Apply reference-inspired centred hero, sunset glow and illustrative dashboard only to the public website
+- [x] Verify desktop/mobile presentation, motion controls and member-login/registration links; save separately from system logic

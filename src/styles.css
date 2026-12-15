@@ -582,3 +582,37 @@ html:has(.public-site) { scroll-behavior: smooth; }
   .public-ambient::before, .public-cta::after { animation: none !important; }
   .public-cta { transition: none !important; transform: none !important; }
 }
+
+/* Public-only sunset palette. Never modifies account theme tokens on html. */
+.public-site {
+  --background: oklch(0.145 0.009 300);
+  --foreground: oklch(0.96 0.009 75);
+  --card: oklch(0.19 0.009 290);
+  --card-foreground: var(--foreground);
+  --primary: oklch(0.76 0.17 52);
+  --primary-foreground: oklch(0.16 0.025 45);
+  --muted: oklch(0.24 0.012 290);
+  --muted-foreground: oklch(0.74 0.018 70);
+  --border: oklch(0.77 0.04 70 / 15%);
+  --ring: var(--primary);
+  --chart-3: oklch(0.68 0.19 35);
+  --amber-light: oklch(0.85 0.13 75);
+  --amber-deep: oklch(0.65 0.21 38);
+  --amber-shadow: oklch(0.06 0.015 300 / 70%);
+}
+.public-site .amber-header { border-color: transparent; }
+.public-site .public-brand .gradient-text { background-image: none !important; color: var(--primary) !important; }
+.amber-hero { background: radial-gradient(ellipse at 50% 76%, color-mix(in oklab, var(--amber-deep) 10%, transparent), transparent 55%); }
+.amber-grid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 56px 56px; opacity: .22; mask-image: radial-gradient(ellipse at 70% 8%, var(--foreground), transparent 65%); }
+.amber-beam { position: absolute; top: -22rem; right: 14%; width: 8rem; height: 54rem; transform: rotate(35deg); background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--amber-deep) 32%, transparent), color-mix(in oklab, var(--amber-light) 45%, transparent), transparent); filter: blur(22px); pointer-events: none; opacity: .75; animation: amber-beam-breathe 9s ease-in-out infinite alternate; }
+.amber-headline { color: var(--primary); background: linear-gradient(100deg, var(--amber-deep), var(--primary), var(--amber-light)); background-clip: text; -webkit-text-fill-color: transparent; }
+.amber-primary { background: linear-gradient(135deg, var(--amber-light), var(--primary) 50%, var(--amber-deep)); box-shadow: 0 4px 20px -5px color-mix(in oklab, var(--primary) 50%, transparent); }
+.amber-preview-wrap::before { content: ""; position: absolute; inset: -2.5rem 8% 50%; background: radial-gradient(ellipse, color-mix(in oklab, var(--amber-deep) 60%, transparent), transparent 68%); filter: blur(25px); pointer-events: none; }
+.amber-preview { position: relative; display: flex; overflow: hidden; border: 1px solid color-mix(in oklab, var(--primary) 35%, var(--border)); border-radius: 16px 16px 10px 10px; background: var(--background); box-shadow: 0 -2px 18px -9px var(--primary), 0 30px 70px -25px var(--amber-shadow); transform: perspective(1600px) rotateX(4deg); transform-origin: center bottom; }
+.amber-preview-sidebar { width: 170px; flex-shrink: 0; padding: 22px 14px; border-right: 1px solid var(--border); background: var(--card); }
+.amber-metric { background: linear-gradient(125deg, var(--card), color-mix(in oklab, var(--primary) 3%, var(--card))); }
+.amber-signal { background: linear-gradient(90deg, var(--amber-deep), var(--primary)); }
+.public-site.motion-paused .amber-beam { animation-play-state: paused; }
+@keyframes amber-beam-breathe { from { opacity: .5; } to { opacity: .85; } }
+@media (max-width: 639px) { .amber-beam { right: 0; opacity: .45; width: 4rem; } .amber-preview { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .amber-beam { animation: none; } .amber-preview { transform: none; } }
