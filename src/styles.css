@@ -599,7 +599,16 @@ html:has(.public-site) { scroll-behavior: smooth; }
   --amber-light: oklch(0.85 0.13 75);
   --amber-deep: oklch(0.65 0.21 38);
   --amber-shadow: oklch(0.06 0.015 300 / 70%);
+  --google-background: #FFFFFF;
+  --google-border: #747775;
+  --google-foreground: #1F1F1F;
 }
+.public-site { width: 100%; min-width: 0; }
+.public-site .public-brand .brand-domain { color: var(--primary); }
+.public-auth .auth-ambient { background: radial-gradient(ellipse at 72% 10%, color-mix(in oklab, var(--amber-deep) 16%, transparent), transparent 55%), radial-gradient(ellipse at 25% 85%, color-mix(in oklab, var(--amber-light) 7%, transparent), transparent 50%); }
+.public-auth .auth-card { background: linear-gradient(140deg, var(--card), var(--background)); box-shadow: 0 0 55px -28px color-mix(in oklab, var(--primary) 35%, transparent), 0 24px 65px -20px var(--amber-shadow); }
+.public-auth .auth-google { background: var(--google-background); color: var(--google-foreground); border: 1px solid var(--google-border); gap: 10px; padding-inline: 12px; font-size: 14px; line-height: 20px; font-weight: 500; }
+.public-auth .auth-google:hover { box-shadow: 0 0 0 2px color-mix(in oklab, var(--google-border) 25%, transparent); }
 .public-site .amber-header { border-color: transparent; }
 .public-site .public-brand .gradient-text { background-image: none !important; color: var(--primary) !important; }
 .amber-hero { background: radial-gradient(ellipse at 50% 76%, color-mix(in oklab, var(--amber-deep) 10%, transparent), transparent 55%); }
@@ -608,11 +617,13 @@ html:has(.public-site) { scroll-behavior: smooth; }
 .amber-headline { color: var(--primary); background: linear-gradient(100deg, var(--amber-deep), var(--primary), var(--amber-light)); background-clip: text; -webkit-text-fill-color: transparent; }
 .amber-primary { background: linear-gradient(135deg, var(--amber-light), var(--primary) 50%, var(--amber-deep)); box-shadow: 0 4px 20px -5px color-mix(in oklab, var(--primary) 50%, transparent); }
 .amber-preview-wrap::before { content: ""; position: absolute; inset: -2.5rem 8% 50%; background: radial-gradient(ellipse, color-mix(in oklab, var(--amber-deep) 60%, transparent), transparent 68%); filter: blur(25px); pointer-events: none; }
-.amber-preview { position: relative; display: flex; overflow: hidden; border: 1px solid color-mix(in oklab, var(--primary) 35%, var(--border)); border-radius: 16px 16px 10px 10px; background: var(--background); box-shadow: 0 -2px 18px -9px var(--primary), 0 30px 70px -25px var(--amber-shadow); transform: perspective(1600px) rotateX(4deg); transform-origin: center bottom; }
+.amber-preview { position: relative; display: flex; overflow: hidden; border: 1px solid color-mix(in oklab, var(--primary) 35%, var(--border)); border-radius: 16px; background: var(--background); box-shadow: 0 -2px 18px -9px var(--primary), 0 30px 70px -25px var(--amber-shadow); }
 .amber-preview-sidebar { width: 170px; flex-shrink: 0; padding: 22px 14px; border-right: 1px solid var(--border); background: var(--card); }
 .amber-metric { background: linear-gradient(125deg, var(--card), color-mix(in oklab, var(--primary) 3%, var(--card))); }
 .amber-signal { background: linear-gradient(90deg, var(--amber-deep), var(--primary)); }
+.amber-business-row { transition: background-color 180ms ease; }
+@media (hover: hover) { .amber-business-row:hover { background: color-mix(in oklab, var(--primary) 4%, transparent); } }
 .public-site.motion-paused .amber-beam { animation-play-state: paused; }
 @keyframes amber-beam-breathe { from { opacity: .5; } to { opacity: .85; } }
 @media (max-width: 639px) { .amber-beam { right: 0; opacity: .45; width: 4rem; } .amber-preview { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .amber-beam { animation: none; } .amber-preview { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .amber-beam { animation: none; } .amber-preview { transform: none; } .amber-business-row { transition: none; } }

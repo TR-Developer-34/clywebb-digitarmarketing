@@ -76,3 +76,8 @@
 ## Amber public website — current request
 - [x] Apply reference-inspired centred hero, sunset glow and illustrative dashboard only to the public website
 - [x] Verify desktop/mobile presentation, motion controls and member-login/registration links; save separately from system logic
+
+## Public presentation refinement — current request
+- [x] Enrich the illustrative panel with restrained business-discovery content, without exposing internal methods
+- [x] Match login/registration colours and wordmark to the amber public website; preserve sign-in behaviour
+- [x] Integrate widths and spacing across the public website; check desktop/mobile, navigation and reduced motion

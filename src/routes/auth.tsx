@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { lovable } from "@/integrations/lovable";
-import { Sparkles, Loader2, Mail, Lock, User as UserIcon } from "lucide-react";
+import { Radar, ArrowLeft, Loader2, Mail, Lock, User as UserIcon } from "lucide-react";
 import { BrandWordmark } from "@/components/brand";
 
 export const Route = createFileRoute("/auth")({
@@ -68,20 +68,22 @@ function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen grid place-items-center bg-background px-4 py-12 relative overflow-hidden">
-      <div className="absolute inset-0 opacity-40 pointer-events-none" style={{ background: "var(--gradient-glow)" }} />
+    <div className="public-site public-auth min-h-screen grid place-items-center bg-background px-4 py-12 relative overflow-hidden">
+      <div className="auth-ambient absolute inset-0 pointer-events-none" aria-hidden="true" />
+      <Link to="/" className="absolute left-5 top-5 z-10 inline-flex items-center gap-2 rounded-lg px-2 py-2 text-xs text-muted-foreground hover:text-foreground"><ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />{lang === "tr" ? "Ana sayfaya dön" : "Back to website"}</Link>
       <div className="relative w-full max-w-md">
-        <Link to="/" className="flex items-center gap-2.5 justify-center mb-8">
-          <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-chart-3 grid place-items-center shadow-[var(--shadow-glow)]">
-            <Sparkles className="h-5 w-5 text-primary-foreground" />
+        <Link to="/" className="public-brand flex items-center gap-2.5 justify-center mb-7">
+          <div className="h-10 w-10 rounded-xl border border-primary/25 bg-primary/10 grid place-items-center">
+            <Radar className="h-5 w-5 text-primary" aria-hidden="true" />
           </div>
-          <BrandWordmark name="Studio" className="text-2xl" />
+          <BrandWordmark className="text-2xl" />
 
 
         </Link>
 
-        <div className="rounded-2xl glass-strong p-6 lg:p-8">
-          <div className="flex gap-2 mb-6 p-1 rounded-xl bg-white/[0.04] border border-border">
+        <div className="auth-card rounded-2xl border border-border bg-card p-6 lg:p-8">
+          <div className="mb-6 text-center"><h1 className="text-xl font-semibold tracking-tight">{mode === "signin" ? (lang === "tr" ? "Yeniden hoş geldiniz" : "Welcome back") : (lang === "tr" ? "Yeni fırsatlara ilk adım" : "Your first step to new opportunities")}</h1><p className="mt-2 text-xs leading-5 text-muted-foreground">{lang === "tr" ? "İşletmeleri keşfedin. Fırsatlara odaklanın." : "Discover businesses. Focus on opportunities."}</p></div>
+          <div className="flex gap-2 mb-6 p-1 rounded-xl bg-muted/50 border border-border">
             {(["signin", "signup"] as const).map((m) => (
               <button
                 key={m}
@@ -128,7 +130,7 @@ function AuthPage() {
               }
             }}
             disabled={busy}
-            className="w-full mb-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-gray-900 hover:bg-gray-100 disabled:opacity-60 inline-flex items-center justify-center gap-2 border border-border"
+            className="auth-google w-full mb-4 py-3 rounded-xl disabled:opacity-60 inline-flex items-center justify-center"
           >
             <GoogleIcon />
             {lang === "tr" ? "Google ile devam et" : "Continue with Google"}
@@ -156,7 +158,7 @@ function AuthPage() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-primary to-chart-3 text-primary-foreground hover:opacity-90 disabled:opacity-60 inline-flex items-center justify-center gap-2"
+              className="public-cta amber-primary w-full py-3 rounded-xl text-sm font-semibold text-primary-foreground disabled:opacity-60 inline-flex items-center justify-center gap-2"
             >
               {busy && <Loader2 className="h-4 w-4 animate-spin" />}
               {mode === "signin"
@@ -190,9 +192,10 @@ function Field({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
+        aria-label={placeholder}
         required={required}
         minLength={minLength}
-        className="w-full h-11 pl-10 pr-3 rounded-xl bg-white/[0.04] border border-border focus:border-primary/50 focus:outline-none text-sm"
+        className="w-full h-11 pl-10 pr-3 rounded-xl bg-muted/40 border border-border focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none text-sm"
       />
     </div>
   );
@@ -200,11 +203,11 @@ function Field({
 
 function GoogleIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true">
-      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"/>
-      <path fill="#FF3D00" d="M6.3 14.1l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4 16.3 4 9.7 8.3 6.3 14.1z"/>
-      <path fill="#4CAF50" d="M24 44c5.4 0 10.3-2.1 14-5.5l-6.5-5.3C29.6 34.6 26.9 36 24 36c-5.3 0-9.7-3.1-11.3-8l-6.5 5C9.6 39.6 16.2 44 24 44z"/>
-      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.5 5.3C41.7 35.6 44 30.2 44 24c0-1.3-.1-2.3-.4-3.5z"/>
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
+      <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+      <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+      <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+      <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
     </svg>
   );
 }
