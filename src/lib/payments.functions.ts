@@ -77,7 +77,9 @@ export const startCheckout = createServerFn({ method: "POST" })
         userIp: ip,
         callbackUrl: `${data.origin}/api/public/iyzico-callback?plan=${slug}`,
       });
-      return "error" in r ? { error: r.error } : { url: r.url };
+      if ("error" in r) return { error: r.error };
+      if (!await payments.persistIyzicoReference(merchantOid, context.userId, r.token)) return { error: "order_failed" };
+      return { url: r.url };
     }
 
     const res = await payments.createPaytrCheckout({
@@ -136,7 +138,9 @@ export const startAddonCheckout = createServerFn({ method: "POST" })
       callbackUrl: `${data.origin}/api/public/iyzico-callback?plan=addon`,
       custom: { priceTry: pack.priceTry, name: `ClyWebb ${label} x${pack.amount}`, id: pack.id },
     });
-    return "error" in r ? { error: r.error } : { url: r.url };
+    if ("error" in r) return { error: r.error };
+    if (!await payments.persistIyzicoReference(merchantOid, context.userId, r.token)) return { error: "order_failed" };
+    return { url: r.url };
   });
 
 /** Kullanıcının ek hak bakiyesi. */

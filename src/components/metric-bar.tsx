@@ -12,7 +12,7 @@ import {
   Globe,
   CalendarDays,
 } from "lucide-react";
-import { businesses } from "@/lib/mock-data";
+import { useBusinessCatalogue } from "@/lib/business-catalogue";
 import { useI18n, fmtMoney, fmtNum, tCity } from "@/lib/i18n";
 import type { Tier } from "@/lib/tier";
 
@@ -25,6 +25,7 @@ function seeded(i: number, seed: number) {
 type Gran = "day" | "week";
 
 export function MetricBar({ tier }: { tier: Tier }) {
+  const { data: businesses } = useBusinessCatalogue();
   const { t, lang } = useI18n();
   const tr = lang === "tr";
   const [gran, setGran] = useState<Gran>("day");
@@ -33,12 +34,12 @@ export function MetricBar({ tier }: { tier: Tier }) {
 
   const cities = useMemo(
     () => Array.from(new Set(businesses.map((b) => b.city))).sort(),
-    [],
+    [businesses],
   );
 
   const scope = useMemo(
     () => (city === "all" ? businesses : businesses.filter((b) => b.city === city)),
-    [city],
+    [city, businesses],
   );
 
   const model = useMemo(() => {
@@ -88,7 +89,7 @@ export function MetricBar({ tier }: { tier: Tier }) {
       avgSocial,
       weakWebPct,
     };
-  }, [scope, city]);
+  }, [scope, city, businesses]);
 
   /** Gün / hafta kırılımı */
   const buckets = useMemo(() => {

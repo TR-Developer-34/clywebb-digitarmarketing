@@ -81,3 +81,9 @@
 - [x] Enrich the illustrative panel with restrained business-discovery content, without exposing internal methods
 - [x] Match login/registration colours and wordmark to the amber public website; preserve sign-in behaviour
 - [x] Integrate widths and spacing across the public website; check desktop/mobile, navigation and reduced motion
+
+## Selected security findings — December 16
+- [x] Scope old access-log cleanup to the acting account and verify isolation
+- [x] Keep hidden/deleted catalogue entries out of browser assets and nonstaff responses
+- [x] Bind iyzico return tokens to pending local orders before provider requests
+- [x] Neutralize spreadsheet formulas in business exports and verify downloads

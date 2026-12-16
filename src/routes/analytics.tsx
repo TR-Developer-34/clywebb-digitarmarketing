@@ -1,8 +1,9 @@
+import { useBusinessCatalogue } from "@/lib/business-catalogue";
 import { createFileRoute } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { useI18n, tIndustry, fmtMoney } from "@/lib/i18n";
 import { StatCard, Badge } from "@/components/ui-bits";
-import { growthSeries, industryMix, businesses } from "@/lib/mock-data";
+import { growthSeries, industryMix } from "@/lib/mock-data";
 import { TrendingUp, Users, Target, Sparkles, Download, Filter } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
@@ -61,6 +62,7 @@ const MONTHS_TR: Record<string, string> = {
 };
 
 function Analytics() {
+  const { data: businesses } = useBusinessCatalogue();
   const { t, lang } = useI18n();
   const tr = lang === "tr";
   const [range, setRange] = useState<Range>("6m");
@@ -94,7 +96,7 @@ function Analytics() {
 
   const pipelineValue = useMemo(
     () => businesses.reduce((s, b) => s + b.revenuePotential, 0),
-    []
+    [businesses]
   );
 
   const seriesLabels: Record<string, string> = {

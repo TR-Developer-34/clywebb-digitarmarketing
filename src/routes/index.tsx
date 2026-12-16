@@ -1,3 +1,4 @@
+import { useBusinessCatalogue } from "@/lib/business-catalogue";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -18,7 +19,7 @@ import {
 import { TierBadge } from "@/components/tier-badge";
 import { MetricBar } from "@/components/metric-bar";
 
-import { businesses, growthSeries } from "@/lib/mock-data";
+import { growthSeries } from "@/lib/mock-data";
 import { useI18n, fmtMoney, fmtMoneyCompact, fmtNum, tIndustry, tCity } from "@/lib/i18n";
 import { getRealisticCosts } from "@/lib/costs.functions";
 import { getDiscoverStatus } from "@/lib/tier.functions";
@@ -225,6 +226,7 @@ function QuotaBar({ used, limit }: { used: number; limit: number }) {
 }
 
 function Overview() {
+  const { data: businesses } = useBusinessCatalogue();
   const { t } = useI18n();
   const { user, profile } = useAuth();
   const { tier, tierLoading } = useTier();
@@ -251,7 +253,7 @@ function Overview() {
   const newOpps = businesses.filter((b) => b.score >= 80).length;
   const totalRevenue = businesses.reduce((a, b) => a + b.revenuePotential, 0);
   const conversion = ((businesses.filter((b) => ["won", "proposal"].includes(b.status)).length /
-    businesses.length) *
+    Math.max(1, businesses.length)) *
     100).toFixed(1);
 
   const scanMultiplier = tier === "proPlus" ? 1 : tier === "pro" ? 0.45 : 0.12;

@@ -7,7 +7,7 @@ import { searchNearbyBusinesses, type RadarPlace } from "@/lib/radar.functions";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { Compass, Loader2, TrendingUp, MapPin, Building2, Sparkles, Lock, Crown, Globe, Phone, Star, ExternalLink, Globe2 } from "lucide-react";
 import { useTier, TIER_QUOTAS } from "@/lib/tier";
-import { businesses as ALL_BUSINESSES } from "@/lib/mock-data";
+import { useBusinessCatalogue } from "@/lib/business-catalogue";
 import { useBusinessOverrides, visibleBusinesses } from "@/lib/business-overrides";
 import { consumeDiscoverView, getDiscoverStatus, type DiscoverStatus } from "@/lib/tier.functions";
 
@@ -541,7 +541,8 @@ function CityDetail({ city, tier, lang, onClose }: { city: string; tier: string;
   const { data: overrides } = useBusinessOverrides();
   const tr = lang === "tr";
   const full = tier === "proPlus";
-  const list = visibleBusinesses(ALL_BUSINESSES, overrides).filter((b) => norm(b.city) === norm(city))
+  const { data: businesses } = useBusinessCatalogue();
+  const list = visibleBusinesses(businesses, overrides).filter((b) => norm(b.city) === norm(city))
     .sort((a, b) => b.score - a.score);
   const shown = full ? list.slice(0, 40) : list.slice(0, 8);
   const avg = list.length ? Math.round(list.reduce((s, b) => s + b.score, 0) / list.length) : 0;

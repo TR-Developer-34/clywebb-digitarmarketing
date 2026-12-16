@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Badge, ScoreRing } from "@/components/ui-bits";
-import { businesses as allBusinesses, cities, industries } from "@/lib/mock-data";
+import { type Business, cities, industries } from "@/lib/mock-data";
 import { useBusinessOverrides, visibleBusinesses } from "@/lib/business-overrides";
-const businesses = allBusinesses;
+import { useBusinessCatalogue } from "@/lib/business-catalogue";
+import { csvCell } from "@/lib/csv-cell";
 import { useI18n, fmtMoney, tCity, tIndustry } from "@/lib/i18n";
 import {
   Mail as MailIcon,
@@ -55,6 +56,7 @@ export const Route = createFileRoute("/search")({
 });
 
 function SearchPage() {
+  const { data: allBusinesses } = useBusinessCatalogue();
   const { t, lang } = useI18n();
   const tr = lang === "tr";
   const { tier } = useTier();
@@ -109,7 +111,7 @@ function SearchPage() {
       stale: tr ? "6 aydır hareketsiz" : "Inactive 6+ months",
     }[r]);
 
-  const ruleTest = (b: (typeof businesses)[number], r: RuleKey) =>
+  const ruleTest = (b: Business, r: RuleKey) =>
     r === "verified" ? b.verified
       : r === "adsActive" ? b.adsActive
         : r === "hasEcommerce" ? b.hasEcommerce
@@ -189,7 +191,7 @@ function SearchPage() {
     else sorted.sort((a, b) => a.name.localeCompare(b.name));
     return sorted;
   }, [query, city, industry, minScore, sortKey, website, minRevenue, onlyNew,
-    size, competition, minRating, minReviewCount, minSocial, foundedAfter, priceLevel, rules, ruleMode, overrides]);
+    size, competition, minRating, minReviewCount, minSocial, foundedAfter, priceLevel, rules, ruleMode, overrides, allBusinesses]);
   const visibleCount = resultPage.source === results ? resultPage.count : 24;
   const displayedResults = results.slice(0, visibleCount);
 
@@ -717,7 +719,7 @@ function MapPanel({
   selectedId,
   onSelect,
 }: {
-  results: typeof businesses;
+  results: Business[];
   selectedId: string | null;
   onSelect: (id: string | null) => void;
 }) {
@@ -725,7 +727,7 @@ function MapPanel({
   const tr = lang === "tr";
   const [layer, setLayer] = useState<"pins" | "heat">("pins");
 
-  const project = (b: (typeof businesses)[number]) => ({
+  const project = (b: Business) => ({
     x: 100 + ((b.lng - 26) / 18) * 600,
     y: 280 - ((b.lat - 36) / 6) * 140,
   });
@@ -992,19 +994,15 @@ function QuickStat({ label, value }: { label: string; value: string }) {
   );
 }
 
-function exportResultsCsv(rows: typeof businesses, lang: "tr" | "en") {
+function exportResultsCsv(rows: Business[], lang: "tr" | "en") {
   const headers = ["id", "name", "industry", "city", "district", "score", "reviews", "reviewCount", "social", "website", "employees", "size", "foundedYear", "verified", "adsActive", "hasEcommerce", "priceLevel", "growth", "competition", "lastActivityDays", "email", "phone", "revenuePotential"];
-  const escape = (v: unknown) => {
-    const s = String(v ?? "");
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  };
   const csv = [
     headers.join(","),
     ...rows.map((b) =>
       [b.id, b.name, b.industry, b.city, b.district, b.score, b.reviews, b.reviewCount, b.social, b.website,
         b.employees, b.size, b.foundedYear, b.verified, b.adsActive, b.hasEcommerce, b.priceLevel, b.growth,
         b.competition, b.lastActivityDays, b.email ?? "", b.phone ?? "", b.revenuePotential]
-        .map(escape)
+        .map(csvCell)
         .join(",")
     ),
   ].join("\n");
@@ -1013,8 +1011,10 @@ function exportResultsCsv(rows: typeof businesses, lang: "tr" | "en") {
   const a = document.createElement("a");
   a.href = url;
   a.download = `clywebb-search-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
   void lang;
 }
 

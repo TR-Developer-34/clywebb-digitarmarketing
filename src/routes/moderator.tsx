@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { listSupportThreads, type ModeratorThread } from "@/lib/support.functions";
-import { businesses } from "@/lib/mock-data";
+import { useBusinessCatalogue } from "@/lib/business-catalogue";
 import { cn } from "@/lib/utils";
 import { SupportSpecialities } from "@/components/support-specialities";
 import { SUPPORT_CATEGORIES } from "@/lib/support-categories";
@@ -35,6 +35,7 @@ export const Route = createFileRoute("/moderator")({
 });
 
 function ModeratorPanel() {
+  const { data: businesses } = useBusinessCatalogue(true);
   const { user, isModerator, loading } = useAuth();
   const { lang } = useI18n();
   const TR = lang === "tr";
@@ -85,7 +86,7 @@ function ModeratorPanel() {
       )
       .filter(({ b }) => !s || `${b.name} ${b.city} ${b.industry}`.toLocaleLowerCase("tr").includes(s))
       .slice(0, 50);
-  }, [q, overrides, bizView]);
+  }, [q, overrides, bizView, businesses]);
 
   const saveOverride = async (id: string, patch: Record<string, unknown>, okMsg: string) => {
     const { error } = await supabase
@@ -93,7 +94,7 @@ function ModeratorPanel() {
       .upsert({ business_id: id, ...patch, updated_by: user?.id }, { onConflict: "business_id" });
     if (error) toast.error(TR ? "İşlem yapılamadı (yetki gerekli)." : "Action failed (permission required).");
     else toast.success(okMsg);
-    await qc.invalidateQueries({ queryKey: OVERRIDES_KEY });
+    await Promise.all([qc.invalidateQueries({ queryKey: OVERRIDES_KEY }), qc.invalidateQueries({ queryKey: ["business-catalogue"] }), qc.invalidateQueries({ queryKey: ["business-detail"] })]);
   };
 
   if (loading) return <DashboardLayout title="…"><Loader2 className="h-4 w-4 animate-spin" /></DashboardLayout>;

@@ -1,11 +1,13 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Badge, ScoreRing } from "@/components/ui-bits";
-import { businesses, type Business } from "@/lib/mock-data";
-import { useBusinessOverrides, mergeBusiness } from "@/lib/business-overrides";
+import type { Business } from "@/lib/mock-data";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getBusinessDetail } from "@/lib/business-read.functions";
 import { useI18n, fmtMoney, tIndustry, tCity } from "@/lib/i18n";
 import {
   ArrowLeft,
@@ -22,28 +24,20 @@ import {
 
 export const Route = createFileRoute("/business/$id")({
   head: ({ params }) => {
-    const b = businesses.find((x) => x.id === params.id);
     const url = `https://clywebb-digitarmarketing.lovable.app/business/${params.id}`;
-    const desc = b
-      ? `${b.name} (${b.city}) için yapay zekâ destekli fırsat analizi: dijital ihtiyaçlar, skor ve rekabet.`
-      : "ClyWebb işletme detayı: yapay zekâ destekli fırsat analizi, dijital ihtiyaçlar ve rekabet skoru.";
+    const desc = "ClyWebb işletme detayı: yapay zekâ destekli fırsat analizi, dijital ihtiyaçlar ve rekabet skoru.";
     return {
       links: [{ rel: "canonical", href: url }],
       meta: [
-        { title: `${b?.name ?? "İşletme"} — ClyWebb` },
+        { title: "İşletme — ClyWebb" },
         { name: "description", content: desc },
-        { property: "og:title", content: `${b?.name ?? "İşletme"} — ClyWebb` },
+        { property: "og:title", content: "İşletme — ClyWebb" },
         { property: "og:description", content: desc },
         { property: "og:url", content: url },
         { property: "og:type", content: "article" },
         { name: "twitter:card", content: "summary" },
       ],
     };
-  },
-  loader: ({ params }) => {
-    const b = businesses.find((x) => x.id === params.id);
-    if (!b) throw notFound();
-    return { business: b };
   },
   notFoundComponent: () => <BusinessNotFound />,
   errorComponent: ({ error }) => <BusinessError message={error instanceof Error ? error.message : String(error)} />,
@@ -75,12 +69,19 @@ const websiteStatusKey = {
 };
 
 function BusinessDetail() {
-  const { business: raw } = Route.useLoaderData() as { business: Business };
-  const { data: overrides } = useBusinessOverrides();
-  const { isModerator } = useAuth();
-  const ov = overrides?.get(raw.id);
-  if (ov && (ov.deleted || ov.hidden) && !isModerator) return <BusinessNotFound />;
-  return <BusinessDetailView b={mergeBusiness(raw, ov)} />;
+  const { id } = Route.useParams();
+  const { user, isModerator, loading } = useAuth();
+  const fetchDetail = useServerFn(getBusinessDetail);
+  const { data, isPending, error } = useQuery({
+    queryKey: ["business-detail", id, user?.id ?? "anon", isModerator],
+    queryFn: () => fetchDetail({ data: { id } }),
+    enabled: !loading,
+    staleTime: 0,
+  });
+  if (loading || isPending) return <DashboardLayout title="İşletme"><p className="text-sm text-muted-foreground">Yükleniyor…</p></DashboardLayout>;
+  if (error) return <BusinessError message="İşletme bilgileri yüklenemedi." />;
+  if (!data) return <BusinessNotFound />;
+  return <BusinessDetailView b={data} />;
 }
 
 function BusinessDetailView({ b }: { b: Business }) {

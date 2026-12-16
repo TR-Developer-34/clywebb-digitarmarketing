@@ -886,6 +886,14 @@ export type Database = {
           phone: string
         }[]
       }
+      get_business_visibility: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          business_id: string
+          deleted: boolean
+          hidden: boolean
+        }[]
+      }
       get_my_radar_credits: { Args: Record<PropertyKey, never>; Returns: Json }
       get_my_tier: { Args: Record<PropertyKey, never>; Returns: string }
       grant_role: {
