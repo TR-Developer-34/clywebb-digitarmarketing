@@ -26,7 +26,7 @@ export function PublicLanding() {
       <div className="public-ambient" aria-hidden="true" />
       <a href="#public-main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-background focus:p-3">{text("İçeriğe geç", "Skip to content")}</a>
       <header className="amber-header border-b border-border">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-5 sm:px-8">
+        <div className="public-container flex items-center justify-between gap-3 py-5">
           <Link to="/" aria-label="ClyWebb" className="public-brand shrink-0"><BrandWordmark className="text-xl sm:text-2xl" /></Link>
           <nav aria-label={text("Site menüsü", "Website navigation")} className="hidden items-center gap-7 text-sm text-muted-foreground lg:flex">
             <a href="#ozellikler" className="hover:text-foreground">{text("Nasıl çalışır?", "How it works")}</a>
@@ -42,7 +42,7 @@ export function PublicLanding() {
       </header>
       <main id="public-main">
         <PublicAmberHero tr={tr} motionPaused={motionPaused} onToggleMotion={() => setMotionPaused(value => !value)} />
-        <section id="ozellikler" aria-labelledby="features-title" className="mx-auto max-w-7xl scroll-mt-6 px-5 py-16 sm:px-8 sm:py-20">
+        <section id="ozellikler" aria-labelledby="features-title" className="public-container scroll-mt-6 py-16 sm:py-20">
           <p className="text-xs font-semibold uppercase tracking-widest text-primary">{text("Keşiften fırsata", "From discovery to opportunity")}</p>
           <h2 id="features-title" className="mt-3 text-3xl font-semibold tracking-tight">{text("Daha az arama. Daha net bir yön.", "Less searching. More direction.")}</h2>
           <div className="mt-9 grid gap-5 md:grid-cols-3">
@@ -50,7 +50,7 @@ export function PublicLanding() {
           </div>
         </section>
         <section id="paketler" aria-labelledby="plans-title" className="border-y border-border bg-muted/25">
-          <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
+          <div className="public-container py-16 sm:py-20">
             <div className="text-center"><p className="text-xs font-semibold uppercase tracking-widest text-primary">{text("Size uygun başlangıç", "Your starting point")}</p><h2 id="plans-title" className="mt-3 text-3xl font-semibold">{text("Hedefiniz büyüdükçe, alanınız büyüsün.", "Grow your reach as your goals grow.")}</h2><p className="mt-3 text-sm text-muted-foreground">{text("Önce ücretsiz deneyin. Daha fazlası için paketinizi seçin.", "Try Free first. Choose a plan when you need more.")}</p></div>
             <div className="mt-10 grid gap-5 md:grid-cols-3">
               {plans.map(plan => <article key={plan.tier} className={`relative flex flex-col rounded-2xl border bg-card p-6 ${plan.tier === "pro" ? "border-primary" : "border-border"}`}>
@@ -75,7 +75,7 @@ export function PublicLanding() {
           <h2 className="text-2xl font-semibold sm:text-3xl">{text("Yeni fırsatlara bir adım atın.", "Take a step towards new opportunities.")}</h2><p className="mt-3 text-sm text-muted-foreground">{text("ClyWebb’i tanıdınız. Şimdi kendi bölgenizi keşfedin.", "You’ve met ClyWebb. Now discover your own area.")}</p><Link to="/auth" search={{ mode: "signup" }} className="public-cta mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground">{text("Ücretsiz kayıt ol", "Sign up free")}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
         </section>
       </main>
-      <footer className="border-t border-border"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-5 py-7 sm:px-8"><div><BrandWordmark className="text-xl" /><p className="mt-2 text-xs text-muted-foreground">{text("İşletmeleri keşfedin. Fırsatlara odaklanın.", "Discover businesses. Focus on opportunities.")}</p></div><div className="flex items-center gap-5 text-xs text-muted-foreground"><Link to="/kvkk" className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4" aria-hidden="true" />{text("KVKK aydınlatma metni", "KVKK disclosure")}</Link><Link to="/auth" search={{ mode: "signin" }}>{text("Üye girişi", "Member login")}</Link></div></div></footer>
+      <footer className="border-t border-border"><div className="public-container flex flex-wrap items-center justify-between gap-6 py-7"><div><BrandWordmark className="text-xl" /><p className="mt-2 text-xs text-muted-foreground">{text("İşletmeleri keşfedin. Fırsatlara odaklanın.", "Discover businesses. Focus on opportunities.")}</p></div><div className="flex flex-wrap items-center gap-5 text-xs text-muted-foreground"><Link to="/kvkk" className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4" aria-hidden="true" />{text("KVKK aydınlatma metni", "KVKK disclosure")}</Link><Link to="/auth" search={{ mode: "signin" }}>{text("Üye girişi", "Member login")}</Link></div></div></footer>
     </div>
   );
 }

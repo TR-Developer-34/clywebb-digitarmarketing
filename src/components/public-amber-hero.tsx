@@ -9,9 +9,9 @@ export function PublicAmberHero({ tr, motionPaused, onToggleMotion }: Props) {
     <section className="public-hero amber-hero relative overflow-hidden border-b border-border">
       <div className="amber-grid" aria-hidden="true" />
       <div className="amber-beam" aria-hidden="true" />
-      <div className="public-intro relative mx-auto max-w-5xl px-5 pb-10 pt-12 text-center sm:px-8 sm:pt-16">
+      <div className="public-intro public-container relative pb-10 pt-12 text-center sm:pt-16">
         <p className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/5 px-3.5 py-2 text-xs font-medium text-primary"><Sparkles className="h-3.5 w-3.5" aria-hidden="true" />{text("Dijital hizmetler için akıllı işletme keşfi", "Smart business discovery for digital services")}</p>
-        <h1 className="mt-6 text-4xl font-medium leading-[1.12] tracking-[-0.045em] sm:text-6xl lg:text-7xl">{text("Potansiyeli keşfedin.", "Discover the potential.")}<br /><span className="amber-headline">{text("Yeni fırsatlara odaklanın.", "Focus on new opportunities.")}</span></h1>
+        <h1 className="amber-title mt-6 font-medium leading-[1.12] tracking-[-0.045em]">{text("Potansiyeli keşfedin.", "Discover the potential.")}<br /><span className="amber-headline">{text("Yeni fırsatlara odaklanın.", "Focus on new opportunities.")}</span></h1>
         <p className="mx-auto mt-6 max-w-xl text-sm leading-7 text-muted-foreground sm:text-base">{text("İşletmeleri keşfedin, dijital ihtiyaçlarını anlayın ve bir sonraki müşterinizi bulun. ClyWebb ile her keşif, yeni bir başlangıç.", "Discover businesses, understand their digital needs and find your next customer. With ClyWebb, every discovery is a new beginning.")}</p>
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <Link to="/auth" search={{ mode: "signup" }} className="public-cta amber-primary inline-flex items-center gap-3 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground">{text("Ücretsiz kayıt ol", "Sign up free")}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
@@ -22,7 +22,7 @@ export function PublicAmberHero({ tr, motionPaused, onToggleMotion }: Props) {
           <button type="button" aria-pressed={motionPaused} onClick={onToggleMotion} className="inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 hover:text-foreground">{motionPaused ? <Play className="h-3 w-3" aria-hidden="true" /> : <Pause className="h-3 w-3" aria-hidden="true" />}{motionPaused ? text("Arka plan hareketini aç", "Resume background motion") : text("Arka plan hareketini durdur", "Pause background motion")}</button>
         </div>
       </div>
-      <div className="amber-preview-wrap relative mx-auto max-w-6xl px-5 sm:px-8">
+      <div className="amber-preview-wrap public-container relative">
         <div className="amber-preview" role="group" data-testid="public-preview" aria-label={text("ClyWebb paneli örnek görünümü; gerçek hesap verisi değildir", "Illustrative ClyWebb dashboard; not real account data")}>
           <aside className="amber-preview-sidebar hidden sm:block">
             <div className="mb-8 flex items-center gap-2 text-sm font-semibold"><Radar className="h-5 w-5 text-primary" />ClyWebb<span className="text-primary">.io</span></div>

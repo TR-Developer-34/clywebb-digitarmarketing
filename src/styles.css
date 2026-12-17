@@ -603,7 +603,9 @@ html:has(.public-site) { scroll-behavior: smooth; }
   --google-border: #747775;
   --google-foreground: #1F1F1F;
 }
-.public-site { width: 100%; min-width: 0; }
+.public-site { width: 100%; min-width: 0; overflow-x: clip; }
+.public-container { width: 100%; max-width: 76rem; min-width: 0; margin-inline: auto; padding-inline: clamp(1.25rem, 3vw, 2.5rem); }
+.amber-title { font-size: clamp(2rem, 6vw, 4.5rem); overflow-wrap: break-word; text-wrap: balance; }
 .public-site .public-brand .brand-domain { color: var(--primary); }
 .public-auth .auth-ambient { background: radial-gradient(ellipse at 72% 10%, color-mix(in oklab, var(--amber-deep) 16%, transparent), transparent 55%), radial-gradient(ellipse at 25% 85%, color-mix(in oklab, var(--amber-light) 7%, transparent), transparent 50%); }
 .public-auth .auth-card { background: linear-gradient(140deg, var(--card), var(--background)); box-shadow: 0 0 55px -28px color-mix(in oklab, var(--primary) 35%, transparent), 0 24px 65px -20px var(--amber-shadow); }
@@ -612,7 +614,7 @@ html:has(.public-site) { scroll-behavior: smooth; }
 .public-site .amber-header { border-color: transparent; }
 .public-site .public-brand .gradient-text { background-image: none !important; color: var(--primary) !important; }
 .amber-hero { background: radial-gradient(ellipse at 50% 76%, color-mix(in oklab, var(--amber-deep) 10%, transparent), transparent 55%); }
-.amber-grid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 56px 56px; opacity: .22; mask-image: radial-gradient(ellipse at 70% 8%, var(--foreground), transparent 65%); }
+.amber-grid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 56px 56px; background-position: center top; opacity: .22; mask-image: radial-gradient(ellipse at 50% 8%, var(--foreground), transparent 75%); }
 .amber-beam { position: absolute; top: -22rem; right: 14%; width: 8rem; height: 54rem; transform: rotate(35deg); background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--amber-deep) 32%, transparent), color-mix(in oklab, var(--amber-light) 45%, transparent), transparent); filter: blur(22px); pointer-events: none; opacity: .75; animation: amber-beam-breathe 9s ease-in-out infinite alternate; }
 .amber-headline { color: var(--primary); background: linear-gradient(100deg, var(--amber-deep), var(--primary), var(--amber-light)); background-clip: text; -webkit-text-fill-color: transparent; }
 .amber-primary { background: linear-gradient(135deg, var(--amber-light), var(--primary) 50%, var(--amber-deep)); box-shadow: 0 4px 20px -5px color-mix(in oklab, var(--primary) 50%, transparent); }
