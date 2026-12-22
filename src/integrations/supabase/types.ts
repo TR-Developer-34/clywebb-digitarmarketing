@@ -868,6 +868,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      consume_discover_businesses: {
+        Args: { _place_ids: string[] }
+        Returns: Json
+      }
       consume_discover_view: { Args: Record<PropertyKey, never>; Returns: Json }
       consume_radar_businesses: {
         Args: { _place_ids: string[] }

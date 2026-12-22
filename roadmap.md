@@ -1,5 +1,14 @@
 # Roadmap
 
+## Keşfet kredi düzeltmesi
+- [x] Doğrula: Keşfet listesi kısaltılmadan tüm işletmelerden kredi kesiliyor
+- [x] Gösterilecek işletme seçimini ve iki hak kesintisini tek atomik işlemde eşleştir
+- [ ] Sınır, tekrar, başarısızlık ve radar akışı kontrollerini tamamla
+
+## Bekleyen kullanıcı talepleri
+- [ ] Türkçe/İngilizce seçimine rağmen çevrilmeden kalan arayüz yazılarını düzelt
+- [ ] Mobil uygulama kapsamını netleştir ve mevcut web sistemini koruyarak hazırla
+
 ## Email verification
 - [x] Configure cly.studio.com.tr managed sending and branded authentication templates
 - [ ] Verify DNS and inbox delivery for cly.studio.com.tr before enabling mandatory confirmation; preserve current staff accounts

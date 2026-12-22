@@ -3,13 +3,14 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { useI18n } from "@/lib/i18n";
 import { useServerFn } from "@tanstack/react-start";
+import { useQueryClient } from "@tanstack/react-query";
 import { searchNearbyBusinesses, type RadarPlace } from "@/lib/radar.functions";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { Compass, Loader2, TrendingUp, MapPin, Building2, Sparkles, Lock, Crown, Globe, Phone, Star, ExternalLink, Globe2 } from "lucide-react";
 import { useTier, TIER_QUOTAS } from "@/lib/tier";
 import { useBusinessCatalogue } from "@/lib/business-catalogue";
 import { useBusinessOverrides, visibleBusinesses } from "@/lib/business-overrides";
-import { consumeDiscoverView, getDiscoverStatus, type DiscoverStatus } from "@/lib/tier.functions";
+import { getDiscoverStatus, type DiscoverStatus } from "@/lib/tier.functions";
 
 export const Route = createFileRoute("/discover")({
   head: () => ({
@@ -152,7 +153,8 @@ function DiscoverInner({
   const [cityOpen, setCityOpen] = useState<string | null>(null);
 
   const fetchNearby = useServerFn(searchNearbyBusinesses);
-  const consumeQuota = useServerFn(consumeDiscoverView);
+  const queryClient = useQueryClient();
+  const scanningRef = useRef(false);
 
   // Kademe kısıtları:
   //  - Pro: yalnızca ilk 6 şehir, yükselen sektörler yok
@@ -183,25 +185,9 @@ function DiscoverInner({
   }, []);
 
   const scanAt = useCallback(async (c: { lat: number; lng: number }) => {
-    // Kota sunucu tarafında atomik olarak doğrulanır ve tüketilir.
-    let quotaState: DiscoverStatus;
-    try {
-      const consumed = await consumeQuota();
-      quotaState = consumed;
-      onConsume(consumed);
-      if (!consumed.allowed) {
-        setError(t("discover.limitBody"));
-        return;
-      }
-    } catch {
-      setError(t("discover.limitBody"));
-      return;
-    }
+    if (scanningRef.current) return;
+    scanningRef.current = true;
     setError(null);
-    setPlaces([]);
-    setSelected(null);
-    markersRef.current.forEach((m) => m.setMap(null));
-    markersRef.current = [];
     setLoading(true);
 
     const g = (window as any).google as typeof google | undefined;
@@ -216,10 +202,14 @@ function DiscoverInner({
     }
 
     try {
-      const res = await fetchNearby({ data: { ...c, radius: 25000 } });
-      // Limit shown places to remaining views (kullanıcının hakkı kadarı göster)
-      const shown = res.places.slice(0, Math.max(1, quotaState.remaining + 1));
+      const res = await fetchNearby({ data: { ...c, radius: 25000, purpose: "discover" } });
+      if (res.discover) onConsume(res.discover);
+      // Every charged result is displayed; the server owns the visible-result cap.
+      const shown = res.places;
       setPlaces(shown);
+      setSelected(null);
+      markersRef.current.forEach((m) => m.setMap(null));
+      markersRef.current = [];
 
       if (g && map) {
         markersRef.current = shown.map((p) => {
@@ -243,11 +233,14 @@ function DiscoverInner({
     } catch (e: any) {
       setError(String(e?.message ?? e));
     } finally {
+      scanningRef.current = false;
       setLoading(false);
+      void queryClient.invalidateQueries({ queryKey: ["radar-credits"] });
     }
-  }, [fetchNearby, consumeQuota, onConsume, t]);
+  }, [fetchNearby, onConsume, queryClient]);
 
   const onCityClick = (city: { name: string; lat: number; lng: number }) => {
+    if (scanningRef.current) return;
     setActiveCity(city.name);
     setCityOpen(city.name);
     if (remaining > 0) scanAt({ lat: city.lat, lng: city.lng });

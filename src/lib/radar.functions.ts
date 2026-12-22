@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { radarResultForTier } from "@/lib/radar-entitlements";
-import { unlockRadarResults } from "@/lib/radar-credit-rules";
+import { unlockRadarResults, unlockDiscoverResults } from "@/lib/radar-credit-rules";
 
 export type RadarPlace = {
   id: string;
@@ -61,7 +61,7 @@ function computeAdNeed(p: {
 
 export const searchNearbyBusinesses = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { lat: number; lng: number; radius?: number }) => {
+  .inputValidator((d: { lat: number; lng: number; radius?: number; purpose?: "radar" | "discover" }) => {
     if (
       typeof d.lat !== "number" ||
       typeof d.lng !== "number" ||
@@ -72,8 +72,9 @@ export const searchNearbyBusinesses = createServerFn({ method: "POST" })
     ) {
       throw new Error("Invalid coordinates");
     }
+    if (d.purpose !== undefined && d.purpose !== "radar" && d.purpose !== "discover") throw new Error("Invalid search purpose");
     const radius = Math.min(Math.max(d.radius ?? 50000, 100), 50000);
-    return { lat: d.lat, lng: d.lng, radius };
+    return { lat: d.lat, lng: d.lng, radius, purpose: d.purpose ?? "radar" };
   })
   .handler(async ({ data: input, context }) => {
     const { enforceActionGuard } = await import("@/lib/guard.server");
@@ -201,13 +202,26 @@ export const searchNearbyBusinesses = createServerFn({ method: "POST" })
         };
       });
 
-    // Failed provider searches never reach this atomic debit. Only unlocked results leave the server.
-    return unlockRadarResults(
-      places.sort((a, b) => b.adNeed - a.adNeed).map((place) => radarResultForTier(place, tierData, staff === true)),
+    // Guard and provider success precede all quota debits. Discover caps and debits atomically.
+    const projected = places.sort((a, b) => b.adNeed - a.adNeed).map((place) => radarResultForTier(place, tierData, staff === true));
+    if (input.purpose === "discover") {
+      return unlockDiscoverResults(projected, async (ids) => {
+        const { data: charged, error } = await context.supabase.rpc("consume_discover_businesses", { _place_ids: ids });
+        if (error) {
+          if (error.message.includes("discover quota exhausted")) throw new Error("Serbest gezinme hakkınız bitti.");
+          if (error.message.includes("radar credits exhausted")) throw new Error("Yeni işletme hakkınız bitti; gezinme hakkınız kullanılmadı.");
+          throw new Error("Keşfet kredi kontrolü tamamlanamadı; haklar kullanılmadı.");
+        }
+        return charged;
+      });
+    }
+    const result = await unlockRadarResults(
+      projected,
       async (ids) => {
         const { data: credits, error } = await context.supabase.rpc("consume_radar_businesses", { _place_ids: ids });
         if (error) throw new Error("Radar kredi kontrolü tamamlanamadı; sonuçlar açılmadı.");
         return credits;
       },
     );
+    return { ...result, discover: null };
   });

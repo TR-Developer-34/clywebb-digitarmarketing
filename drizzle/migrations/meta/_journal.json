@@ -148,6 +148,13 @@
       "when": 1797457828861,
       "tag": "0020_public_business_visibility_tombstones",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797958354513,
+      "tag": "0021_atomic_discover_visible_business_credits",
+      "breakpoints": true
     }
   ]
 }
