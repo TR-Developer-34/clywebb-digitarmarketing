@@ -3,7 +3,8 @@
 ## Keşfet kredi düzeltmesi
 - [x] Doğrula: Keşfet listesi kısaltılmadan tüm işletmelerden kredi kesiliyor
 - [x] Gösterilecek işletme seçimini ve iki hak kesintisini tek atomik işlemde eşleştir
-- [ ] Sınır, tekrar, başarısızlık ve radar akışı kontrollerini tamamla
+- [x] Pro/Pro Plus sınırları, tekrarlar, eşzamanlı istekler, başarısızlık geri alma, standart radar ve yetkili sınırsız kullanımını canlı hesapla doğrula
+- [x] Keşfet ekranında Guard engelinin gezinme hakkı kesmediğini doğrula; gerçek Google sonucu kontrolü yerel alan adı kısıtı nedeniyle yapılmadı
 
 ## Bekleyen kullanıcı talepleri
 - [ ] Türkçe/İngilizce seçimine rağmen çevrilmeden kalan arayüz yazılarını düzelt
