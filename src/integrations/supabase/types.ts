@@ -974,6 +974,10 @@ export type Database = {
           verified: boolean
         }[]
       }
+      support_transition: {
+        Args: { _action: string; _text?: string; _thread_id: string }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user" | "beta"

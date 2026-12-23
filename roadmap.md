@@ -1,5 +1,11 @@
 # Roadmap
 
+## Seçilen güvenlik sorunları — 23 Aralık
+- [x] Kapalı sohbet, görev erişimi, ödeme referansı ve kayıt yazımı bulgularını doğrula
+- [x] Atomik destek geçişleri, sunucu zamanı, güvenli ilk atama ve dar erişim kurallarını uygula
+- [x] Seçilen kuralları canlı kullanıcı/moderatör/rol kaldırma testleri ve destek/ödeme/kayıt ekranlarıyla doğrula
+- [x] Temel güvenlik kontrolünü tamamla; seçilen bulguları çözüldü olarak güncelle
+
 ## Keşfet kredi düzeltmesi
 - [x] Doğrula: Keşfet listesi kısaltılmadan tüm işletmelerden kredi kesiliyor
 - [x] Gösterilecek işletme seçimini ve iki hak kesintisini tek atomik işlemde eşleştir

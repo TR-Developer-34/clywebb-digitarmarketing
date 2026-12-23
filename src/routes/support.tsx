@@ -98,7 +98,7 @@ function SupportInbox() {
 
   const send = async () => {
     const value = text.trim();
-    if (!value || !activeId) return;
+    if (!value || !activeId || threads.find(t => t.id === activeId)?.status === "closed") return;
     setBusy(true);
     setText("");
     try {
@@ -106,6 +106,10 @@ function SupportInbox() {
       const res = await fetchMessages({ data: { threadId: activeId } });
       setMessages(res.messages);
       await refetch();
+    } catch {
+      setText(value);
+      toast.error(TR ? "Yanıt gönderilemedi; sohbet kapanmış olabilir." : "Could not send the reply; the chat may be closed.");
+      void refetch();
     } finally {
       setBusy(false);
     }
@@ -331,6 +335,7 @@ function SupportInbox() {
                 <div className="flex items-end gap-2">
                   <textarea
                     rows={2}
+                    disabled={activeThread?.status === "closed"}
                     value={text}
                     onChange={(e) => setText(e.target.value)}
                     onKeyDown={(e) => {
@@ -345,7 +350,7 @@ function SupportInbox() {
                   <button
                     type="button"
                     onClick={() => void send()}
-                    disabled={busy || !text.trim()}
+                    disabled={busy || !text.trim() || activeThread?.status === "closed"}
                     className="grid h-9 w-9 place-items-center rounded-lg bg-primary text-primary-foreground disabled:opacity-50"
                     aria-label={TR ? "Gönder" : "Send"}
                   >
@@ -354,12 +359,13 @@ function SupportInbox() {
                 </div>
                 <button
                   type="button"
+                  disabled={busy || activeThread?.status === "closed"}
                   onClick={() => {
                     void close({ data: { threadId: activeId } }).then(() => {
                       setActiveId(null);
                       setMessages([]);
                       void refetch();
-                    });
+                    }).catch(() => toast.error(TR ? "Sohbet kapatılamadı." : "Could not close the chat."));
                   }}
                   className="mt-2 inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition"
                 >

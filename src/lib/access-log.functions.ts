@@ -83,7 +83,8 @@ export const recordAccess = createServerFn({ method: "POST" })
     const ip = trustedAccessIp(headers, edgeMetadata);
     const geo = await resolveGeo(ip ? headers : new Headers(), ip);
 
-    const { error } = await context.supabase.from("access_logs").insert({
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("access_logs").insert({
       user_id: context.userId,
       action: data.action,
       path: data.path,
@@ -93,7 +94,7 @@ export const recordAccess = createServerFn({ method: "POST" })
       city: geo.city,
       latitude: geo.latitude,
       longitude: geo.longitude,
-      user_agent: data.userAgent || headers.get("user-agent") || null,
+      user_agent: headers.get("user-agent")?.slice(0, 400) || null,
     });
 
     if (error) {

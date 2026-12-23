@@ -23,6 +23,7 @@
 - Radar credits charge each newly unlocked business once per account, monthly allowance first and purchased credits second; atomic row locks prevent duplicate or negative charges.
 - Debit radar credits only after successful provider results and return only unlocked IDs; map/list and credit summaries must use the same server response.
 - Keep Discover view admission, visible-ID selection and radar debit in one database transaction after Guard/provider success; clients must display every returned charged result.
+- Keep support transitions atomic and closed threads immutable, stamp message times in Cloud, and confine audit writes and payment references to verified server handlers; this prevents duplicate alerts and forged histories.
 - Run radar searches only from explicit scan actions, not coordinate/theme effects; render changes must not silently spend credits.
 - Keep radar balances, unlocks and usage history in Cloud and share one user-scoped Query/panel; browser result caches must not cross account boundaries.
 - Authentication email delivery uses the managed SDK handler under /lovable/email/auth; preserve its caller verification and bypass app redirects without creating queue infrastructure.

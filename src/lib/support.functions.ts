@@ -2,6 +2,7 @@ import { confirmedOrderStatus } from "@/lib/payment-approval";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { validSupportCategory, supportCategoryLabel, type SupportCategory } from "@/lib/support-categories";
+import { supportTransitionSchema } from "@/lib/support-transition";
 
 export type SupportRole = "user" | "bot" | "moderator" | "system";
 export type ThreadStatus = "bot" | "escalated" | "moderator" | "closed";
@@ -152,15 +153,17 @@ export const sendSupportMessage = createServerFn({ method: "POST" })
         .eq("id", data.threadId)
         .maybeSingle();
       if (!thread || thread.user_id !== context.userId) throw new Error("Sohbet bulunamadı.");
+      if (thread.status === "closed") throw new Error("Bu destek sohbeti kapalı. Yeni bir destek talebi açın.");
 
       const { enforceActionGuard } = await import("@/lib/guard.server");
       await enforceActionGuard(context.supabase, "support");
-      await context.supabase.from("support_messages").insert({
+      const { error: messageError } = await context.supabase.from("support_messages").insert({
         thread_id: thread.id,
         role: "user",
         content: data.text,
         author_id: context.userId,
       });
+      if (messageError) throw new Error("Mesaj gönderilemedi; sohbet kapanmış olabilir.");
       await context.supabase
         .from("support_threads")
         .update({ last_message_at: new Date().toISOString() })
@@ -225,22 +228,17 @@ export const escalateThread = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }): Promise<{ ok: boolean }> => {
-    const { data: ownThread } = await context.supabase.from("support_threads").select("user_id").eq("id", data.threadId).maybeSingle();
+    const { data: ownThread } = await context.supabase.from("support_threads").select("user_id,status").eq("id", data.threadId).maybeSingle();
     if (ownThread?.user_id !== context.userId) throw new Error("Sohbet bulunamadı.");
+    if (ownThread.status === "closed") throw new Error("Bu destek sohbeti kapalı. Yeni bir destek talebi açın.");
     const { enforceActionGuard } = await import("@/lib/guard.server");
     await enforceActionGuard(context.supabase, "support");
-    const { data: updated, error } = await context.supabase
-      .from("support_threads")
-      .update({ status: "escalated" })
-      .eq("id", data.threadId)
-      .select("id");
-    if (error || !updated?.length) return { ok: false };
-    const { supabaseAdmin: sysDb } = await import("@/integrations/supabase/client.server");
-    await sysDb.from("support_messages").insert({
-      thread_id: data.threadId,
-      role: "system",
-      content: "Sohbet yetkili moderatöre aktarıldı.",
+    const { data: updated, error } = await context.supabase.rpc("support_transition", {
+      _thread_id: data.threadId, _action: "escalate",
     });
+    if (error) throw new Error("Sohbet aktarılamadı; kapanmış olabilir.");
+    const result = supportTransitionSchema.parse(updated);
+    if (!result.changed) return { ok: true };
     const { notifyModerators } = await import("@/lib/notify.server");
     await notifyModerators({
       threadId: data.threadId,
@@ -305,22 +303,11 @@ export const moderatorReply = createServerFn({ method: "POST" })
     });
     if (!isMod && !isAdmin) throw new Error("Bu işlem için yetkiniz yok.");
 
-    const { error } = await context.supabase.from("support_messages").insert({
-      thread_id: data.threadId,
-      role: "moderator",
-      content: data.text,
-      author_id: context.userId,
+    const { data: updated, error } = await context.supabase.rpc("support_transition", {
+      _thread_id: data.threadId, _action: "reply", _text: data.text,
     });
-    if (error) return { ok: false };
-    await context.supabase
-      .from("support_threads")
-      .update({
-        status: "moderator",
-        assigned_to: context.userId,
-        last_message_at: new Date().toISOString(),
-      })
-      .eq("id", data.threadId);
-    return { ok: true };
+    if (error) throw new Error("Yanıt gönderilemedi; sohbet kapanmış olabilir.");
+    return { ok: supportTransitionSchema.parse(updated).ok };
   });
 
 export const closeThread = createServerFn({ method: "POST" })
@@ -334,19 +321,11 @@ export const closeThread = createServerFn({ method: "POST" })
     if (!thread) throw new Error("Sohbet bulunamadı.");
     const { data: permitted } = await context.supabase.rpc("can_handle_support", { _category: thread.category });
     if (!permitted) throw new Error("Bu destek alanında yetkiniz yok.");
-    const { error: messageError } = await context.supabase.from("support_messages").insert({
-      thread_id: data.threadId,
-      role: "system",
-      content: "Sohbet yetkili tarafından kapatıldı.",
-      author_id: context.userId,
+    const { data: updated, error: closeError } = await context.supabase.rpc("support_transition", {
+      _thread_id: data.threadId, _action: "close",
     });
-    if (messageError) throw new Error("Sohbet kapatılamadı.");
-    const { error: closeError } = await context.supabase
-      .from("support_threads")
-      .update({ status: "closed" })
-      .eq("id", data.threadId);
     if (closeError) throw new Error("Sohbet kapatılamadı.");
-    return { ok: true };
+    return { ok: supportTransitionSchema.parse(updated).ok };
   });
 
 export type UserOrder = {

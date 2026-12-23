@@ -164,7 +164,8 @@ export const capturePaypal = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }): Promise<{ ok: boolean; tier?: string }> => {
     // Authorize against the local record before making any provider request.
-    const { data: owned } = await context.supabase
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: owned } = await supabaseAdmin
       .from("payment_orders")
       .select("user_id, status, provider, provider_order_id, merchant_oid, tier")
       .eq("provider_order_id", data.orderId)
@@ -182,7 +183,6 @@ export const capturePaypal = createServerFn({ method: "POST" })
       console.error("[payments] paypal capture failed:", res.error);
       return { ok: false };
     }
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.rpc("apply_paid_order", {
       _merchant_oid: res.merchantOid,
     });
