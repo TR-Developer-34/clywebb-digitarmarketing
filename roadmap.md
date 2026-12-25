@@ -106,3 +106,10 @@
 - [x] Keep hidden/deleted catalogue entries out of browser assets and nonstaff responses
 - [x] Bind iyzico return tokens to pending local orders before provider requests
 - [x] Neutralize spreadsheet formulas in business exports and verify downloads
+
+## Web akış incelemesi — 25 Aralık
+- [x] Ziyaretçi ve üye ekranlarını masaüstü/telefon boyutunda gözden geçir
+- [x] Telefonda bildirim kutusu taşması, profil başlığı ve analitik kart başlıkları
+- [x] Pro serbest gezinme sayısını uygulanan 8 değerine eşitle; yükseltme düğmesi metni
+- [x] Sayfa adresleri ve site haritasını clywebio.dev alan adına çevir; bu alan adından ödeme başlatmaya izin ver
+- [ ] Yayındaki radar haritası ve gerçek ödeme oturum açılarak denenmedi

@@ -39,7 +39,7 @@ export async function notifyModerators(args: {
   const targets = ((data ?? []) as ModeratorTarget[]).filter(t => recipients.has(t.user_id));
   if (targets.length === 0) return { notified: 0 };
 
-  const link = `${process.env["PUBLIC_APP_URL"] ?? "https://clywebb-digitarmarketing.lovable.app"}/support`;
+  const link = `${process.env["PUBLIC_APP_URL"] ?? "https://clywebio.dev"}/support`;
 
 
   const rows: {

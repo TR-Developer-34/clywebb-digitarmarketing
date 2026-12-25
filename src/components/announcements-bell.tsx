@@ -159,7 +159,7 @@ export function AnnouncementsBell() {
         {unread > 0 && <span className="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">{unread}</span>}
       </button>
       {open && (
-        <div role="dialog" aria-label={tr ? "Bildirim kutusu" : "Notification centre"} className="absolute right-0 z-50 mt-2 max-h-[70vh] w-[min(380px,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-border bg-card p-4 shadow-xl">
+        <div role="dialog" aria-label={tr ? "Bildirim kutusu" : "Notification centre"} className="fixed inset-x-4 top-16 z-50 max-h-[70vh] overflow-y-auto sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[380px] rounded-2xl border border-border bg-card p-4 shadow-xl">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold">{tr ? "Bildirimler ve duyurular" : "Notifications and announcements"}</h2>
             <div className="flex items-center gap-1">

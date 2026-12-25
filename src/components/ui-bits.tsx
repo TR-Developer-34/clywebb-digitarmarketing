@@ -34,7 +34,7 @@ export function StatCard({
       )}
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider truncate">
+          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider break-words line-clamp-2">
             {label}
           </p>
           <p className="mt-2 text-2xl lg:text-3xl font-bold tracking-tight truncate" title={value}>{value}</p>

@@ -5,9 +5,9 @@ import { ShieldCheck, Mail, FileText, Lock, UserCheck, Globe2 } from "lucide-rea
 
 export const Route = createFileRoute("/kvkk")({
   head: () => ({
-    links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/kvkk" }],
+    links: [{ rel: "canonical", href: "https://clywebio.dev/kvkk" }],
     meta: [
-      { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/kvkk" },
+      { property: "og:url", content: "https://clywebio.dev/kvkk" },
       { title: "KVKK & Gizlilik — ClyWebb" },
       { property: "og:title", content: "KVKK & Gizlilik — ClyWebb" },
       { property: "og:description", content: "ClyWebb kişisel veri işleme amaçları ve KVKK kapsamındaki haklarınız." },

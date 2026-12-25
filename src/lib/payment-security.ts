@@ -1,4 +1,6 @@
 const CHECKOUT_ORIGINS = new Set([
+  "https://clywebio.dev",
+  "https://www.clywebio.dev",
   "https://clywebio.lovable.app",
   "https://clywebb-digitarmarketing.lovable.app",
   "https://id-preview--a0687034-b440-4ac5-a8d9-798f03766c6c.lovable.app",

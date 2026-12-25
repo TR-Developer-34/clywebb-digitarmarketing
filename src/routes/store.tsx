@@ -11,9 +11,9 @@ import { startAddonCheckout, getMyCredits, getPaymentOptions } from "@/lib/payme
 
 export const Route = createFileRoute("/store")({
   head: () => ({
-    links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/store" }],
+    links: [{ rel: "canonical", href: "https://clywebio.dev/store" }],
     meta: [
-      { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/store" },
+      { property: "og:url", content: "https://clywebio.dev/store" },
       { title: "Ek Hak Satın Al — ClyWebb" },
       { name: "description", content: "Serbest gezinme, ek tarama ve işletme görüntüleme haklarını paketinize ek olarak satın alın." },
       { property: "og:title", content: "Ek Hak Satın Al — ClyWebb" },

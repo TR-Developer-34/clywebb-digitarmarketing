@@ -10,9 +10,9 @@ export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>): { mode?: string } =>
     typeof search["mode"] === "string" ? { mode: search["mode"] } : {},
   head: () => ({
-    links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/auth" }],
+    links: [{ rel: "canonical", href: "https://clywebio.dev/auth" }],
     meta: [
-      { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/auth" },
+      { property: "og:url", content: "https://clywebio.dev/auth" },
       { title: "Giriş — ClyWebb" },
       { property: "og:title", content: "Giriş — ClyWebb" },
       { property: "og:description", content: "İşletme fırsatlarını keşfetmek için ClyWebb hesabınıza giriş yapın veya kayıt olun." },

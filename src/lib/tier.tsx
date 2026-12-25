@@ -36,7 +36,7 @@ export const TIER_QUOTAS: Record<
   pro: {
     monthlyScans: 50,
     radarRadiusM: 1000,
-    discoverMonthlyViews: 6,
+    discoverMonthlyViews: 8,
     discoverAllowed: true,
   },
 

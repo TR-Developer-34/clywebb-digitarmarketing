@@ -14,7 +14,7 @@ export function UpgradeInvitation({ compact = false }: { compact?: boolean }) {
   if (loading || tierLoading || !target) return null;
   const pro = target === "pro";
   const name = pro ? "Pro" : "Pro Plus";
-  const label = lang === "tr" ? `${name}’a geç` : `Upgrade to ${name}`;
+  const label = lang === "tr" ? `${name} paketine geç` : `Upgrade to ${name}`;
   const benefit = lang === "tr"
     ? pro ? "50 aylık tarama · 1 km radar" : "200 aylık tarama · 2 km radar · CSV/Excel"
     : pro ? "50 monthly scans · 1 km radar" : "200 monthly scans · 2 km radar · CSV/Excel";

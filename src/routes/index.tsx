@@ -169,9 +169,9 @@ function AiCostsSection() {
 
 export const Route = createFileRoute("/")({
   head: () => ({
-    links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/" }],
+    links: [{ rel: "canonical", href: "https://clywebio.dev/" }],
     meta: [
-      { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/" },
+      { property: "og:url", content: "https://clywebio.dev/" },
       { title: "ClyWebb — İşletmeleri Keşfedin, Yeni Müşteriler Bulun" },
       {
         name: "description",
@@ -191,8 +191,8 @@ export const Route = createFileRoute("/")({
       {
         type: "application/ld+json",
         children: JSON.stringify([
-          { "@context": "https://schema.org", "@type": "WebSite", name: "ClyWebb", url: "https://clywebb-digitarmarketing.lovable.app/" },
-          { "@context": "https://schema.org", "@type": "Organization", name: "ClyWebb", url: "https://clywebb-digitarmarketing.lovable.app/" },
+          { "@context": "https://schema.org", "@type": "WebSite", name: "ClyWebb", url: "https://clywebio.dev/" },
+          { "@context": "https://schema.org", "@type": "Organization", name: "ClyWebb", url: "https://clywebio.dev/" },
           {
             "@context": "https://schema.org",
             "@type": "Service",

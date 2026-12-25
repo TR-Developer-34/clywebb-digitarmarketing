@@ -18,9 +18,9 @@ import { RadarCreditPanel } from "@/components/radar-credit-panel";
 
 export const Route = createFileRoute("/radar")({
   head: () => ({
-    links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/radar" }],
+    links: [{ rel: "canonical", href: "https://clywebio.dev/radar" }],
     meta: [
-      { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/radar" },
+      { property: "og:url", content: "https://clywebio.dev/radar" },
       { title: "Radar — ClyWebb" },
       { property: "og:title", content: "Radar — ClyWebb" },
       { property: "og:description", content: "Yakındaki işletmeleri haritada keşfedin ve dijital pazarlama fırsatlarını inceleyin." },

@@ -14,9 +14,9 @@ import { getDiscoverStatus, type DiscoverStatus } from "@/lib/tier.functions";
 
 export const Route = createFileRoute("/discover")({
   head: () => ({
-    links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/discover" }],
+    links: [{ rel: "canonical", href: "https://clywebio.dev/discover" }],
     meta: [
-      { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/discover" },
+      { property: "og:url", content: "https://clywebio.dev/discover" },
       { title: "Keşfet — ClyWebb" },
       { property: "og:title", content: "Keşfet — ClyWebb" },
       { property: "og:description", content: "Trend şehirlerde ve sektörlerde yeni ClyWebb işletme fırsatlarını keşfedin." },

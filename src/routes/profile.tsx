@@ -17,9 +17,9 @@ import {
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
-    links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/profile" }],
+    links: [{ rel: "canonical", href: "https://clywebio.dev/profile" }],
     meta: [
-      { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/profile" },
+      { property: "og:url", content: "https://clywebio.dev/profile" },
       { title: "Profil — ClyWebb" },
       { property: "og:title", content: "Profil — ClyWebb" },
       { property: "og:description", content: "ClyWebb hesap bilgileri, abonelik ve tema ayarları." },
@@ -93,7 +93,7 @@ function ProfilePage() {
           disabled={busy}
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-chart-3 text-primary-foreground hover:opacity-90 disabled:opacity-60"
         >
-          <Save className="h-4 w-4" /> {saved ? t("profile.saved") : t("profile.save")}
+          <Save className="h-4 w-4" aria-hidden="true" /> <span className="sr-only sm:not-sr-only">{saved ? t("profile.saved") : t("profile.save")}</span>
         </button>
       }
     >

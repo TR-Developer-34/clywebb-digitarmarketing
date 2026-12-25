@@ -8,9 +8,9 @@ import { Megaphone, Send, Trash2, Loader2, Eye, EyeOff } from "lucide-react";
 
 export const Route = createFileRoute("/announcements")({
   head: () => ({
-    links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/announcements" }],
+    links: [{ rel: "canonical", href: "https://clywebio.dev/announcements" }],
     meta: [
-      { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/announcements" },
+      { property: "og:url", content: "https://clywebio.dev/announcements" },
       { title: "Duyurular — ClyWebb" },
       {
         name: "description",

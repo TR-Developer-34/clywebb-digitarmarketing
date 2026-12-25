@@ -17,13 +17,13 @@ import { ShieldAlert, MapPin, Globe, Calendar, Activity } from "lucide-react";
 
 export const Route = createFileRoute("/logs")({
   head: () => ({
-    links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/logs" }],
+    links: [{ rel: "canonical", href: "https://clywebio.dev/logs" }],
     meta: [
       { title: "Erişim Kayıtları — ClyWebb" },
       { name: "description", content: "ClyWebb yetkili paneli: kullanıcı giriş, konum ve IP erişim kayıtlarını inceleyin ve denetleyin." },
       { property: "og:title", content: "Erişim Kayıtları — ClyWebb" },
       { property: "og:description", content: "Kullanıcı giriş, konum ve IP erişim kayıtlarını yetkili panelinden inceleyin." },
-      { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/logs" },
+      { property: "og:url", content: "https://clywebio.dev/logs" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

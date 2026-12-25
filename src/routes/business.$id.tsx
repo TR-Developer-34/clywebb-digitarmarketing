@@ -25,7 +25,7 @@ import {
 
 export const Route = createFileRoute("/business/$id")({
   head: ({ params }) => {
-    const url = `https://clywebb-digitarmarketing.lovable.app/business/${params.id}`;
+    const url = `https://clywebio.dev/business/${params.id}`;
     const desc = "ClyWebb işletme detayı: yapay zekâ destekli fırsat analizi, dijital ihtiyaçlar ve rekabet skoru.";
     return {
       links: [{ rel: "canonical", href: url }],

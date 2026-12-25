@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://clywebb-digitarmarketing.lovable.app/sitemap.xml
+Sitemap: https://clywebio.dev/sitemap.xml

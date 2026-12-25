@@ -12,9 +12,9 @@ import { ShieldCheck, Sparkles, User as UserIcon, Search as SearchIcon, RefreshC
 
 export const Route = createFileRoute("/users")({
   head: () => ({
-    links: [{ rel: "canonical", href: "https://clywebb-digitarmarketing.lovable.app/users" }],
+    links: [{ rel: "canonical", href: "https://clywebio.dev/users" }],
     meta: [
-      { property: "og:url", content: "https://clywebb-digitarmarketing.lovable.app/users" },
+      { property: "og:url", content: "https://clywebio.dev/users" },
       { title: "Kullanıcı Yönetimi — ClyWebb" },
       { property: "og:title", content: "Kullanıcı Yönetimi — ClyWebb" },
       { property: "og:description", content: "ClyWebb yetkili kullanıcı ve rol yönetimi." },
