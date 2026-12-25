@@ -1,3 +1,4 @@
+import { useUiCopy } from "@/lib/ui-copy";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -36,6 +37,7 @@ async function collect(uid: string) {
 }
 
 export function KvkkRightsSection({ tr }: { tr: boolean }) {
+  const copy = useUiCopy();
   const [q, setQ] = useState("");
   const [sel, setSel] = useState<Prof | null>(null);
   const [mode, setMode] = useState<"view" | "edit" | null>(null);
@@ -137,8 +139,8 @@ export function KvkkRightsSection({ tr }: { tr: boolean }) {
           {sel && mode === "view" && (
             detail.isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : detail.data && (
               <div className="space-y-2 text-xs">
-                <p><b>E-posta:</b> {detail.data.account?.email ?? "—"}</p>
-                <p><b>Doğrulama:</b> {detail.data.account?.email_confirmed_at ? `Doğrulanmış hesap · ${new Date(detail.data.account.email_confirmed_at).toLocaleString("tr-TR")}` : "E-posta doğrulanmadı"}</p>
+                <p><b>{copy("E-posta:")}</b> {detail.data.account?.email ?? "—"}</p>
+                <p><b>{copy("Doğrulama:")}</b> {detail.data.account?.email_confirmed_at ? `${copy("Doğrulanmış hesap")} · ${new Date(detail.data.account.email_confirmed_at).toLocaleString(tr ? "tr-TR" : "en-US")}` : copy("E-posta doğrulanmadı")}</p>
                 <p><b>{tr ? "Paket" : "Plan"}:</b> {detail.data.subscription?.tier ?? "free"}</p>
                 <p><b>{tr ? "Telefon / Şehir" : "Phone / City"}:</b> {sel.phone ?? "—"} / {sel.city ?? "—"}</p>
                 <p><b>{tr ? "Erişim kaydı" : "Access logs"}:</b> {detail.data.access_logs.length} — {tr ? "son" : "last"}: {detail.data.access_logs[0]?.ip_address ?? "—"} {detail.data.access_logs[0]?.city ?? ""}</p>

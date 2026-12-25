@@ -1,3 +1,4 @@
+import { useUiCopy } from "@/lib/ui-copy";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -69,6 +70,7 @@ const websiteStatusKey = {
 };
 
 function BusinessDetail() {
+  const copy = useUiCopy();
   const { id } = Route.useParams();
   const { user, isModerator, loading } = useAuth();
   const fetchDetail = useServerFn(getBusinessDetail);
@@ -78,8 +80,8 @@ function BusinessDetail() {
     enabled: !loading,
     staleTime: 0,
   });
-  if (loading || isPending) return <DashboardLayout title="İşletme"><p className="text-sm text-muted-foreground">Yükleniyor…</p></DashboardLayout>;
-  if (error) return <BusinessError message="İşletme bilgileri yüklenemedi." />;
+  if (loading || isPending) return <DashboardLayout title={copy("İşletme")}><p className="text-sm text-muted-foreground">{copy("Yükleniyor…")}</p></DashboardLayout>;
+  if (error) return <BusinessError message={copy("İşletme bilgileri yüklenemedi.")} />;
   if (!data) return <BusinessNotFound />;
   return <BusinessDetailView b={data} />;
 }

@@ -1,3 +1,4 @@
+import { useUiCopy } from "@/lib/ui-copy";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { MessageCircle, X, Send, Loader2, LifeBuoy, ShieldCheck } from "lucide-react";
@@ -21,6 +22,7 @@ import { CLYBOT_OPEN_EVENT } from "@/lib/clybot-events";
 
 /** Her sayfada açılabilen ClyBot destek sohbeti. */
 export function ClyBot() {
+  const copy = useUiCopy();
   const { user } = useAuth();
   const { lang } = useI18n();
   const TR = lang === "tr";
@@ -66,7 +68,7 @@ export function ClyBot() {
         setStatus(res.thread.status);
         setMessages(res.messages);
       })
-      .catch((error: unknown) => { if (alive) { guardWait.handleError(error); toast.error(error instanceof Error ? error.message : "Sohbet açılamadı. Tekrar deneyin."); } })
+      .catch((error: unknown) => { if (alive) { guardWait.handleError(error); toast.error(error instanceof Error ? error.message : copy("Sohbet açılamadı. Tekrar deneyin.")); } })
       .finally(() => { if (alive) setOpening(false); });
     return () => { alive = false; };
   }, [isOpen, user, category, open]);
@@ -130,7 +132,7 @@ export function ClyBot() {
         {
           id: `err-${Date.now()}`,
           role: "system",
-          content: error instanceof Error ? error.message : "Mesaj gönderilemedi. Tekrar deneyin.",
+          content: error instanceof Error ? error.message : copy("Mesaj gönderilemedi. Tekrar deneyin."),
           created_at: new Date().toISOString(),
         },
       ]);
@@ -173,13 +175,13 @@ export function ClyBot() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-1.5 text-sm font-semibold">ClyBot <VerifiedBadge verified={Boolean(user.email_confirmed_at)} compact /></span>
-              {category && <span className="block text-[11px] text-primary">{supportCategoryLabel(category)}</span>}
+              {category && <span className="block text-[11px] text-primary">{copy(supportCategoryLabel(category))}</span>}
               <span className="block text-[11px] text-muted-foreground">{statusLabel}</span>
             </span>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              aria-label={TR ? "Kapat" : "Close"}
+              aria-label={TR ? "Kapat" : copy("Close")}
               className="text-muted-foreground hover:text-foreground transition"
             >
               <X className="h-4 w-4" />
@@ -188,11 +190,11 @@ export function ClyBot() {
 
           <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
             {!category && <div className="space-y-3">
-              <h2 className="text-sm font-semibold">Hangi konuda yardıma ihtiyacınız var?</h2>
-              {SUPPORT_CATEGORIES.map(c => <button key={c.id} type="button" onClick={() => setCategory(c.id)} className="block w-full rounded-xl border border-border bg-muted/40 p-3 text-left text-sm hover:border-primary">{c.label}</button>)}
-              <p className="text-[11px] text-muted-foreground">Aydınlatma metni: Seçtiğiniz başlık, mesajlarınız ve hesap bilgileriniz destek sunmak için işlenir. Konunuzun çözüm moderatörüne bildirim gönderilir; gerektiğinde başka bir moderatör yardımcı olabilir. Bildirimlerde mesajınızın tamamı paylaşılmaz. <Link to="/kvkk" className="text-primary underline">KVKK ve haklarınız</Link></p>
+              <h2 className="text-sm font-semibold">{copy("Hangi konuda yardıma ihtiyacınız var?")}</h2>
+              {SUPPORT_CATEGORIES.map(c => <button key={c.id} type="button" onClick={() => setCategory(c.id)} className="block w-full rounded-xl border border-border bg-muted/40 p-3 text-left text-sm hover:border-primary">{copy(c.label)}</button>)}
+              <p className="text-[11px] text-muted-foreground">{copy("Aydınlatma metni: Seçtiğiniz başlık, mesajlarınız ve hesap bilgileriniz destek sunmak için işlenir. Konunuzun çözüm moderatörüne bildirim gönderilir; gerektiğinde başka bir moderatör yardımcı olabilir. Bildirimlerde mesajınızın tamamı paylaşılmaz.")}{" "}<Link to="/kvkk" className="text-primary underline">{copy("KVKK ve haklarınız")}</Link></p>
             </div>}
-            {opening && <p className="text-xs text-muted-foreground">Sohbet açılıyor…</p>}
+            {opening && <p className="text-xs text-muted-foreground">{copy("Sohbet açılıyor…")}</p>}
             {category && messages.length === 0 && !opening && (
               <p className="text-sm text-muted-foreground">
                 {TR
@@ -242,14 +244,14 @@ export function ClyBot() {
           </div>
 
           <div className="border-t border-border p-3">
-            {guardWait.remaining > 0 && <p role="status" className="mb-2 text-xs text-warning">İşlem geçici olarak durduruldu. {guardWait.remaining} saniye ara verin.</p>}
-            {category && <button type="button" disabled={busy} onClick={() => { setCategory(null); setThreadId(null); setMessages([]); }} className="mb-2 text-xs text-primary">Başka bir konu seç</button>}
+            {guardWait.remaining > 0 && <p role="status" className="mb-2 text-xs text-warning">{copy("İşlem geçici olarak durduruldu. {n} saniye ara verin.").replace("{n}", String(guardWait.remaining))}</p>}
+            {category && <button type="button" disabled={busy} onClick={() => { setCategory(null); setThreadId(null); setMessages([]); }} className="mb-2 text-xs text-primary">{copy("Başka bir konu seç")}</button>}
             <div className="flex items-end gap-2">
               <textarea
                 ref={inputRef}
                 rows={2}
                 disabled={!threadId || opening}
-                aria-label="Destek mesajı"
+                aria-label={copy("Destek mesajı")}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => {
@@ -276,7 +278,7 @@ export function ClyBot() {
                 type="button"
                 disabled={guardWait.remaining > 0}
                 onClick={() => {
-                  void escalate({ data: { threadId } }).then(() => setStatus("escalated")).catch((error: unknown) => { guardWait.handleError(error); toast.error(error instanceof Error ? error.message : "İşlem tamamlanamadı."); });
+                  void escalate({ data: { threadId } }).then(() => setStatus("escalated")).catch((error: unknown) => { guardWait.handleError(error); toast.error(error instanceof Error ? error.message : copy("İşlem tamamlanamadı.")); });
                 }}
                 className="mt-2 text-[11px] text-muted-foreground hover:text-foreground transition"
               >

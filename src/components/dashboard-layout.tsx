@@ -1,3 +1,4 @@
+import { useUiCopy } from "@/lib/ui-copy";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   LayoutDashboard,
@@ -41,6 +42,7 @@ export function DashboardLayout({
   subtitle?: string;
   actions?: ReactNode;
 }) {
+  const copy = useUiCopy();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [mobileOpen, setMobileOpen] = useState(false);
   const { lang, setLang } = useI18n();
@@ -76,7 +78,7 @@ export function DashboardLayout({
               <button
                 onClick={() => setMobileOpen(false)}
                 className="p-2 rounded-lg hover:bg-white/5"
-                aria-label="Close menu"
+                aria-label={copy("Close menu")}
               >
                 <X className="h-5 w-5" />
               </button>
@@ -93,7 +95,7 @@ export function DashboardLayout({
             <button
               onClick={() => setMobileOpen(true)}
               className="lg:hidden p-2 -ml-2 rounded-lg hover:bg-white/5"
-              aria-label="Open menu"
+              aria-label={copy("Open menu")}
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -132,9 +134,10 @@ export function DashboardLayout({
 }
 
 function TierPill() {
+  const copy = useUiCopy();
   const { tier } = useTier();
   return (
-    <Link to="/profile" className="hidden sm:inline-flex" aria-label="Subscription tier">
+    <Link to="/profile" className="hidden sm:inline-flex" aria-label={copy("Subscription tier")}>
       <TierBadge tier={tier} size="sm" />
     </Link>
   );
@@ -197,6 +200,7 @@ function SidebarInner({
   isActive: (to: string, exact?: boolean) => boolean;
   onNavigate?: () => void;
 }) {
+  const copy = useUiCopy();
   const { t, lang, setLang } = useI18n();
   const { isModerator } = useAuth();
   const { tier } = useTier();
@@ -211,14 +215,14 @@ function SidebarInner({
     
     { to: "/profile", label: t("nav.profile"), icon: UserCircle2 },
     { to: "/account", label: lang === "tr" ? "Hesabım" : "My account", icon: CreditCard },
-    { to: "/store", label: lang === "tr" ? "Ek hak satın al" : "Buy add-ons", icon: Sparkles },
+    { to: "/store", label: lang === "tr" ? copy("Ek hak satın al") : "Buy add-ons", icon: Sparkles },
     { to: "/kvkk", label: t("kvkk.nav"), icon: ShieldCheck },
     ...(isModerator
       ? [
-          { to: "/users", label: "Kullanıcılar", icon: UserCircle2 },
+          { to: "/users", label: copy("Kullanıcılar"), icon: UserCircle2 },
           { to: "/logs", label: t("nav.logs"), icon: ClipboardList },
           { to: "/moderator", label: lang === "tr" ? "Moderatör paneli" : "Moderator panel", icon: ShieldCheck },
-          { to: "/support", label: lang === "tr" ? "Destek kutusu" : "Support inbox", icon: MessageCircle },
+          { to: "/support", label: lang === "tr" ? copy("Destek kutusu") : "Support inbox", icon: MessageCircle },
           { to: "/announcements", label: lang === "tr" ? "Duyurular" : "Announcements", icon: Megaphone },
         ]
       : []),

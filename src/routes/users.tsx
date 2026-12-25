@@ -1,3 +1,4 @@
+import { useUiCopy } from "@/lib/ui-copy";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { useAuth, type AppRole } from "@/lib/auth";
@@ -36,6 +37,7 @@ type Row = {
 };
 
 function UsersPage() {
+  const copy = useUiCopy();
   const { user, isModerator, loading, grantRole, revokeRole } = useAuth();
   const [rows, setRows] = useState<Row[]>([]);
   const [busy, setBusy] = useState(false);
@@ -70,7 +72,7 @@ function UsersPage() {
       mapped.sort((a, b) => (a.full_name ?? "").localeCompare(b.full_name ?? ""));
       setRows(mapped);
     } catch (e: any) {
-      setErr(e?.message ?? "Yüklenemedi");
+      setErr(e?.message ?? copy("Yüklenemedi"));
     } finally {
       setBusy(false);
     }
@@ -81,25 +83,25 @@ function UsersPage() {
   }, [isModerator, load]);
 
   if (loading) {
-    return <DashboardLayout title="Kullanıcılar"><div className="p-8 text-sm text-muted-foreground">Yükleniyor…</div></DashboardLayout>;
+    return <DashboardLayout title={copy("Kullanıcılar")}><div className="p-8 text-sm text-muted-foreground">{copy("Yükleniyor…")}</div></DashboardLayout>;
   }
   if (!user) {
     return (
-      <DashboardLayout title="Kullanıcılar">
+      <DashboardLayout title={copy("Kullanıcılar")}>
         <div className="max-w-md mx-auto rounded-2xl glass p-8 text-center">
-          <p>Bu sayfayı görüntülemek için giriş yapmalısınız.</p>
-          <Link to="/auth" className="mt-4 inline-flex px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold">Giriş yap</Link>
+          <p>{copy("Bu sayfayı görüntülemek için giriş yapmalısınız.")}</p>
+          <Link to="/auth" className="mt-4 inline-flex px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold">{copy("Giriş yap")}</Link>
         </div>
       </DashboardLayout>
     );
   }
   if (!isModerator) {
     return (
-      <DashboardLayout title="Kullanıcılar">
+      <DashboardLayout title={copy("Kullanıcılar")}>
         <div className="max-w-md mx-auto rounded-2xl glass p-8 text-center">
           <ShieldCheck className="h-8 w-8 mx-auto text-primary mb-3" />
-          <h2 className="text-lg font-bold">Yetkisiz erişim</h2>
-          <p className="mt-2 text-sm text-muted-foreground">Bu bölüm yalnızca moderatörler içindir.</p>
+          <h2 className="text-lg font-bold">{copy("Yetkisiz erişim")}</h2>
+          <p className="mt-2 text-sm text-muted-foreground">{copy("Bu bölüm yalnızca moderatörler içindir.")}</p>
         </div>
       </DashboardLayout>
     );
@@ -117,41 +119,40 @@ function UsersPage() {
   const doGrant = async (uid: string, role: AppRole) => {
     const { error } = await grantRole(uid, role);
     if (error) { setErr(error); return; }
-    setFlash(`${role} rolü verildi`);
+    setFlash(copy("{role} rolü verildi").replace("{role}", role));
     setTimeout(() => setFlash(null), 1800);
     await load();
   };
   const doRevoke = async (uid: string, role: AppRole) => {
     const { error } = await revokeRole(uid, role);
     if (error) { setErr(error); return; }
-    setFlash(`${role} rolü kaldırıldı`);
+    setFlash(copy("{role} rolü kaldırıldı").replace("{role}", role));
     setTimeout(() => setFlash(null), 1800);
     await load();
   };
 
   return (
     <DashboardLayout
-      title="Kullanıcı Yönetimi"
-      subtitle="Bir satıra sağ tıklayarak rol atayın veya kaldırın."
+      title={copy("Kullanıcı Yönetimi")}
+      subtitle={copy("Bir satıra sağ tıklayarak rol atayın veya kaldırın.")}
       actions={
         <button onClick={() => load()} disabled={busy}
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold border border-border hover:border-primary/40 disabled:opacity-60">
-          <RefreshCw className={`h-4 w-4 ${busy ? "animate-spin" : ""}`} /> Yenile
-        </button>
+          <RefreshCw className={`h-4 w-4 ${busy ? "animate-spin" : ""}`} /> {copy("Yenile")}</button>
       }
     >
       <div className="rounded-2xl glass p-4 lg:p-6">
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between mb-4">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <UsersIcon className="h-4 w-4 text-primary" />
-            <span>{filtered.length} kullanıcı</span>
+            <span>{filtered.length} {copy("kullanıcı")}</span>
           </div>
           <div className="relative w-full sm:max-w-sm">
             <SearchIcon className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="İsim, şirket, şehir veya kullanıcı ID"
+              placeholder={copy("İsim, şirket, şehir veya kullanıcı ID")}
               className="w-full h-10 pl-9 pr-3 rounded-xl bg-white/[0.04] border border-border focus:border-primary/50 focus:outline-none text-sm"
             />
           </div>
@@ -168,10 +169,10 @@ function UsersPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground border-b border-border">
-                <th className="py-2 pr-3">Kullanıcı</th>
-                <th className="py-2 pr-3">Şirket</th>
-                <th className="py-2 pr-3">Şehir</th>
-                <th className="py-2 pr-3">Roller</th>
+                <th className="py-2 pr-3">{copy("Kullanıcı")}</th>
+                <th className="py-2 pr-3">{copy("Şirket")}</th>
+                <th className="py-2 pr-3">{copy("Şehir")}</th>
+                <th className="py-2 pr-3">{copy("Roller")}</th>
               </tr>
             </thead>
             <tbody>
@@ -185,7 +186,7 @@ function UsersPage() {
                             {(r.full_name ?? "?").split(/\s+/).map((x) => x[0]).join("").slice(0, 2).toUpperCase()}
                           </div>
                           <div className="min-w-0">
-                            <div className="font-medium truncate">{r.full_name ?? "(isimsiz)"}</div>
+                            <div className="font-medium truncate">{r.full_name ?? copy("(isimsiz)")}</div>
                             <div className="text-[10px] text-muted-foreground truncate">{r.id.slice(0, 8)}…</div>
                           </div>
                         </div>
@@ -207,35 +208,30 @@ function UsersPage() {
                     <ContextMenuSeparator />
                     {r.roles.includes("beta") ? (
                       <ContextMenuItem onClick={() => doRevoke(r.id, "beta")}>
-                        <Sparkles className="h-4 w-4 mr-2" /> Beta rolünü kaldır
-                      </ContextMenuItem>
+                        <Sparkles className="h-4 w-4 mr-2" /> {copy("Beta rolünü kaldır")}</ContextMenuItem>
                     ) : (
                       <ContextMenuItem onClick={() => doGrant(r.id, "beta")}>
-                        <Sparkles className="h-4 w-4 mr-2" /> Beta rolü ver
-                      </ContextMenuItem>
+                        <Sparkles className="h-4 w-4 mr-2" /> {copy("Beta rolü ver")}</ContextMenuItem>
                     )}
                     {r.roles.includes("moderator") ? (
                       <ContextMenuItem onClick={() => doRevoke(r.id, "moderator")}>
-                        <ShieldCheck className="h-4 w-4 mr-2" /> Moderatör yetkisini kaldır
-                      </ContextMenuItem>
+                        <ShieldCheck className="h-4 w-4 mr-2" /> {copy("Moderatör yetkisini kaldır")}</ContextMenuItem>
                     ) : (
                       <ContextMenuItem onClick={() => doGrant(r.id, "moderator")}>
-                        <ShieldCheck className="h-4 w-4 mr-2" /> Moderatör yap
-                      </ContextMenuItem>
+                        <ShieldCheck className="h-4 w-4 mr-2" /> {copy("Moderatör yap")}</ContextMenuItem>
                     )}
                     <ContextMenuSeparator />
                     <ContextMenuItem
                       onClick={() => navigator.clipboard?.writeText(r.id)}
                     >
-                      <UserIcon className="h-4 w-4 mr-2" /> Kullanıcı ID'sini kopyala
-                    </ContextMenuItem>
+                      <UserIcon className="h-4 w-4 mr-2" /> {copy("Kullanıcı ID'sini kopyala")}</ContextMenuItem>
                   </ContextMenuContent>
                 </ContextMenu>
               ))}
             </tbody>
           </table>
           {filtered.length === 0 && !busy && (
-            <div className="text-center text-sm text-muted-foreground py-8">Sonuç bulunamadı.</div>
+            <div className="text-center text-sm text-muted-foreground py-8">{copy("Sonuç bulunamadı.")}</div>
           )}
         </div>
       </div>

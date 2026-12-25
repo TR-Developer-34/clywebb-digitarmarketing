@@ -1,3 +1,4 @@
+import { useUiCopy } from "@/lib/ui-copy";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { Badge, ScoreRing } from "@/components/ui-bits";
@@ -56,6 +57,7 @@ export const Route = createFileRoute("/search")({
 });
 
 function SearchPage() {
+  const copy = useUiCopy();
   const { data: allBusinesses } = useBusinessCatalogue();
   const { t, lang } = useI18n();
   const tr = lang === "tr";
@@ -528,8 +530,8 @@ function SearchPage() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground border-b border-border">
-                      <th className="px-4 py-3">{tr ? "İşletme" : "Business"}</th>
-                      <th className="px-4 py-3">{tr ? "Şehir" : "City"}</th>
+                      <th className="px-4 py-3">{tr ? copy("İşletme") : "Business"}</th>
+                      <th className="px-4 py-3">{tr ? copy("Şehir") : "City"}</th>
                       <th className="px-4 py-3">{tr ? "Site" : "Site"}</th>
                       <th className="px-4 py-3 text-right">{tr ? "Çalışan" : "Staff"}</th>
                       <th className="px-4 py-3 text-right">{tr ? "Kuruluş" : "Founded"}</th>
@@ -723,6 +725,7 @@ function MapPanel({
   selectedId: string | null;
   onSelect: (id: string | null) => void;
 }) {
+  const copy = useUiCopy();
   const { t, lang } = useI18n();
   const tr = lang === "tr";
   const [layer, setLayer] = useState<"pins" | "heat">("pins");
@@ -898,7 +901,7 @@ function MapPanel({
               <button
                 onClick={() => onSelect(null)}
                 className="text-muted-foreground hover:text-foreground"
-                aria-label={tr ? "Kapat" : "Close"}
+                aria-label={tr ? "Kapat" : copy("Close")}
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -970,6 +973,7 @@ function MapKpi({ label, value }: { label: string; value: string }) {
 
 
 function FilterChip({ label, onClear }: { label: string; onClear: () => void }) {
+  const copy = useUiCopy();
   return (
     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-primary/10 text-primary border border-primary/20">
       {label}
@@ -977,7 +981,7 @@ function FilterChip({ label, onClear }: { label: string; onClear: () => void }) 
         type="button"
         onClick={onClear}
         className="hover:bg-primary/20 rounded-full p-0.5 -mr-1"
-        aria-label="Remove filter"
+        aria-label={copy("Remove filter")}
       >
         <X className="h-3 w-3" />
       </button>

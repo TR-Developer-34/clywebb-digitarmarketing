@@ -12,8 +12,8 @@ export function RadarTerminal({ editorOnly = false }: { editorOnly?: boolean }) 
     <><span className="terminal-keyword">const</span> results = <span className="terminal-keyword">await</span> <span className="terminal-function">clywebb.radar.scan</span>({"{"}</>,
     <>  <span className="terminal-property">region</span>: <span className="terminal-string">"İstanbul / Kadıköy"</span>,</>,
     <>  <span className="terminal-property">radius</span>: <span className="terminal-string">"2km"</span>,</>,
-    <>  <span className="terminal-property">target</span>: [<span className="terminal-string">"Eksik Web Sitesi"</span>,</>,
-    <>           <span className="terminal-string">"Düşük Google Puanı"</span>]</>,
+    <>  <span className="terminal-property">target</span>: [<span className="terminal-string">{tr ? '"Eksik Web Sitesi"' : '"No Website"'}</span>,</>,
+    <>           <span className="terminal-string">{tr ? '"Düşük Google Puanı"' : '"Low Google Rating"'}</span>]</>,
     <>{"});"}</>,
     <span className="terminal-output">// &gt; 48 potansiyel müşteri adayı tespit edildi [AI Skoru: 96]</span>,
   ];

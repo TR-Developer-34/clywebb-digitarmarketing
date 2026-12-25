@@ -29,6 +29,7 @@ import { Route as BusinessIdRouteImport } from './routes/business.$id'
 import { Route as PlansTierRouteImport } from './routes/plans.$tier'
 import { Route as ApiPublicIyzicoCallbackRouteImport } from './routes/api/public/iyzico-callback'
 import { Route as ApiPublicPaytrCallbackRouteImport } from './routes/api/public/paytr-callback'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicHooksRefreshAiCacheRouteImport } from './routes/api/public/hooks/refresh-ai-cache'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
@@ -133,6 +134,11 @@ const ApiPublicPaytrCallbackRoute = ApiPublicPaytrCallbackRouteImport.update({
   path: '/api/public/paytr-callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksRefreshAiCacheRoute =
   ApiPublicHooksRefreshAiCacheRouteImport.update({
     id: '/api/public/hooks/refresh-ai-cache',
@@ -171,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/plans/$tier': typeof PlansTierRoute
   '/api/public/iyzico-callback': typeof ApiPublicIyzicoCallbackRoute
   '/api/public/paytr-callback': typeof ApiPublicPaytrCallbackRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/hooks/refresh-ai-cache': typeof ApiPublicHooksRefreshAiCacheRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -196,6 +203,7 @@ export interface FileRoutesByTo {
   '/plans/$tier': typeof PlansTierRoute
   '/api/public/iyzico-callback': typeof ApiPublicIyzicoCallbackRoute
   '/api/public/paytr-callback': typeof ApiPublicPaytrCallbackRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/hooks/refresh-ai-cache': typeof ApiPublicHooksRefreshAiCacheRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -222,6 +230,7 @@ export interface FileRoutesById {
   '/plans/$tier': typeof PlansTierRoute
   '/api/public/iyzico-callback': typeof ApiPublicIyzicoCallbackRoute
   '/api/public/paytr-callback': typeof ApiPublicPaytrCallbackRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/hooks/refresh-ai-cache': typeof ApiPublicHooksRefreshAiCacheRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -249,6 +258,7 @@ export interface FileRouteTypes {
     | '/plans/$tier'
     | '/api/public/iyzico-callback'
     | '/api/public/paytr-callback'
+    | '/api/public/version'
     | '/api/public/hooks/refresh-ai-cache'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -274,6 +284,7 @@ export interface FileRouteTypes {
     | '/plans/$tier'
     | '/api/public/iyzico-callback'
     | '/api/public/paytr-callback'
+    | '/api/public/version'
     | '/api/public/hooks/refresh-ai-cache'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -299,6 +310,7 @@ export interface FileRouteTypes {
     | '/plans/$tier'
     | '/api/public/iyzico-callback'
     | '/api/public/paytr-callback'
+    | '/api/public/version'
     | '/api/public/hooks/refresh-ai-cache'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -325,6 +337,7 @@ export interface RootRouteChildren {
   PlansTierRoute: typeof PlansTierRoute
   ApiPublicIyzicoCallbackRoute: typeof ApiPublicIyzicoCallbackRoute
   ApiPublicPaytrCallbackRoute: typeof ApiPublicPaytrCallbackRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicHooksRefreshAiCacheRoute: typeof ApiPublicHooksRefreshAiCacheRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -472,6 +485,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPaytrCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/refresh-ai-cache': {
       id: '/api/public/hooks/refresh-ai-cache'
       path: '/api/public/hooks/refresh-ai-cache'
@@ -517,6 +537,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlansTierRoute: PlansTierRoute,
   ApiPublicIyzicoCallbackRoute: ApiPublicIyzicoCallbackRoute,
   ApiPublicPaytrCallbackRoute: ApiPublicPaytrCallbackRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicHooksRefreshAiCacheRoute: ApiPublicHooksRefreshAiCacheRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,

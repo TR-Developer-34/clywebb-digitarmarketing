@@ -34,3 +34,6 @@
 - Render visual atmosphere with semantic tokens and pausable, reduced-motion-aware animation; touch, keyboard and pointer feedback must remain visible without affecting actions.
 
 - Keep the amber marketing palette scoped to .public-site and its illustrative hero in PublicAmberHero; never change member theme, auth, credit or payment logic for a public redesign.
+
+- Phone app (expo/) shares web accounts and data through typed operations under src/routes/api/public; never query tables from phone code.
+- Route fixed interface labels through i18n or ui-copy so Turkish and English stay complete; never translate account or business data.

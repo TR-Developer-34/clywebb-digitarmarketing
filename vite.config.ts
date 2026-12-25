@@ -6,9 +6,11 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import path from "node:path";
+import { apiContractPlugin } from "./scripts/api-contract";
 
 export default defineConfig({
   vite: {
+    plugins: [apiContractPlugin()],
     resolve: {
       alias: [
         { find: "entities/lib/decode.js", replacement: path.resolve("node_modules/entities/lib/decode.js") },

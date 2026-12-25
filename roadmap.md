@@ -13,8 +13,11 @@
 - [x] Keşfet ekranında Guard engelinin gezinme hakkı kesmediğini doğrula; gerçek Google sonucu kontrolü yerel alan adı kısıtı nedeniyle yapılmadı
 
 ## Bekleyen kullanıcı talepleri
-- [ ] Türkçe/İngilizce seçimine rağmen çevrilmeden kalan arayüz yazılarını düzelt
-- [ ] Mobil uygulama kapsamını netleştir ve mevcut web sistemini koruyarak hazırla
+- [x] Türkçe/İngilizce seçimine rağmen çevrilmeden kalan arayüz yazılarını düzelt
+- [x] Mobil uygulama kapsamı: web ile aynı hesaplar, paketler, radar hakları ve işletme verileri
+- [x] Mobil uygulamanın ilk ekranı (örnek verili Bugün ekranı, TR/EN) ve ortak hesap altyapısı
+- [ ] Mobilde web hesabıyla giriş, gerçek paket/hak/işletme verileri ve radar taraması — hesap bağlantısı bir sonraki çalışmada kullanılabilir olur
+- [ ] Mobil uygulama simgesi
 
 ## Email verification
 - [x] Configure cly.studio.com.tr managed sending and branded authentication templates

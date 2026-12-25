@@ -1,3 +1,4 @@
+import { useUiCopy } from "@/lib/ui-copy";
 import { SUPPORT_CATEGORIES } from "@/lib/support-categories";
 import { SupportSpecialities } from "@/components/support-specialities";
 import { supabase } from "@/integrations/supabase/client";
@@ -48,6 +49,7 @@ export const Route = createFileRoute("/support")({
 });
 
 function SupportInbox() {
+  const copy = useUiCopy();
   const { lang } = useI18n();
   const TR = lang === "tr";
   const { user, isModerator } = useAuth();
@@ -161,11 +163,11 @@ function SupportInbox() {
   }, [user, isModerator, refetch, refetchNotifs]);
   const unread = notifications.filter((n) => !n.read_at);
 
-  if (!isModerator) return <DashboardLayout title="Destek kutusu"><p className="text-sm text-muted-foreground">Bu sayfa yalnızca moderatör ve admin hesapları içindir.</p></DashboardLayout>;
+  if (!isModerator) return <DashboardLayout title={copy("Destek kutusu")}><p className="text-sm text-muted-foreground">{copy("Bu sayfa yalnızca moderatör ve admin hesapları içindir.")}</p></DashboardLayout>;
 
   return (
     <DashboardLayout
-      title={TR ? "Destek kutusu" : "Support inbox"}
+      title={TR ? copy("Destek kutusu") : "Support inbox"}
       subtitle={
         TR
           ? "ClyBot'un çözemediği sohbetler burada. Yanıt yazdığınızda sohbeti bottan devralırsınız."
@@ -212,7 +214,7 @@ function SupportInbox() {
               {TR ? "Henüz destek sohbeti yok." : "No support chats yet."}
             </p>
           )}
-          {SUPPORT_CATEGORIES.map(category => <div key={category.id}><h2 className="bg-muted/30 px-4 py-3 text-xs font-semibold text-primary">{category.label} · {threads.filter(t => t.category === category.id).length}</h2>{threads.filter(t => t.category === category.id).map((th) => (
+          {SUPPORT_CATEGORIES.map(category => <div key={category.id}><h2 className="bg-muted/30 px-4 py-3 text-xs font-semibold text-primary">{copy(category.label)} · {threads.filter(t => t.category === category.id).length}</h2>{threads.filter(t => t.category === category.id).map((th) => (
             <button
               key={th.id}
               type="button"

@@ -1,0 +1,15 @@
+{
+  "apiVersion": 1,
+  "unknownEnumValue": "__unknown__",
+  "operations": [],
+  "sources": {
+    "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/integrations/supabase/client.server.ts": "sha256:4635c8f5d35453f47127ecc41164ff04bc2f854b44b3013e91343f8b15df3444",
+    "src/lib/iyzico-security.ts": "sha256:a1807fa40de8d230d5de6e4d982b9a01f44e870fdac9ea3b6fa023ebd892a36d",
+    "src/lib/payments.server.ts": "sha256:c57f6ea515ec50ac1aad8cdd5c72973d2b34e72c522ea9683472ec52b3bded5c",
+    "src/routes/api/public/hooks/refresh-ai-cache.ts": "sha256:3c6ee319f22961b4545ac6c372368a15ec394e345a637744a78e1578b869edac",
+    "src/routes/api/public/iyzico-callback.ts": "sha256:abedb41f1c963cd78b6ce39ed82469831be7bc76ef408c016c1a60e77390b261",
+    "src/routes/api/public/paytr-callback.ts": "sha256:221fb631c98b49d803474f0d51333f2279653889d5236367d3d2c6d5af9f2e0c",
+    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
+  }
+}

@@ -16,7 +16,9 @@ import { LovableSimulatorGuard } from "../components/lovable-simulator-guard";
 import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
+import { I18nProvider } from "../lib/i18n";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
+import { LovableApiGate } from "../components/lovable-api-gate";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 
@@ -85,6 +87,8 @@ export default function RootLayout() {
                 <ReduceMotionSync />
                 <OSBridge />
                 <StatusBar style="auto" />
+                <I18nProvider>
+                <LovableApiGate>
                 <ExpandHost>
                   <Stack
                     screenOptions={{
@@ -93,6 +97,8 @@ export default function RootLayout() {
                     }}
                   />
                 </ExpandHost>
+                </LovableApiGate>
+                </I18nProvider>
                 <ToastHost />
               </ThemeProvider>
             </LovableSimulatorGuard>

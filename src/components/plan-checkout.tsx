@@ -1,3 +1,4 @@
+import { useUiCopy } from "@/lib/ui-copy";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -20,6 +21,7 @@ type PaidTier = "pro" | "proPlus";
  * kart (PayTR) veya PayPal ile ödeme, dönüşte paketin otomatik yükseltilmesi.
  */
 export function PlanCheckout({ planTier, planName }: { planTier: Tier; planName: string }) {
+  const copy = useUiCopy();
   const { lang } = useI18n();
   const TR = lang === "tr";
   const { refreshTier } = useTier();
@@ -111,7 +113,7 @@ export function PlanCheckout({ planTier, planName }: { planTier: Tier; planName:
       );
       clean();
     } else if (params.get("payment") === "fail") {
-      toast.error(TR ? "Ödeme tamamlanamadı." : "Payment was not completed.");
+      toast.error(TR ? copy("Ödeme tamamlanamadı.") : "Payment was not completed.");
       clean();
     } else if (params.get("payment") === "cancel") {
       toast.message(TR ? "Ödeme iptal edildi." : "Payment cancelled.");
@@ -151,7 +153,7 @@ export function PlanCheckout({ planTier, planName }: { planTier: Tier; planName:
       );
     } catch (error) {
       guardWait.handleError(error);
-      toast.error(error instanceof Error ? error.message : "Ödeme başlatılamadı.");
+      toast.error(error instanceof Error ? error.message : copy("Ödeme başlatılamadı."));
     } finally {
       setBusy(null);
     }
@@ -183,7 +185,7 @@ export function PlanCheckout({ planTier, planName }: { planTier: Tier; planName:
 
   return (
     <div className="flex flex-wrap gap-3">
-      {guardWait.remaining > 0 && <p role="status" className="w-full text-sm text-warning">Lütfen {guardWait.remaining} saniye ara verin; ödeme başlatma geçici olarak durduruldu.</p>}
+      {guardWait.remaining > 0 && <p role="status" className="w-full text-sm text-warning">{copy("Lütfen {n} saniye ara verin; ödeme başlatma geçici olarak durduruldu.").replace("{n}", String(guardWait.remaining))}</p>}
       {(available?.iyzico ?? true) && (
         <button
           type="button"

@@ -1,3 +1,4 @@
+import { useUiCopy } from "@/lib/ui-copy";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -18,21 +19,20 @@ import { ClyBot } from "../components/clybot";
 import { Toaster } from "../components/ui/sonner";
 
 function NotFoundComponent() {
+  const copy = useUiCopy();
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Sayfa bulunamadı</h2>
+        <h2 className="mt-4 text-xl font-semibold text-foreground">{copy("Sayfa bulunamadı")}</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Aradığınız sayfa mevcut değil veya taşınmış.
-        </p>
+          {copy("Aradığınız sayfa mevcut değil veya taşınmış.")}</p>
         <div className="mt-6">
           <Link
             to="/"
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Ana sayfaya dön
-          </Link>
+            {copy("Ana sayfaya dön")}</Link>
         </div>
       </div>
     </div>
@@ -40,6 +40,7 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
+  const copy = useUiCopy();
   console.error(error);
   const router = useRouter();
   useEffect(() => {
@@ -50,11 +51,9 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          Bu sayfa yüklenemedi
-        </h1>
+          {copy("Bu sayfa yüklenemedi")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Tarafımızda bir sorun oluştu. Yenileyebilir veya ana sayfaya dönebilirsiniz.
-        </p>
+          {copy("Tarafımızda bir sorun oluştu. Yenileyebilir veya ana sayfaya dönebilirsiniz.")}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
@@ -63,14 +62,12 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Tekrar dene
-          </button>
+            {copy("Tekrar dene")}</button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Ana sayfa
-          </a>
+            {copy("Ana sayfa")}</a>
         </div>
       </div>
     </div>
@@ -109,7 +106,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="tr">
       <head>
         <HeadContent />
       </head>

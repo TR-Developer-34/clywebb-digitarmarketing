@@ -1,3 +1,4 @@
+import { useUiCopy } from "@/lib/ui-copy";
 /// <reference types="google.maps" />
 import { createFileRoute } from "@tanstack/react-router";
 import { DashboardLayout } from "@/components/dashboard-layout";
@@ -72,6 +73,7 @@ function readCssVar(name: string, fallback: string): string {
 }
 
 function RadarPage() {
+  const copy = useUiCopy();
   const { t, lang } = useI18n();
   const { tier, theme } = useTier();
   const { user } = useAuth();
@@ -111,7 +113,7 @@ function RadarPage() {
         lang === "tr" ? `${c.packageCharged + c.addonCharged} yeni işletme açıldı: ${c.packageCharged} paket hakkı, ${c.addonCharged} ek kredi. ${c.blocked} yeni işletme kalan hak nedeniyle açılmadı.` :
         `${c.packageCharged + c.addonCharged} new businesses unlocked: ${c.packageCharged} plan credits, ${c.addonCharged} extra credits. ${c.blocked} new businesses remain locked.`);
     },
-    onError: (e) => { guardWait.handleError(e); setError(e instanceof Error ? e.message : "Radar taraması tamamlanamadı."); },
+    onError: (e) => { guardWait.handleError(e); setError(e instanceof Error ? e.message : copy("Radar taraması tamamlanamadı.")); },
     onSettled: () => {
       setLoading(false);
       void queryClient.invalidateQueries({ queryKey: ["radar-credits"] });
@@ -319,12 +321,12 @@ function RadarPage() {
           ) : (
             <Radar className="h-4 w-4" />
           )}
-          {guardWait.remaining > 0 ? `${guardWait.remaining} sn bekleyin` : t("radar.scan")}
+          {guardWait.remaining > 0 ? copy("{n} sn bekleyin").replace("{n}", String(guardWait.remaining)) : t("radar.scan")}
         </button>
       }
     >
       <div className="mb-5"><RadarCreditPanel /></div>
-      {guardWait.remaining > 0 && <p role="status" className="mb-4 rounded-xl border border-warning/30 bg-warning/10 p-3 text-sm">Çok sık işlem yaptınız. Lütfen {guardWait.remaining} saniye ara verin. Bekletilen işlem kredi kullanmadı.</p>}
+      {guardWait.remaining > 0 && <p role="status" className="mb-4 rounded-xl border border-warning/30 bg-warning/10 p-3 text-sm">{copy("Çok sık işlem yaptınız. Lütfen {n} saniye ara verin. Bekletilen işlem kredi kullanmadı.").replace("{n}", String(guardWait.remaining))}</p>}
       {creditNotice && <p role="status" className="mb-4 rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm">{creditNotice}</p>}
       <div className="grid grid-cols-1 xl:grid-cols-5 gap-4 lg:gap-6">
         {/* Map */}
@@ -580,7 +582,7 @@ const lightMapStyles: google.maps.MapTypeStyle[] = [
 
 /* ============ Business detail modal + AI recommendations ============ */
 
-type Insight = { title: string; body: string; uplift?: string; icon: "seo" | "web" | "ads" | "reviews" | "social" };
+type Insight = { title: string; body: string; uplift?: string; n?: string; icon: "seo" | "web" | "ads" | "reviews" | "social" };
 
 function computeInsights(p: RadarPlace): Insight[] {
   const out: Insight[] = [];
@@ -616,7 +618,8 @@ function computeInsights(p: RadarPlace): Insight[] {
     out.push({
       icon: "reviews",
       title: "Yorum yönetimi",
-      body: `Ortalama ${p.rating.toFixed(1)}★ — olumsuz yorumlara profesyonel yanıt ve müşteri deneyimi iyileştirmesi öneriliyor.`,
+      body: "Ortalama {n}★ — olumsuz yorumlara profesyonel yanıt ve müşteri deneyimi iyileştirmesi öneriliyor.",
+      n: p.rating.toFixed(1),
       uplift: "+0.4★ hedef",
     });
   }
@@ -652,6 +655,7 @@ function BusinessDetailModal({
   onClose: () => void;
   lang: "tr" | "en";
 }) {
+  const copy = useUiCopy();
   const { tier } = useTier();
   const insights = computeInsights(p);
   const hasSite = !!p.website;
@@ -681,7 +685,7 @@ function BusinessDetailModal({
           <button
             onClick={onClose}
             className="shrink-0 p-2 rounded-lg hover:bg-white/10"
-            aria-label="Close"
+            aria-label={copy("Close")}
           >
             <X className="h-5 w-5" />
           </button>
@@ -811,7 +815,7 @@ function BusinessDetailModal({
                   return (
                     <div key={i} className="flex items-start gap-2 p-2 rounded-lg bg-white/[0.03]">
                       <Icon className="h-4 w-4 mt-0.5 text-primary shrink-0" />
-                      <p className="text-xs">{ins.title}</p>
+                      <p className="text-xs">{copy(ins.title)}</p>
                     </div>
                   );
                 })}
@@ -834,13 +838,13 @@ function BusinessDetailModal({
                         <div className="flex items-start gap-2 min-w-0">
                           <Icon className="h-4 w-4 mt-0.5 text-primary shrink-0" />
                           <div className="min-w-0">
-                            <p className="text-sm font-semibold">{ins.title}</p>
-                            <p className="text-xs text-muted-foreground mt-1">{ins.body}</p>
+                            <p className="text-sm font-semibold">{copy(ins.title)}</p>
+                            <p className="text-xs text-muted-foreground mt-1">{copy(ins.body).replace("{n}", ins.n ?? "")}</p>
                           </div>
                         </div>
                         {ins.uplift && (
                           <span className="shrink-0 text-[10px] font-bold px-2 py-1 rounded-md bg-[color:var(--success)]/15 text-[color:var(--success)] border border-[color:var(--success)]/30">
-                            {ins.uplift}
+                            {copy(ins.uplift)}
                           </span>
                         )}
                       </div>

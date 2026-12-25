@@ -1,3 +1,4 @@
+import { UiText } from "@/lib/ui-copy";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -173,7 +174,7 @@ function ModeratorPanel() {
             </Link>
           </div>
           <ul className="space-y-2 text-xs max-h-[420px] overflow-y-auto">
-            {SUPPORT_CATEGORIES.map(category => <li key={category.id} className="space-y-2"><h3 className="mt-3 font-semibold text-primary">{category.label} · {(threads.data ?? []).filter(t => t.category === category.id && t.status !== "closed").length}</h3><ul className="space-y-2">{(threads.data ?? []).filter(t => t.category === category.id).slice(0, 40).map((t) => (
+            {SUPPORT_CATEGORIES.map(category => <li key={category.id} className="space-y-2"><h3 className="mt-3 font-semibold text-primary"><UiText text={category.label} /> · {(threads.data ?? []).filter(t => t.category === category.id && t.status !== "closed").length}</h3><ul className="space-y-2">{(threads.data ?? []).filter(t => t.category === category.id).slice(0, 40).map((t) => (
               <li key={t.id} className="flex items-center gap-2 rounded-lg bg-muted/40 px-3 py-2">
                 <span className="min-w-0 flex-1 truncate">{t.preview || t.subject}</span>
                 <span

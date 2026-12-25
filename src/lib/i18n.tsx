@@ -785,6 +785,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     _currentLang = lang;
+    document.documentElement.lang = lang;
   }, [lang]);
 
   const setLang = (l: Lang) => {
