@@ -147,6 +147,12 @@ export const startAddonCheckout = createServerFn({ method: "POST" })
 export const getMyCredits = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    try {
+      const { reconcileAddonRefunds } = await import("@/lib/payments.server");
+      await reconcileAddonRefunds(context.userId);
+    } catch {
+      console.error("[payments] add-on refund check failed");
+    }
     const { data } = await context.supabase
       .from("user_credits")
       .select("roam_credits, scan_credits, view_credits")

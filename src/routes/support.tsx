@@ -151,7 +151,9 @@ function SupportInbox() {
 
   const tierLabel = (t: string) => (t === "proPlus" ? "Pro Plus" : t === "pro" ? "Pro" : "Free");
   const statusText = (s: string) =>
-    TR ? (s === "paid" ? "Ödendi" : s === "failed" ? "Başarısız" : "Bekliyor") : s === "paid" ? "Paid" : s === "failed" ? "Failed" : "Pending";
+    TR
+      ? s === "paid" ? "Ödendi" : s === "refunded" ? "İade edildi" : s === "failed" ? "Başarısız" : "Bekliyor"
+      : s === "paid" ? "Paid" : s === "refunded" ? "Refunded" : s === "failed" ? "Failed" : "Pending";
 
   useEffect(() => {
     if (!user || !isModerator) return;

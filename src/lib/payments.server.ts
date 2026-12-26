@@ -369,3 +369,64 @@ export async function retrieveIyzicoPayment(
     ...(res.price !== undefined ? { price: Number(res.price) } : {}),
   };
 }
+
+/** Reads iyzico's report for one of our orders (status, cancels and refunds). */
+async function retrieveIyzicoReport(merchantOid: string) {
+  const env = iyzicoEnv();
+  if (!env || !/^[A-Za-z0-9]{6,64}$/.test(merchantOid)) return null;
+  const path = "/v2/reporting/payment/details";
+  const rnd = `${Date.now()}${Math.random().toString(36).slice(2, 10)}`;
+  const signature = createHmac("sha256", env.secret).update(rnd + path).digest("hex");
+  const auth = Buffer.from(`apiKey:${env.apiKey}&randomKey:${rnd}&signature:${signature}`).toString("base64");
+  const res = await fetch(`${env.base}${path}?paymentConversationId=${merchantOid}`, {
+    headers: { authorization: `IYZWSv2 ${auth}`, "x-iyzi-rnd": rnd, "content-type": "application/json", accept: "application/json" },
+  });
+  if (!res.ok) {
+    console.error(`[iyzico] refund report failed [${res.status}]`);
+    return null;
+  }
+  const json = (await res.json()) as { status?: string; payments?: import("./addon-refunds").IyzicoReportPayment[] };
+  if (json.status !== "success") {
+    console.error("[iyzico] refund report rejected");
+    return null;
+  }
+  return json.payments ?? [];
+}
+
+/**
+ * Before add-on credits are shown or spent, asks iyzico whether the account's paid
+ * add-on orders were refunded or cancelled and takes those credits back.
+ * A provider outage decides nothing: the order is re-checked on the next use.
+ */
+export async function reconcileAddonRefunds(userId: string): Promise<void> {
+  if (!iyzicoEnv()) return;
+  const refunds = await import("./addon-refunds");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const now = Date.now();
+  const { data: orders, error } = await supabaseAdmin
+    .from("payment_orders")
+    .select("merchant_oid, created_at, refund_checked_at")
+    .eq("user_id", userId).eq("tier", "addon").eq("status", "paid").eq("provider", "iyzico")
+    .gte("created_at", new Date(now - refunds.REFUND_CHECK_WINDOW_MS).toISOString())
+    .order("refund_checked_at", { ascending: true, nullsFirst: true })
+    .limit(5);
+  if (error || !orders) return;
+  await Promise.all(
+    orders
+      .filter((o) => refunds.dueForRefundCheck(o.refund_checked_at, o.created_at, now))
+      .map(async (o) => {
+        const decision = refunds.refundDecision(o.merchant_oid, await retrieveIyzicoReport(o.merchant_oid));
+        if (decision === "refunded") {
+          const { error: reverseError } = await supabaseAdmin.rpc("reverse_refunded_addon_order", {
+            _merchant_oid: o.merchant_oid,
+            _reason: "iyzico: iade/iptal",
+          });
+          if (reverseError) console.error("[iyzico] refund reversal failed");
+        } else if (decision === "kept") {
+          await supabaseAdmin.from("payment_orders")
+            .update({ refund_checked_at: new Date(now).toISOString() })
+            .eq("merchant_oid", o.merchant_oid).eq("status", "paid");
+        }
+      }),
+  );
+}

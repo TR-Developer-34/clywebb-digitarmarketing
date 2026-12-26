@@ -162,6 +162,13 @@
       "when": 1798028848121,
       "tag": "0022_selected_support_audit_payment_security",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798246353337,
+      "tag": "0023_reverse_refunded_addon_credits",
+      "breakpoints": true
     }
   ]
 }

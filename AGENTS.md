@@ -6,6 +6,7 @@
 - Validate checkout origins through the shared allowlist and persist provider references before redirecting; local ownership must precede provider lookups.
 - Access logging trusts only validated edge IP headers accompanied by hosting request metadata; absent trusted metadata records unknown location rather than caller claims.
 
+- Reverse add-on credits only through the service-role reversal function after the provider report names the order as refunded or cancelled; spent credits become debt netted from later grants, so refunds never leave usable paid balance.
 - Manual payment approval is disabled; legacy approval actions are read-only and only verified provider handlers may fulfil orders, preventing staff from fabricating payment.
 - Keep the homepage radar terminal presentation-only, with scoped semantic colors and finite reduced-motion-aware animation; illustrative scans must never execute or consume quota.
 - Render the radar terminal only on the public landing page; member overview begins with existing quick actions rather than a duplicate product demo.

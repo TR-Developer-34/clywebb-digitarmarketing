@@ -409,6 +409,8 @@ export type Database = {
           merchant_oid: string
           provider: string
           provider_order_id: string | null
+          refund_checked_at: string | null
+          refunded_at: string | null
           status: string
           tier: string
           updated_at: string
@@ -424,6 +426,8 @@ export type Database = {
           merchant_oid: string
           provider?: string
           provider_order_id?: string | null
+          refund_checked_at?: string | null
+          refunded_at?: string | null
           status?: string
           tier: string
           updated_at?: string
@@ -438,6 +442,8 @@ export type Database = {
           merchant_oid?: string
           provider?: string
           provider_order_id?: string | null
+          refund_checked_at?: string | null
+          refunded_at?: string | null
           status?: string
           tier?: string
           updated_at?: string
@@ -726,25 +732,34 @@ export type Database = {
       user_credits: {
         Row: {
           roam_credits: number
+          roam_debt: number
           scan_credits: number
+          scan_debt: number
           updated_at: string
           user_id: string
           view_credits: number
+          view_debt: number
         }
         ComputedFields: never
         Insert: {
           roam_credits?: number
+          roam_debt?: number
           scan_credits?: number
+          scan_debt?: number
           updated_at?: string
           user_id: string
           view_credits?: number
+          view_debt?: number
         }
         Update: {
           roam_credits?: number
+          roam_debt?: number
           scan_credits?: number
+          scan_debt?: number
           updated_at?: string
           user_id?: string
           view_credits?: number
+          view_debt?: number
         }
         Relationships: []
       }
@@ -855,6 +870,10 @@ export type Database = {
     }
     Functions: {
       accept_kvkk: { Args: { _version: string }; Returns: undefined }
+      addon_pack_amounts: {
+        Args: { _pack: string }
+        Returns: Record<string, unknown>
+      }
       apply_paid_order: { Args: { _merchant_oid: string }; Returns: undefined }
       approve_order: { Args: { _merchant_oid: string }; Returns: undefined }
       can_handle_support: { Args: { _category: string }; Returns: boolean }
@@ -954,6 +973,10 @@ export type Database = {
       request_beta_role: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      reverse_refunded_addon_order: {
+        Args: { _merchant_oid: string; _reason: string }
+        Returns: Json
       }
       revoke_beta_role: { Args: Record<PropertyKey, never>; Returns: undefined }
       revoke_role: {

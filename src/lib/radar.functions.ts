@@ -202,6 +202,13 @@ export const searchNearbyBusinesses = createServerFn({ method: "POST" })
         };
       });
 
+    // Refunded add-on purchases lose their credits before anything is debited.
+    try {
+      const { reconcileAddonRefunds } = await import("@/lib/payments.server");
+      await reconcileAddonRefunds(context.userId);
+    } catch {
+      console.error("[radar] add-on refund check failed");
+    }
     // Guard and provider success precede all quota debits. Discover caps and debits atomically.
     const projected = places.sort((a, b) => b.adNeed - a.adNeed).map((place) => radarResultForTier(place, tierData, staff === true));
     if (input.purpose === "discover") {
