@@ -289,7 +289,9 @@ function SupportInbox() {
                                 ? "bg-primary/15 text-primary"
                                 : o.status === "failed"
                                   ? "bg-destructive/15 text-destructive"
-                                  : "bg-muted text-muted-foreground",
+                                  : o.status === "refunded"
+                                    ? "bg-accent text-accent-foreground"
+                                    : "bg-muted text-muted-foreground",
                             )}
                           >
                             {statusText(o.status)}
