@@ -1,4 +1,4 @@
-import { useI18n, type Lang } from "./i18n";
+import { useI18n, useOptionalLang, type Lang } from "./i18n";
 
 const messages: Record<string, string> = {
   "Kullanıcılar": "Users",
@@ -163,6 +163,12 @@ export function translateUiText(text: string, lang: Lang): string {
 
 export function useUiCopy() {
   const { lang } = useI18n();
+  return (text: string | undefined) => (text === undefined ? "" : translateUiText(text, lang));
+}
+
+/** Same as useUiCopy, but safe where the language provider may be missing, such as the root error screen. */
+export function useBoundaryCopy() {
+  const lang = useOptionalLang();
   return (text: string | undefined) => (text === undefined ? "" : translateUiText(text, lang));
 }
 

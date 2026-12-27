@@ -14,3 +14,13 @@ describe("interface copy", () => {
     expect(translateUiText("Kapadokya Tours", "en")).toBe("Kapadokya Tours");
   });
 });
+
+it('error screen copy renders without the language provider', async () => {
+  const { createElement } = await import('react');
+  const { renderToString } = await import('react-dom/server');
+  const { useBoundaryCopy, useUiCopy } = await import('./ui-copy.ts');
+  const Safe = () => useBoundaryCopy()('Bu sayfa yüklenemedi');
+  const Unsafe = () => useUiCopy()('Bu sayfa yüklenemedi');
+  expect(renderToString(createElement(Safe))).toBe('Bu sayfa yüklenemedi');
+  expect(() => renderToString(createElement(Unsafe))).toThrow('I18nProvider');
+});

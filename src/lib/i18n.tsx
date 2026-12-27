@@ -809,6 +809,11 @@ export function useI18n() {
   return ctx;
 }
 
+/** Language for screens that can render outside the provider (root error and not-found fallbacks); never throws. */
+export function useOptionalLang(): Lang {
+  return useContext(I18nContext)?.lang ?? _currentLang;
+}
+
 // USD/TRY reference rate for 2026 display (approximate).
 export const USD_TRY = 34;
 

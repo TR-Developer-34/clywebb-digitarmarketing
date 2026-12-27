@@ -1,4 +1,4 @@
-import { useUiCopy } from "@/lib/ui-copy";
+import { useBoundaryCopy } from "@/lib/ui-copy";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -19,7 +19,7 @@ import { ClyBot } from "../components/clybot";
 import { Toaster } from "../components/ui/sonner";
 
 function NotFoundComponent() {
-  const copy = useUiCopy();
+  const copy = useBoundaryCopy();
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
@@ -40,7 +40,7 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
-  const copy = useUiCopy();
+  const copy = useBoundaryCopy();
   console.error(error);
   const router = useRouter();
   useEffect(() => {

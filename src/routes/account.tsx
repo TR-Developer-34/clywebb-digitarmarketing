@@ -82,7 +82,9 @@ function AccountPage() {
   }
 
   const st = (s: string) =>
-    TR ? (s === "paid" ? "Ödendi" : s === "failed" ? "Başarısız" : "Bekliyor") : s === "paid" ? "Paid" : s === "failed" ? "Failed" : "Pending";
+    TR
+      ? s === "paid" ? "Ödendi" : s === "refunded" ? "İade edildi" : s === "failed" ? "Başarısız" : "Bekliyor"
+      : s === "paid" ? "Paid" : s === "refunded" ? "Refunded" : s === "failed" ? "Failed" : "Pending";
   const date = (d: string) => new Date(d).toLocaleString(TR ? "tr-TR" : "en-US");
 
   return (
@@ -131,7 +133,7 @@ function AccountPage() {
                     <span
                       className={cn(
                         "ml-auto rounded-full px-2 py-0.5 text-[10px] font-semibold",
-                        o.status === "paid" ? "bg-primary/15 text-primary" : o.status === "failed" ? "bg-destructive/15 text-destructive" : "bg-muted text-muted-foreground",
+                        o.status === "paid" ? "bg-primary/15 text-primary" : o.status === "failed" ? "bg-destructive/15 text-destructive" : o.status === "refunded" ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground",
                       )}
                     >
                       {st(o.status)}
