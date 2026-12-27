@@ -166,7 +166,7 @@ export const sendSupportMessage = createServerFn({ method: "POST" })
       if (messageError) throw new Error("Mesaj gönderilemedi; sohbet kapanmış olabilir.");
       await context.supabase
         .from("support_threads")
-        .update({ last_message_at: new Date().toISOString() })
+        .update({ last_message_at: new Date().toISOString() }) // value ignored: the database derives it from the newest message
         .eq("id", thread.id);
 
       let status = thread.status as ThreadStatus;

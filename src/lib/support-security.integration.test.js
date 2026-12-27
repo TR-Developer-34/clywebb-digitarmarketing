@@ -30,6 +30,15 @@ run('user')('server timestamps replace forged message dates while normal user me
  expect(new Date(r.data[0].created_at).getTime()).toBeGreaterThanOrEqual(start-2000);
  expect(new Date(r.data[0].created_at).getTime()).toBeLessThan(Date.now()+2000);
 });
+run('user')('queue order ignores forged thread times on create and update',async()=>{
+ const forged='2099-01-01T00:00:00Z';
+ const made=await request('support_threads',{user_id:userId(),subject:'forged order',category:'usage',last_message_at:forged,created_at:forged});
+ expect(made.ok).toBe(true);
+ expect(new Date(made.data[0].last_message_at).getTime()).toBeLessThan(Date.now()+2000);
+ const bumped=await request(`support_threads?id=eq.${made.data[0].id}`,{last_message_at:forged},'PATCH');
+ expect(bumped.ok).toBe(true);
+ expect(bumped.data[0].last_message_at).toBe(made.data[0].last_message_at);
+});
 run('user')('closed user threads reject escalation, direct reopening and new messages',async()=>{
  expect((await request('rpc/support_transition',{_thread_id:closedId,_action:'escalate'})).ok).toBe(false);
  expect((await request(`support_threads?id=eq.${closedId}`,{status:'escalated'},'PATCH')).ok).toBe(false);

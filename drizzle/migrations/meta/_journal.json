@@ -169,6 +169,13 @@
       "when": 1798246353337,
       "tag": "0023_reverse_refunded_addon_credits",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798335883279,
+      "tag": "0024_pin_support_thread_last_message_time",
+      "breakpoints": true
     }
   ]
 }
